@@ -110,6 +110,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // is still in flight, racing it and silently letting the user in.
   const handledSessionUserIdRef = useRef<string | null>(null);
   const profileLoads = useRef(new Map<string, Promise<void>>());
+  // Who the screens currently show. Supabase re-validates the session whenever the tab comes back into view and
+  // fires SIGNED_IN / TOKEN_REFRESHED again for the SAME person: treating that as a fresh sign-in flipped
+  // profileReady to false, and every screen gated on it (the whole admin) unmounted and lost its state - an
+  // e-mail being written, the open tab, the scroll position.
+  const currentUserIdRef = useRef<string | null>(null);
 
   // `silent` is for a refresh while the screens are already showing: it must
   // not flip profileReady back to false, which would put every plan-dependent
@@ -175,6 +180,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // is signed in", not "hold every gated screen forever". Screens now
       // wait on `ready` before deciding locked vs unlocked, so leaving it
       // false would freeze them on a loading state.
+      currentUserIdRef.current = data.session?.user.id ?? null;
       setSession(data.session);
       setReady(true);
       if (data.session) loadProfile(data.session.user.id);
@@ -183,8 +189,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const { data: listener } = supabase.auth.onAuthStateChange(
       (event, newSession) => {
+        // Same person, session merely re-validated (tab back in view, token renewed): the Supabase client already
+        // holds the new token, the screens have nothing to reload. A real change of user data (USER_UPDATED) still
+        // refreshes, silently.
+        const samePerson = !!newSession && newSession.user.id === currentUserIdRef.current;
+        if (samePerson && event !== "USER_UPDATED" && event !== "PASSWORD_RECOVERY") return;
+        currentUserIdRef.current = newSession?.user.id ?? null;
         setSession(newSession);
-        if (newSession) loadProfile(newSession.user.id);
+        if (newSession) loadProfile(newSession.user.id, samePerson);
         else {
           setProfile(null);
           setIsAdmin(false);

@@ -43,6 +43,8 @@ export default function Composer({
   const [search, setSearch] = useState("");
   // Content, one version per language (French is required, English optional).
   const [tab, setTab] = useState<Lang>("fr");
+  // Confirmation d'un envoi reel dans une fenetre de l'admin, pas la boite native du navigateur (window.confirm).
+  const [confirmation, setConfirmation] = useState(false);
   const [content, setContent] = useState({
     fr: { subject: "", message: "", cta: "" },
     en: { subject: "", message: "", cta: "" },
@@ -98,9 +100,10 @@ export default function Composer({
     (ctaUrl === "" || ctaUrl.startsWith("https://")) &&
     (segment !== "selection" || ids.length > 0);
 
-  async function send(test: boolean, testLanguage?: Lang) {
+  async function send(test: boolean, testLanguage?: Lang, confirme = false) {
     if (!supabase || !ready) return;
-    if (!test && !window.confirm(c.confirmSend(count?.recipients ?? 0))) return;
+    if (!test && !confirme) { setConfirmation(true); return; }
+    setConfirmation(false);
     setBusy(true);
     setFeedback(null);
     const { data: sessionData } = await supabase.auth.getSession();
@@ -180,6 +183,7 @@ export default function Composer({
   const englishRecipients = count?.en ?? 0;
 
   return (
+    <>
     <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,420px)]">
       <div className="space-y-4 rounded-2xl border border-black/8 bg-white p-5 shadow-sm">
         <h3 className="font-display text-base font-semibold text-ink">{c.title}</h3>
@@ -421,5 +425,30 @@ export default function Composer({
         />
       </div>
     </div>
+      {confirmation && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4" onClick={() => setConfirmation(false)}>
+          <div
+            role="dialog"
+            aria-modal="true"
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md overflow-hidden rounded-2xl border border-black/10 bg-white shadow-2xl"
+          >
+            <div className="px-5 py-4">
+              <h2 className="font-display text-lg font-semibold text-ink">{c.send}</h2>
+              <p className="mt-2 text-sm text-ink">{c.confirmSend(count?.recipients ?? 0)}</p>
+            </div>
+            <div className="flex justify-end gap-2 border-t border-black/8 px-5 py-3">
+              <button type="button" onClick={() => setConfirmation(false)} className="rounded-full border border-black/12 px-4 py-2 text-sm font-medium text-ink hover:bg-black/[0.04]">
+                {t.cancel}
+              </button>
+              <button type="button" autoFocus onClick={() => send(false, undefined, true)} disabled={busy}
+                      className="brand-gradient rounded-full px-5 py-2 text-sm font-medium text-[#ffffff] hover:opacity-90 disabled:opacity-40">
+                {c.send}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
   );
 }
