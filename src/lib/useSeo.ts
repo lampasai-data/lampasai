@@ -31,7 +31,8 @@ export function useSeo() {
     }
     const title = fill(page.title);
     const description = fill(page.description);
-    const url = ORIGIN + path;
+    // Slash form: GitHub Pages redirects /formations to /formations/ (see scripts/prerender-routes.mjs).
+    const url = ORIGIN + (path.endsWith("/") ? path : path + "/");
     document.title = title;
     setAttr('meta[name="description"]', "content", description);
     setAttr('link[rel="canonical"]', "href", url);

@@ -33,6 +33,11 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const dist = join(root, "dist");
 const shell = join(dist, "index.html");
 const ORIGIN = "https://lampasai.com";
+// Public form of a path. Each page is a folder with an index.html, and GitHub
+// Pages answers /formations with a 301 to /formations/: canonical URLs,
+// hreflang, links and the sitemap must name the slash form that answers 200,
+// or Google reports them as "page with redirect".
+const pub = (path) => (path.endsWith("/") ? path : path + "/");
 
 if (!existsSync(shell)) {
   console.error("prerender: dist/index.html is missing - run vite build first");
@@ -161,7 +166,7 @@ function renderQuestions(rows, lang) {
 function renderPage(path) {
   const page = seo[path];
   if (!page) throw new Error(`prerender: no entry for ${path} in src/data/seoRoutes.json`);
-  const url = ORIGIN + (path === "/" ? "/" : path);
+  const url = ORIGIN + pub(path);
   const lang = langOf(path);
   const L = LABELS[lang];
   const title = fill(page.title);
@@ -181,8 +186,8 @@ function renderPage(path) {
     doc = setMeta(doc, "property", "og:image", `${ORIGIN}/og-image-en.png`);
     doc = setMeta(doc, "name", "twitter:image", `${ORIGIN}/og-image-en.png`);
   }
-  const frUrl = ORIGIN + frOf(path);
-  const enUrl = ORIGIN + enOf(path);
+  const frUrl = ORIGIN + pub(frOf(path));
+  const enUrl = ORIGIN + pub(enOf(path));
   const alternates = [
     `<link rel="alternate" hreflang="fr" href="${frUrl}" />`,
     `<link rel="alternate" hreflang="en" href="${enUrl}" />`,
@@ -195,9 +200,9 @@ function renderPage(path) {
   const base = frOf(path);
   if (base !== "/") {
     const prefix = lang === "en" ? "/en" : "";
-    const crumbs = [{ name: L.home, item: `${ORIGIN}${prefix || "/"}` }];
+    const crumbs = [{ name: L.home, item: `${ORIGIN}${prefix}/` }];
     if (base.startsWith("/formations/") || base.startsWith("/questions/"))
-      crumbs.push({ name: L.courses, item: `${ORIGIN}${prefix}/formations` });
+      crumbs.push({ name: L.courses, item: `${ORIGIN}${prefix}/formations/` });
     crumbs.push({ name: page.h1, item: url });
     ld.push({
       "@context": "https://schema.org",
@@ -230,7 +235,7 @@ function renderPage(path) {
     page.domains ? `<h2>${L.domains}</h2><ul>${page.domains.map((d) => `<li>${esc(d)}</li>`).join("")}</ul>` : "",
     page.questions ? renderQuestions(questionCache[page.questions], lang) : "",
     page.links
-      ? `<nav><ul>${page.links.map((l) => `<li><a href="${l.href}">${esc(l.label)}</a></li>`).join("")}</ul></nav>`
+      ? `<nav><ul>${page.links.map((l) => `<li><a href="${pub(l.href)}">${esc(l.label)}</a></li>`).join("")}</ul></nav>`
       : "",
     `</main>`,
   ].join("");
@@ -261,7 +266,9 @@ for (const p of paths) {
 const today = new Date().toISOString().slice(0, 10);
 writeFileSync(
   join(dist, "sitemap.xml"),
-  sitemap.replace(/<lastmod>[^<]*<\/lastmod>/g, `<lastmod>${today}</lastmod>`)
+  sitemap
+    .replace(/<lastmod>[^<]*<\/lastmod>/g, `<lastmod>${today}</lastmod>`)
+    .replace(/(<loc>|href=")(https:\/\/lampasai\.com)(\/[^<"]*)/g, (_, a, o, p) => a + o + pub(p))
 );
 
 console.log(`prerender: wrote ${paths.length} pages → ${paths.join(", ")}`);
