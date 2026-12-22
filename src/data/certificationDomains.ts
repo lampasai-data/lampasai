@@ -113,6 +113,6 @@ export function findDomain(slug: string, key: string | null | undefined): SkillD
 // count(*) from quiz_questions group by 1` whenever the question bank
 // changes.
 export const EXAM_QUESTION_COUNTS: Record<string, number> = {
-  "power-bi": 234,
-  snowflake: 172,
+  "power-bi": 253,
+  snowflake: 200,
 };

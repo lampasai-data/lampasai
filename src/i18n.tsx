@@ -970,7 +970,12 @@ const LanguageContext = createContext<{
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [lang, setLang] = useState<Lang>(() => {
-    const stored = typeof window !== "undefined" ? window.localStorage.getItem("lang") : null;
+    if (typeof window === "undefined") return "fr";
+    // An /en URL (see lib/localePath.ts) wins over the stored choice, so the
+    // first paint is already in the page's language.
+    const path = window.location.pathname;
+    if (path === "/en" || path.startsWith("/en/")) return "en";
+    const stored = window.localStorage.getItem("lang");
     if (stored === "fr" || stored === "en") return stored;
     // Default language is always French, regardless of browser locale.
     return "fr";

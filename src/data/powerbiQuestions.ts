@@ -15,7 +15,7 @@ export const POWERBI_QUESTIONS: Question[] = [
       { fr: "Désactiver le chargement de la table Date.", en: "Disable loading of the Date table." },
       { fr: "Supprimer la relation entre la table Product et la table Sales.", en: "Remove the relationship between the Product table and the Sales table." },
     ],
-    correctIndexes: [0, 2],
+    correctIndexes: [1, 2],
     explanation: {
       fr: "L'option auto date/heure crée une table de dates cachée par produit de données, ce qui gonfle le modèle. Il faut la désactiver, créer une vraie table Date partagée, la marquer comme table de dates, puis la relier à Sales.",
       en: "The auto date/time option creates a hidden date table per data field, which bloats the model. You must disable it, create a real shared Date table, mark it as a date table, and then relate it to Sales.",

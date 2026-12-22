@@ -8,6 +8,8 @@ import { useAuth } from "./context/AuthContext";
 import GumroadReturnHandler from "./components/GumroadReturnHandler";
 import LanguageSync from "./components/LanguageSync";
 import Home from "./pages/Home";
+import { useSeo } from "./lib/useSeo";
+import { useLocaleRoute } from "./lib/localePath";
 
 // Home stays eager - it's the landing page, and making a first-time visitor
 // wait on a second round-trip for it would trade a real cost for nothing.
@@ -30,6 +32,7 @@ function MountOnFirstOpen({ open, children }: { open: boolean; children: ReactNo
 
 const Formations = lazy(() => import("./pages/Formations"));
 const CertificationQuiz = lazy(() => import("./pages/CertificationQuiz"));
+const FreeQuestions = lazy(() => import("./pages/FreeQuestions"));
 const CertificationLeaderboard = lazy(() => import("./pages/CertificationLeaderboard"));
 const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 const EmailConfirmed = lazy(() => import("./pages/EmailConfirmed"));
@@ -56,6 +59,8 @@ function App() {
   // and footer would only get in the way there.
   const inAdmin = useLocation().pathname.startsWith("/admin");
   const { authModalOpen, upgradeModalOpen } = useAuth();
+  useSeo();
+  useLocaleRoute();
 
   return (
     <>
@@ -66,6 +71,11 @@ function App() {
           <Route path="/formations" element={<Formations />} />
           <Route path="/formations/:slug" element={<CertificationQuiz />} />
           <Route path="/formations/:slug/classement" element={<CertificationLeaderboard />} />
+          <Route path="/questions/:slug" element={<FreeQuestions />} />
+          <Route path="/en" element={<Home />} />
+          <Route path="/en/formations" element={<Formations />} />
+          <Route path="/en/formations/:slug" element={<CertificationQuiz />} />
+          <Route path="/en/questions/:slug" element={<FreeQuestions />} />
           <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/email-confirmed" element={<EmailConfirmed />} />
           <Route path="/unsubscribe" element={<Unsubscribe />} />

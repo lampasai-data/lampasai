@@ -55,20 +55,31 @@ function shortCertName(c: CertificationSummary, lang: "fr" | "en") {
   return localize(c.name, lang);
 }
 
+// Last purchases read for a person during this visit, keyed by
+// "userId:purchasesVersion" (see the access effect below).
+const lastAccess = new Map<
+  string,
+  { ids: Map<string, PurchasedCertificationAccess>; dates: Map<string, string> }
+>();
+
 export default function Dashboard({ certs }: { certs: CertificationSummary[] }) {
   const { user, profile, profileReady, openUpgradeModal, purchasesVersion } = useAuth();
   const { t, lang } = useLanguage();
   const [progress, setProgress] = useState<Record<string, CertificationProgress>>({});
+  const accessKey = user ? `${user.id}:${purchasesVersion}` : null;
+  const remembered = accessKey ? lastAccess.get(accessKey) : undefined;
   const [purchasedIds, setPurchasedIds] = useState<Map<string, PurchasedCertificationAccess>>(
-    new Map()
+    () => remembered?.ids ?? new Map()
   );
-  const [allPurchaseDates, setAllPurchaseDates] = useState<Map<string, string>>(new Map());
+  const [allPurchaseDates, setAllPurchaseDates] = useState<Map<string, string>>(
+    () => remembered?.dates ?? new Map()
+  );
   const [downloadingSlug, setDownloadingSlug] = useState<string | null>(null);
   // Leaderboard rank per certification id, kept only for the podium (1-3).
   // Recomputed whenever the user or their purchases change, so a medal
   // disappears on its own as soon as someone else overtakes them.
   const [medals, setMedals] = useState<Map<string, number>>(new Map());
-  const [accessLoaded, setAccessLoaded] = useState(false);
+  const [accessLoaded, setAccessLoaded] = useState(() => remembered !== undefined);
   const [insights, setInsights] = useState<MyInsights>(EMPTY_INSIGHTS);
   // Which certification the figures above the cards describe ("all" = both).
   const [scope, setScope] = useState<string>("all");
@@ -182,11 +193,29 @@ export default function Dashboard({ certs }: { certs: CertificationSummary[] }) 
       setAccessLoaded(true);
       return;
     }
-    setAccessLoaded(false);
-    Promise.all([
-      getPurchasedCertificationIds(user.id).then(setPurchasedIds),
-      getAllCertificationPurchaseDates(user.id).then(setAllPurchaseDates),
-    ])
+    const key = `${user.id}:${purchasesVersion}`;
+    const known = lastAccess.get(key);
+    // Coming back to this page in the same visit (from the admin, a quiz...):
+    // show what was known a moment ago at once and refresh behind it, instead
+    // of hiding the cards again. The key includes purchasesVersion, so after a
+    // purchase or a voucher nothing remembered is ever shown.
+    if (known) {
+      setPurchasedIds(known.ids);
+      setAllPurchaseDates(known.dates);
+      setAccessLoaded(true);
+    } else {
+      setAccessLoaded(false);
+    }
+    Promise.all([getPurchasedCertificationIds(user.id), getAllCertificationPurchaseDates(user.id)])
+      .then(([ids, dates]) => {
+        // These lookups answer an empty list on failure too: a network blip
+        // must not show a paying customer locked cards they had a second ago.
+        // (Access itself is enforced by the database, not by this display.)
+        if (ids.size === 0 && known && known.ids.size > 0) return;
+        setPurchasedIds(ids);
+        setAllPurchaseDates(dates);
+        lastAccess.set(key, { ids, dates });
+      })
       // Settled either way - a failed lookup means "no purchase known", and
       // must not hold the cards behind a spinner forever.
       .finally(() => setAccessLoaded(true));

@@ -103,7 +103,9 @@ export default function AdminLayout() {
   const alertBadge = actionableCount(alerts);
 
   // Wait for the server to answer am_i_admin before deciding to redirect.
-  if (!ready || !profileReady) return null;
+  if (!ready || !profileReady) {
+    return <div className="grid min-h-screen place-items-center text-sm text-muted">{a.loading}</div>;
+  }
   if (!user || !isAdmin) return <Navigate to="/formations" replace />;
 
   const links = [

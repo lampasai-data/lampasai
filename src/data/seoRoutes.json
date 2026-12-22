@@ -1,0 +1,315 @@
+{
+  "_comment": "Per-page SEO: written into the static HTML of each sitemap route at build time (scripts/prerender-routes.mjs) and applied on client-side navigation (src/lib/useSeo.ts). {powerbi} and {snowflake} are replaced with EXAM_QUESTION_COUNTS from src/data/certificationDomains.ts. English pages live under /en (see src/lib/localePath.ts); each French page and its /en twin are linked with hreflang. Entries with \"questions\" get that certification's free questions (exam_only = false) written into the page.",
+  "routes": {
+    "/": {
+      "title": "Lampas .ai – Entraînement aux certifications Power BI et Snowflake | Data & IA",
+      "description": "Prépare les certifications Microsoft Power BI (PL-300) et Snowflake SnowPro Core (COF-C03) avec des quiz corrigés et expliqués : QCM, hotspots, glisser-déposer et mode examen chronométré. Lampas .ai accompagne aussi les entreprises en data et IA.",
+      "h1": "Réussis tes certifications Power BI et Snowflake",
+      "intro": "Lampas .ai propose des quiz d'entraînement aux certifications Microsoft Power BI Data Analyst (PL-300) et Snowflake SnowPro Core (COF-C03) : {powerbi} questions Power BI et {snowflake} questions Snowflake, corrigées et expliquées, au format de l'examen (QCM, hotspots, glisser-déposer), avec un mode examen chronométré et un classement. Lampas .ai accompagne aussi les entreprises dans leurs projets data et intelligence artificielle.",
+      "links": [
+        {
+          "href": "/formations/power-bi",
+          "label": "Quiz Power BI PL-300"
+        },
+        {
+          "href": "/formations/snowflake",
+          "label": "Quiz Snowflake SnowPro Core COF-C03"
+        },
+        {
+          "href": "/questions/power-bi",
+          "label": "Questions PL-300 gratuites corrigées"
+        },
+        {
+          "href": "/questions/snowflake",
+          "label": "Questions SnowPro Core gratuites corrigées"
+        },
+        {
+          "href": "/formations",
+          "label": "Toutes les formations"
+        }
+      ]
+    },
+    "/formations": {
+      "title": "Quiz de certification Power BI (PL-300) et Snowflake (COF-C03) | Lampas .ai",
+      "description": "Entraîne-toi aux certifications Power BI PL-300 et Snowflake SnowPro Core COF-C03 : questions corrigées et expliquées, 20 questions gratuites par certification, mode examen chronométré et classement mensuel.",
+      "h1": "Quiz d'entraînement aux certifications data",
+      "intro": "Choisis ta certification et entraîne-toi sur des questions au format de l'examen, avec une explication pour chaque réponse : {powerbi} questions pour Microsoft Power BI PL-300, {snowflake} questions pour Snowflake SnowPro Core COF-C03. 20 questions gratuites par certification, puis un mode examen chronométré.",
+      "links": [
+        {
+          "href": "/formations/power-bi",
+          "label": "Quiz Power BI PL-300"
+        },
+        {
+          "href": "/formations/snowflake",
+          "label": "Quiz Snowflake SnowPro Core COF-C03"
+        },
+        {
+          "href": "/questions/power-bi",
+          "label": "Questions PL-300 gratuites corrigées"
+        },
+        {
+          "href": "/questions/snowflake",
+          "label": "Questions SnowPro Core gratuites corrigées"
+        }
+      ]
+    },
+    "/formations/power-bi": {
+      "title": "Questions PL-300 Power BI : quiz d'entraînement corrigé ({powerbi} questions) | Lampas .ai",
+      "description": "Entraîne-toi à l'examen PL-300 Microsoft Power BI Data Analyst avec {powerbi} questions corrigées et expliquées : Power Query, modélisation, DAX, visualisation, sécurité. 20 questions gratuites et mode examen chronométré.",
+      "h1": "Quiz PL-300 : entraînement à la certification Microsoft Power BI Data Analyst",
+      "intro": "{powerbi} questions corrigées et expliquées pour préparer l'examen PL-300, au format de l'examen : QCM à réponse unique ou multiple, hotspots, glisser-déposer. Les questions couvrent les quatre domaines officiels, et le mode examen chronométré te met en conditions réelles. Les 20 premières questions sont gratuites.",
+      "domains": [
+        "Préparer les données (Power Query, nettoyage, transformations) – 27 %",
+        "Modéliser les données (relations, schéma en étoile, DAX, performances) – 19 %",
+        "Visualiser et analyser les données (rapports, visuels, analyses) – 37 %",
+        "Gérer et sécuriser Power BI (espaces de travail, RLS, partage) – 17 %"
+      ],
+      "course": {
+        "name": "Préparation à la certification Microsoft Power BI PL-300",
+        "educationalCredentialAwarded": "Microsoft Certified: Power BI Data Analyst Associate (PL-300)"
+      },
+      "links": [
+        {
+          "href": "/questions/power-bi",
+          "label": "20 questions PL-300 gratuites avec corrections"
+        },
+        {
+          "href": "/formations/snowflake",
+          "label": "Quiz Snowflake SnowPro Core COF-C03"
+        },
+        {
+          "href": "/formations",
+          "label": "Toutes les formations"
+        }
+      ]
+    },
+    "/formations/snowflake": {
+      "title": "Questions SnowPro Core COF-C03 : quiz Snowflake corrigé ({snowflake} questions) | Lampas .ai",
+      "description": "Prépare la certification Snowflake SnowPro Core COF-C03 avec {snowflake} questions corrigées et expliquées : architecture, chargement de données, performances, gouvernance, partage. 20 questions gratuites et mode examen chronométré.",
+      "h1": "Quiz SnowPro Core COF-C03 : entraînement à la certification Snowflake",
+      "intro": "{snowflake} questions corrigées et expliquées pour préparer l'examen Snowflake SnowPro Core COF-C03, au format de l'examen : QCM, hotspots, glisser-déposer et remises en ordre. Les questions couvrent les cinq domaines officiels, et le mode examen chronométré te met en conditions réelles. Les 20 premières questions sont gratuites.",
+      "domains": [
+        "Architecture et fonctionnalités de Snowflake AI Data Cloud – 31 %",
+        "Optimisation des performances, requêtage et transformation – 21 %",
+        "Gestion des comptes et gouvernance des données – 20 %",
+        "Chargement, déchargement et connectivité des données – 18 %",
+        "Collaboration de données (partage, Marketplace) – 10 %"
+      ],
+      "course": {
+        "name": "Préparation à la certification Snowflake SnowPro Core COF-C03",
+        "educationalCredentialAwarded": "Snowflake SnowPro Core Certification (COF-C03)"
+      },
+      "links": [
+        {
+          "href": "/questions/snowflake",
+          "label": "20 questions SnowPro Core gratuites avec corrections"
+        },
+        {
+          "href": "/formations/power-bi",
+          "label": "Quiz Power BI PL-300"
+        },
+        {
+          "href": "/formations",
+          "label": "Toutes les formations"
+        }
+      ]
+    },
+    "/questions/power-bi": {
+      "title": "Questions PL-300 gratuites corrigées et expliquées (Power BI) | Lampas .ai",
+      "description": "20 questions gratuites pour préparer l'examen PL-300 Microsoft Power BI Data Analyst, avec la bonne réponse et une explication détaillée pour chacune. Puis {powerbi} questions et un mode examen chronométré.",
+      "h1": "Questions PL-300 gratuites, corrigées et expliquées",
+      "intro": "20 questions d'entraînement à la certification Microsoft Power BI Data Analyst (PL-300), au format de l'examen, avec la bonne réponse et une explication pour chacune. Essaie de répondre avant d'ouvrir la correction. La banque complète compte {powerbi} questions, avec un mode examen chronométré.",
+      "questions": "power-bi",
+      "links": [
+        {
+          "href": "/formations/power-bi",
+          "label": "S'entraîner en conditions d'examen (PL-300)"
+        },
+        {
+          "href": "/questions/snowflake",
+          "label": "Questions SnowPro Core gratuites"
+        },
+        {
+          "href": "/formations",
+          "label": "Toutes les formations"
+        }
+      ]
+    },
+    "/questions/snowflake": {
+      "title": "Questions SnowPro Core COF-C03 gratuites corrigées (Snowflake) | Lampas .ai",
+      "description": "20 questions gratuites pour préparer la certification Snowflake SnowPro Core COF-C03, avec la bonne réponse et une explication détaillée pour chacune. Puis {snowflake} questions et un mode examen chronométré.",
+      "h1": "Questions SnowPro Core COF-C03 gratuites, corrigées et expliquées",
+      "intro": "20 questions d'entraînement à la certification Snowflake SnowPro Core (COF-C03), au format de l'examen, avec la bonne réponse et une explication pour chacune. Essaie de répondre avant d'ouvrir la correction. La banque complète compte {snowflake} questions, avec un mode examen chronométré.",
+      "questions": "snowflake",
+      "links": [
+        {
+          "href": "/formations/snowflake",
+          "label": "S'entraîner en conditions d'examen (SnowPro Core)"
+        },
+        {
+          "href": "/questions/power-bi",
+          "label": "Questions PL-300 gratuites"
+        },
+        {
+          "href": "/formations",
+          "label": "Toutes les formations"
+        }
+      ]
+    },
+    "/en": {
+      "title": "Lampas .ai – Power BI PL-300 and Snowflake SnowPro Core practice tests | Data & AI",
+      "description": "Prepare for the Microsoft Power BI (PL-300) and Snowflake SnowPro Core (COF-C03) certifications with practice questions explained in detail: multiple choice, hotspots, drag and drop and a timed exam mode. Lampas .ai also helps companies with data and AI.",
+      "h1": "Pass your Power BI and Snowflake certifications",
+      "intro": "Lampas .ai offers practice tests for the Microsoft Power BI Data Analyst (PL-300) and Snowflake SnowPro Core (COF-C03) certifications: {powerbi} Power BI questions and {snowflake} Snowflake questions, each with its answer explained, in the exam format (multiple choice, hotspots, drag and drop), with a timed exam mode and a leaderboard. Lampas .ai also helps companies with their data and artificial intelligence projects.",
+      "links": [
+        {
+          "href": "/en/formations/power-bi",
+          "label": "PL-300 Power BI practice test"
+        },
+        {
+          "href": "/en/formations/snowflake",
+          "label": "Snowflake SnowPro Core COF-C03 practice test"
+        },
+        {
+          "href": "/en/questions/power-bi",
+          "label": "Free PL-300 questions with answers"
+        },
+        {
+          "href": "/en/questions/snowflake",
+          "label": "Free SnowPro Core questions with answers"
+        },
+        {
+          "href": "/en/formations",
+          "label": "All courses"
+        }
+      ]
+    },
+    "/en/formations": {
+      "title": "Power BI PL-300 and Snowflake COF-C03 practice tests | Lampas .ai",
+      "description": "Practice for the Power BI PL-300 and Snowflake SnowPro Core COF-C03 certifications: questions with detailed explanations, 20 free questions per certification, a timed exam mode and a monthly leaderboard.",
+      "h1": "Data certification practice tests",
+      "intro": "Pick your certification and practice on exam-style questions, with an explanation for every answer: {powerbi} questions for Microsoft Power BI PL-300, {snowflake} questions for Snowflake SnowPro Core COF-C03. 20 free questions per certification, then a timed exam mode.",
+      "links": [
+        {
+          "href": "/en/formations/power-bi",
+          "label": "PL-300 Power BI practice test"
+        },
+        {
+          "href": "/en/formations/snowflake",
+          "label": "Snowflake SnowPro Core COF-C03 practice test"
+        },
+        {
+          "href": "/en/questions/power-bi",
+          "label": "Free PL-300 questions with answers"
+        },
+        {
+          "href": "/en/questions/snowflake",
+          "label": "Free SnowPro Core questions with answers"
+        }
+      ]
+    },
+    "/en/formations/power-bi": {
+      "title": "PL-300 practice test: Power BI exam questions explained ({powerbi} questions) | Lampas .ai",
+      "description": "Practice for the PL-300 Microsoft Power BI Data Analyst exam with {powerbi} questions, each with a detailed explanation: Power Query, data modeling, DAX, visualization, security. 20 free questions and a timed exam mode.",
+      "h1": "PL-300 practice test: Microsoft Power BI Data Analyst certification",
+      "intro": "{powerbi} questions with detailed explanations to prepare for the PL-300 exam, in the exam format: single and multiple choice, hotspots, drag and drop. The questions cover the four official skill areas, and the timed exam mode puts you in real conditions. The first 20 questions are free.",
+      "domains": [
+        "Prepare the data (Power Query, cleaning, transformations) – 27%",
+        "Model the data (relationships, star schema, DAX, performance) – 19%",
+        "Visualize and analyze the data (reports, visuals, analysis) – 37%",
+        "Manage and secure Power BI (workspaces, RLS, sharing) – 17%"
+      ],
+      "course": {
+        "name": "Microsoft Power BI PL-300 certification prep",
+        "educationalCredentialAwarded": "Microsoft Certified: Power BI Data Analyst Associate (PL-300)"
+      },
+      "links": [
+        {
+          "href": "/en/questions/power-bi",
+          "label": "20 free PL-300 questions with answers"
+        },
+        {
+          "href": "/en/formations/snowflake",
+          "label": "Snowflake SnowPro Core COF-C03 practice test"
+        },
+        {
+          "href": "/en/formations",
+          "label": "All courses"
+        }
+      ]
+    },
+    "/en/formations/snowflake": {
+      "title": "SnowPro Core COF-C03 practice test: Snowflake questions explained ({snowflake} questions) | Lampas .ai",
+      "description": "Prepare for the Snowflake SnowPro Core COF-C03 certification with {snowflake} questions, each with a detailed explanation: architecture, data loading, performance, governance, sharing. 20 free questions and a timed exam mode.",
+      "h1": "SnowPro Core COF-C03 practice test: Snowflake certification",
+      "intro": "{snowflake} questions with detailed explanations to prepare for the Snowflake SnowPro Core COF-C03 exam, in the exam format: multiple choice, hotspots, drag and drop and ordering. The questions cover the five official domains, and the timed exam mode puts you in real conditions. The first 20 questions are free.",
+      "domains": [
+        "Snowflake AI Data Cloud features and architecture – 31%",
+        "Performance optimization, querying and transformation – 21%",
+        "Account management and data governance – 20%",
+        "Data loading, unloading and connectivity – 18%",
+        "Data collaboration (sharing, Marketplace) – 10%"
+      ],
+      "course": {
+        "name": "Snowflake SnowPro Core COF-C03 certification prep",
+        "educationalCredentialAwarded": "Snowflake SnowPro Core Certification (COF-C03)"
+      },
+      "links": [
+        {
+          "href": "/en/questions/snowflake",
+          "label": "20 free SnowPro Core questions with answers"
+        },
+        {
+          "href": "/en/formations/power-bi",
+          "label": "PL-300 Power BI practice test"
+        },
+        {
+          "href": "/en/formations",
+          "label": "All courses"
+        }
+      ]
+    },
+    "/en/questions/power-bi": {
+      "title": "Free PL-300 practice questions with answers (Power BI) | Lampas .ai",
+      "description": "20 free practice questions for the PL-300 Microsoft Power BI Data Analyst exam, each with the correct answer and a detailed explanation. Then {powerbi} questions and a timed exam mode.",
+      "h1": "Free PL-300 practice questions with answers",
+      "intro": "20 practice questions for the Microsoft Power BI Data Analyst (PL-300) certification, in the exam format, each with the correct answer and an explanation. Try to answer before opening the solution. The full bank has {powerbi} questions, with a timed exam mode.",
+      "questions": "power-bi",
+      "links": [
+        {
+          "href": "/en/formations/power-bi",
+          "label": "Practice in exam conditions (PL-300)"
+        },
+        {
+          "href": "/en/questions/snowflake",
+          "label": "Free SnowPro Core questions"
+        },
+        {
+          "href": "/en/formations",
+          "label": "All courses"
+        }
+      ]
+    },
+    "/en/questions/snowflake": {
+      "title": "Free SnowPro Core COF-C03 practice questions with answers (Snowflake) | Lampas .ai",
+      "description": "20 free practice questions for the Snowflake SnowPro Core COF-C03 certification, each with the correct answer and a detailed explanation. Then {snowflake} questions and a timed exam mode.",
+      "h1": "Free SnowPro Core COF-C03 practice questions with answers",
+      "intro": "20 practice questions for the Snowflake SnowPro Core (COF-C03) certification, in the exam format, each with the correct answer and an explanation. Try to answer before opening the solution. The full bank has {snowflake} questions, with a timed exam mode.",
+      "questions": "snowflake",
+      "links": [
+        {
+          "href": "/en/formations/snowflake",
+          "label": "Practice in exam conditions (SnowPro Core)"
+        },
+        {
+          "href": "/en/questions/power-bi",
+          "label": "Free PL-300 questions"
+        },
+        {
+          "href": "/en/formations",
+          "label": "All courses"
+        }
+      ]
+    }
+  }
+}

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useActiveSection } from "../lib/useActiveSection";
 import { useLanguage } from "../i18n";
+import { localePath } from "../lib/localePath";
 import { useAuth } from "../context/AuthContext";
 import lampasLogo from "../assets/lampas-logo.png";
 import UserMenu from "./UserMenu";
@@ -14,14 +15,15 @@ export default function Nav() {
   const { user, isAdmin, signOut, openAuthModal } = useAuth();
 
   const { pathname } = useLocation();
-  const onHome = pathname === "/";
+  const onHome = pathname === "/" || pathname === "/en";
+  const home = lang === "en" ? "/en" : "/";
 
   const links = [
-    { href: "/#home", id: "home", label: t.nav.home },
-    { href: "/#about", id: "about", label: t.nav.about },
-    { href: "/#insights", id: "insights", label: t.nav.insights },
-    { href: "/#team", id: "team", label: t.nav.team },
-    { href: "/#services", id: "services", label: t.nav.services },
+    { href: `${home}#home`, id: "home", label: t.nav.home },
+    { href: `${home}#about`, id: "about", label: t.nav.about },
+    { href: `${home}#insights`, id: "insights", label: t.nav.insights },
+    { href: `${home}#team`, id: "team", label: t.nav.team },
+    { href: `${home}#services`, id: "services", label: t.nav.services },
   ];
 
   const activeId = useActiveSection(
@@ -38,7 +40,7 @@ export default function Nav() {
             grouped with the text) specifically so it can be centered
             against the *whole* row height via the row's items-center,
             instead of being pulled up to sit on the text baseline below. */}
-        <Link to="/" aria-hidden="true" tabIndex={-1} className="logo-badge shrink-0 self-center">
+        <Link to={home} aria-hidden="true" tabIndex={-1} className="logo-badge shrink-0 self-center">
           <img src={lampasLogo} alt="" className="h-14 w-auto object-contain" />
         </Link>
 
@@ -50,7 +52,7 @@ export default function Nav() {
             center line. */}
         <div className="ml-2 flex items-baseline">
           <Link
-            to="/"
+            to={home}
             className="shrink-0 font-display text-xl font-semibold tracking-tight text-ink"
           >
             Lampas <span className="brand-gradient-text">.ai</span>
@@ -77,8 +79,8 @@ export default function Nav() {
           ))}
           <li className="whitespace-nowrap">
             <Link
-              to="/formations"
-              className={`nav-link ${pathname.startsWith("/formations") ? "is-active" : ""}`}
+              to={localePath("/formations", lang)}
+              className={`nav-link ${pathname.startsWith("/formations") || pathname.startsWith("/en/formations") ? "is-active" : ""}`}
             >
               {t.nav.formations}
             </Link>
@@ -137,7 +139,7 @@ export default function Nav() {
           ))}
           <li>
             <Link
-              to="/formations"
+              to={localePath("/formations", lang)}
               onClick={() => setOpen(false)}
               className="block rounded-lg px-2 py-3 hover:bg-black/[0.03]"
             >

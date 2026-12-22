@@ -2,6 +2,7 @@ import { useRef, useState, type FormEvent } from "react";
 import { useLanguage } from "../i18n";
 import Reveal from "./Reveal";
 import { sendContactMessage } from "../lib/contact";
+import { useTurnstile } from "../lib/turnstile";
 
 const MIN_SUBMIT_DELAY_MS = 2500;
 
@@ -12,6 +13,7 @@ export default function Contact() {
   const [failure, setFailure] = useState<string | null>(null);
   const { t } = useLanguage();
   const mountedAt = useRef(Date.now());
+  const human = useTurnstile();
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -43,8 +45,10 @@ export default function Contact() {
       message: data.get("message"),
       company_website: data.get("company_website"),
       elapsedMs: Date.now() - mountedAt.current,
+      turnstileToken: human.token,
     });
     setSending(false);
+    human.reset();
     if (result !== "ok") {
       setFailure(result === "rate_limited" ? t.contact.rateLimited : t.contact.sendError);
       return;
@@ -121,13 +125,14 @@ export default function Contact() {
             required
             className="resize-none rounded-xl border border-black/10 bg-white px-4 py-3 text-sm text-ink placeholder:text-muted/70 focus:border-teal focus:outline-none"
           />
+          <div ref={human.ref} />
           {tooFast && (
             <p className="text-sm text-amber">{t.contact.tooFast}</p>
           )}
           {failure && <p className="text-sm text-danger-ink">{failure}</p>}
           <button
             type="submit"
-            disabled={sent || sending}
+            disabled={sent || sending || (human.required && !human.token)}
             className="brand-gradient mt-2 rounded-full px-7 py-3.5 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-70"
           >
             {sent ? t.contact.sent : sending ? t.contact.sending : t.contact.submit}

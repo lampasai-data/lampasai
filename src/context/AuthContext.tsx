@@ -115,6 +115,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // profileReady to false, and every screen gated on it (the whole admin) unmounted and lost its state - an
   // e-mail being written, the open tab, the scroll position.
   const currentUserIdRef = useRef<string | null>(null);
+  // Whose profile and admin flag are currently loaded (null = nobody yet).
+  const loadedUserIdRef = useRef<string | null>(null);
 
   // `silent` is for a refresh while the screens are already showing: it must
   // not flip profileReady back to false, which would put every plan-dependent
@@ -135,20 +137,40 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return loadProfileNow(userId, silent);
   }
 
+  function fetchProfileAndRole(userId: string) {
+    return Promise.all([
+      supabase!
+        .from("profiles")
+        .select("id, email, first_name, avatar_url, plan, free_questions_used")
+        .eq("id", userId)
+        .single(),
+      supabase!.rpc("am_i_admin"),
+    ]);
+  }
+
   async function loadProfileNow(userId: string, silent: boolean) {
     if (!supabase) return;
-    if (!silent) setProfileReady(false);
+    // Looking up again the person already on screen (the session settling a
+    // second time on page load, a reload after a rename) must not flip
+    // profileReady back to false: every screen gated on it - the whole admin
+    // area - would unmount, go blank and fetch everything again.
+    const sameUser = loadedUserIdRef.current === userId;
+    if (!silent && !sameUser) setProfileReady(false);
     try {
-      const [{ data }, admin] = await Promise.all([
-        supabase
-          .from("profiles")
-          .select("id, email, first_name, avatar_url, plan, free_questions_used")
-          .eq("id", userId)
-          .single(),
-        supabase.rpc("am_i_admin"),
-      ]);
-      if (data) setProfile(data as Profile);
-      setIsAdmin(admin.data === true);
+      let [prof, admin] = await fetchProfileAndRole(userId);
+      // A failed request (network blip, token being renewed after the laptop
+      // slept) is not an answer. Treating it as "not admin" used to throw the
+      // admin out of /admin a few seconds after opening it, with no way back
+      // short of reloading the page. One retry, then keep what was known.
+      if (prof.error || admin.error) {
+        await new Promise((r) => setTimeout(r, 1500));
+        [prof, admin] = await fetchProfileAndRole(userId);
+      }
+      if (prof.data) setProfile(prof.data as Profile);
+      else if (!sameUser) setProfile(null);
+      if (!admin.error) setIsAdmin(admin.data === true);
+      else if (!sameUser) setIsAdmin(false);
+      loadedUserIdRef.current = userId;
     } finally {
       // Settled either way: a failed lookup means "no Pro plan known", not
       // "hold every dependent screen forever".
@@ -198,6 +220,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setSession(newSession);
         if (newSession) loadProfile(newSession.user.id, samePerson);
         else {
+          loadedUserIdRef.current = null;
           setProfile(null);
           setIsAdmin(false);
           setProfileReady(true);

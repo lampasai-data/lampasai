@@ -1,8 +1,11 @@
 import type { LocalizedText, Question } from "./types";
-import { SNOWFLAKE_QUESTIONS } from "./snowflakeQuestions";
-import { POWERBI_QUESTIONS } from "./powerbiQuestions";
-import { PL300_QUESTIONS } from "./pl300Questions";
-import { PL300_IMAGE_QUESTIONS } from "./pl300ImageQuestions";
+
+// Offline catalogue: names and descriptions only, used when the database
+// can't be reached. It used to embed the whole question banks too, and the
+// bundler shipped them in a public JavaScript file: anyone could read ~300
+// questions with their answers and explanations, exam-only ones included,
+// without an account. The banks live in the database only now (protected by
+// RLS); the old TypeScript copies under src/data/ are no longer imported.
 
 export type { Question, LocalizedText };
 
@@ -10,7 +13,6 @@ export interface CertificationDef {
   slug: "power-bi" | "snowflake";
   name: LocalizedText;
   description: LocalizedText;
-  questions: Question[];
 }
 
 export const CERTIFICATIONS: CertificationDef[] = [
@@ -21,7 +23,6 @@ export const CERTIFICATIONS: CertificationDef[] = [
       fr: "Entraînement à la certification Microsoft Power BI Data Analyst.",
       en: "Practice for the Microsoft Power BI Data Analyst certification.",
     },
-    questions: [...POWERBI_QUESTIONS, ...PL300_QUESTIONS, ...PL300_IMAGE_QUESTIONS],
   },
   {
     slug: "snowflake",
@@ -30,7 +31,6 @@ export const CERTIFICATIONS: CertificationDef[] = [
       fr: "Entraînement à la certification SnowPro Core COF-C03 de Snowflake.",
       en: "Practice for the Snowflake SnowPro Core COF-C03 certification.",
     },
-    questions: SNOWFLAKE_QUESTIONS,
   },
 ];
 

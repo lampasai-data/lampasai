@@ -1,6 +1,7 @@
 import { useRef, useState, type FormEvent } from "react";
 import { useLanguage } from "../i18n";
 import { sendContactMessage } from "../lib/contact";
+import { useTurnstile } from "../lib/turnstile";
 import { TOOLS, TOOL_LOGOS } from "../data/toolLogos";
 
 const MIN_SUBMIT_DELAY_MS = 2500;
@@ -36,6 +37,7 @@ export default function TrainingRequestForm({ title, lead }: { title?: string; l
   const [selectedTools, setSelectedTools] = useState<string[]>([]);
   const { t } = useLanguage();
   const mountedAt = useRef(Date.now());
+  const human = useTurnstile();
 
   function toggleTool(tool: string) {
     setSelectedTools((prev) =>
@@ -76,8 +78,10 @@ export default function TrainingRequestForm({ title, lead }: { title?: string; l
       message: data.get("message"),
       company_website: data.get("company_website"),
       elapsedMs: Date.now() - mountedAt.current,
+      turnstileToken: human.token,
     });
     setSending(false);
+    human.reset();
     if (result !== "ok") {
       setFailure(result === "rate_limited" ? t.formations.requestRateLimited : t.formations.requestSendError);
       return;
@@ -190,12 +194,13 @@ export default function TrainingRequestForm({ title, lead }: { title?: string; l
         className="resize-none rounded-xl border border-black/10 bg-white px-4 py-3 text-sm text-ink placeholder:text-muted/70 focus:border-teal focus:outline-none"
       />
 
+      <div ref={human.ref} />
       {tooFast && <p className="text-sm text-amber">{t.formations.requestTooFast}</p>}
       {failure && <p className="text-sm text-danger-ink">{failure}</p>}
 
       <button
         type="submit"
-        disabled={sent || sending || selectedTools.length === 0}
+        disabled={sent || sending || selectedTools.length === 0 || (human.required && !human.token)}
         className="brand-gradient mt-2 self-start rounded-full px-7 py-3.5 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-40"
       >
         {sent ? t.formations.requestSent : sending ? t.formations.requestSending : t.formations.requestSubmit}

@@ -1,5 +1,5 @@
 import { supabase, isSupabaseConfigured } from "./supabase";
-import { CERTIFICATIONS, getCertification } from "../data/sampleQuestions";
+import { CERTIFICATIONS } from "../data/sampleQuestions";
 import type { HotspotBlank, LocalizedText, MatchTarget, Question } from "../data/types";
 
 export interface CertificationSummary {
@@ -86,7 +86,7 @@ export async function loadQuestions(slug: string): Promise<{
       const { data: rows } = await supabase
         .from("quiz_questions")
         .select(
-          "id, type, question, question_en, options, options_en, correct_indexes, correct_order, pool, pool_en, targets, targets_en, blanks, blanks_en, explanation, explanation_en, exam_only, domain"
+          "id, type, question, question_en, options, options_en, correct_indexes, correct_order, pool, pool_en, targets, targets_en, blanks, blanks_en, explanation, explanation_en, exam_only, domain, image"
         )
         .eq("certification_id", cert.id)
         .order("position", { ascending: true });
@@ -107,6 +107,7 @@ export async function loadQuestions(slug: string): Promise<{
                 : undefined,
               examOnly: Boolean(r.exam_only),
               domain: (r.domain as string | null) ?? undefined,
+              image: (r.image as string | null) ?? undefined,
             };
             if (type === "match") {
               const poolEn = r.pool_en as string[] | null;
@@ -155,8 +156,9 @@ export async function loadQuestions(slug: string): Promise<{
     }
   }
 
-  const fallback = getCertification(slug);
-  return fallback ? { id: fallback.slug, ...fallback } : null;
+  // No offline copy of the questions any more (see sampleQuestions.ts): the
+  // quiz waits rather than serve a stale bank that leaked paid content.
+  return null;
 }
 
 // What the dashboard needs from a person's answer history, computed by the

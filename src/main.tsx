@@ -5,13 +5,25 @@ import './index.css'
 import App from './App.tsx'
 import { LanguageProvider } from './i18n.tsx'
 import { AuthProvider } from './context/AuthContext.tsx'
+import AppErrorBoundary from './components/AppErrorBoundary.tsx'
+import { clearChunkReloadFlag, reloadOnceForNewVersion } from './lib/chunkReload.ts'
+
+// A page bundle from before the last deploy can no longer be fetched: reload
+// once to get the new version instead of leaving a blank page (see chunkReload.ts).
+window.addEventListener('vite:preloadError', (event) => {
+  if (reloadOnceForNewVersion()) event.preventDefault()
+})
+// The page has been working for a while: a later failure may reload again.
+setTimeout(clearChunkReloadFlag, 10_000)
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
       <LanguageProvider>
         <AuthProvider>
-          <App />
+          <AppErrorBoundary>
+            <App />
+          </AppErrorBoundary>
         </AuthProvider>
       </LanguageProvider>
     </BrowserRouter>

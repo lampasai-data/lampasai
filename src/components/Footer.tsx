@@ -1,23 +1,25 @@
 import { Link } from "react-router-dom";
 import { useLanguage } from "../i18n";
+import { localePath } from "../lib/localePath";
 import lampasLogo from "../assets/Logo_Lampas_AI_flavicon.png";
 
 export default function Footer() {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
+  const home = lang === "en" ? "/en" : "/";
 
   const links = [
-    { href: "/#home", label: t.nav.home },
-    { href: "/#about", label: t.nav.about },
-    { href: "/#insights", label: t.nav.insights },
-    { href: "/#team", label: t.nav.team },
-    { href: "/#services", label: t.nav.services },
+    { href: `${home}#home`, label: t.nav.home },
+    { href: `${home}#about`, label: t.nav.about },
+    { href: `${home}#insights`, label: t.nav.insights },
+    { href: `${home}#team`, label: t.nav.team },
+    { href: `${home}#services`, label: t.nav.services },
   ];
 
   return (
     <footer className="keep-light-colors bg-ink">
       <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-6 pt-14 pb-8 sm:grid-cols-3">
         <div>
-          <Link to="/" className="flex items-center gap-2 font-display text-lg font-semibold tracking-tight text-white">
+          <Link to={home} className="flex items-center gap-2 font-display text-lg font-semibold tracking-tight text-white">
             <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#ffffff]">
               <img src={lampasLogo} alt="Lampas .ai" className="h-8 w-auto object-contain" />
             </span>
@@ -50,8 +52,18 @@ export default function Footer() {
               </li>
             ))}
             <li>
-              <Link to="/formations" className="transition hover:text-white">
+              <Link to={localePath("/formations", lang)} className="transition hover:text-white">
                 {t.nav.formations}
+              </Link>
+            </li>
+            <li>
+              <Link to={localePath("/questions/power-bi", lang)} className="transition hover:text-white">
+                {lang === "en" ? "Free PL-300 questions" : "Questions PL-300 gratuites"}
+              </Link>
+            </li>
+            <li>
+              <Link to={localePath("/questions/snowflake", lang)} className="transition hover:text-white">
+                {lang === "en" ? "Free SnowPro Core questions" : "Questions SnowPro gratuites"}
               </Link>
             </li>
           </ul>
@@ -63,7 +75,7 @@ export default function Footer() {
           </p>
           <ul className="mt-4 flex flex-col gap-2.5 text-sm text-white/60">
             <li>
-              <Link to="/#contact" className="transition hover:text-white">
+              <Link to={`${home}#contact`} className="transition hover:text-white">
                 {t.footer.contactLink}
               </Link>
             </li>

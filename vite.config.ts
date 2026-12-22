@@ -6,11 +6,14 @@ import tailwindcss from '@tailwindcss/vite'
 // headers, so it goes in a <meta> tag (which cannot carry frame-ancestors).
 // Build only: the dev server injects inline scripts (React refresh) that this
 // policy would block.
-function contentSecurityPolicy(supabaseUrl: string): Plugin {
+function contentSecurityPolicy(supabaseUrl: string, turnstile: boolean): Plugin {
   const supabase = new URL(supabaseUrl).host
+  // Cloudflare Turnstile (anti-spam on the forms) loads a script and an iframe.
+  const cf = turnstile ? ' https://challenges.cloudflare.com' : ''
   const policy = [
     "default-src 'self'",
-    "script-src 'self'",
+    `script-src 'self'${cf}`,
+    `frame-src 'self'${cf}`,
     // Inline styles: motion animates through style attributes.
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' data: https://fonts.gstatic.com",
@@ -33,6 +36,6 @@ function contentSecurityPolicy(supabaseUrl: string): Plugin {
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   return {
-    plugins: [react(), tailwindcss(), contentSecurityPolicy(env.VITE_SUPABASE_URL)],
+    plugins: [react(), tailwindcss(), contentSecurityPolicy(env.VITE_SUPABASE_URL, Boolean(env.VITE_TURNSTILE_SITE_KEY))],
   }
 })
