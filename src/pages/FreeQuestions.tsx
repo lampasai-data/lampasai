@@ -17,17 +17,19 @@ import type { Question } from "../data/types";
 // scripts/prerender-routes.mjs writes the same content as static HTML for
 // crawlers; keep the two in step.
 
-const CERTS: Record<string, { code: string; name: string; other: string }> = {
-  "power-bi": { code: "PL-300", name: "Microsoft Power BI Data Analyst", other: "snowflake" },
-  snowflake: { code: "SnowPro Core COF-C03", name: "Snowflake SnowPro Core", other: "power-bi" },
+const CERTS: Record<string, { code: string; other: string }> = {
+  "power-bi": { code: "PL-300", other: "snowflake" },
+  snowflake: { code: "SnowPro Core COF-C03", other: "power-bi" },
 };
+
+// The page shows the first 10 free questions only (the quiz's free mode keeps
+// all 20). Keep in step with scripts/prerender-routes.mjs.
+const SHOWN = 10;
 
 const T = {
   fr: {
     back: "Toutes les formations",
-    h1: (code: string) => `Questions ${code} gratuites, corrigées et expliquées`,
-    intro: (n: number, name: string, total: number) =>
-      `${n} questions d'entraînement à la certification ${name}, au format de l'examen, avec la bonne réponse et une explication pour chacune. Essaie de répondre avant d'ouvrir la correction. Pour aller plus loin, la banque complète compte ${total} questions, avec un mode examen chronométré.`,
+    h1: (code: string) => `Questions ${code}`,
     cta: "S'entraîner en conditions d'examen",
     reveal: "Voir la réponse et l'explication",
     answer: "Réponse",
@@ -35,16 +37,13 @@ const T = {
     loading: "Chargement des questions…",
     error: "Impossible de charger les questions pour le moment. Réessaie dans un instant.",
     notFound: "Cette certification n'existe pas.",
-    other: (code: string) => `Questions ${code} gratuites`,
+    other: (code: string) => `Questions ${code}`,
     zone: (i: number) => `Zone ${i}`,
-    moreTitle: (total: number) => `Encore ${total} questions t'attendent`,
-    moreText: "Hotspots, glisser-déposer, QCM : entraîne-toi sur toute la banque et passe le mode examen chronométré.",
+    moreTitle: (total: number) => `Le mode examen compte ${total} questions`,
   },
   en: {
     back: "All courses",
-    h1: (code: string) => `Free ${code} practice questions with answers`,
-    intro: (n: number, name: string, total: number) =>
-      `${n} practice questions for the ${name} certification, in the exam format, each with the correct answer and an explanation. Try to answer before opening the solution. To go further, the full bank has ${total} questions, with a timed exam mode.`,
+    h1: (code: string) => `${code} questions`,
     cta: "Practice in exam conditions",
     reveal: "Show answer and explanation",
     answer: "Answer",
@@ -52,10 +51,9 @@ const T = {
     loading: "Loading questions…",
     error: "Couldn't load the questions right now. Please try again in a moment.",
     notFound: "This certification doesn't exist.",
-    other: (code: string) => `Free ${code} questions`,
+    other: (code: string) => `${code} questions`,
     zone: (i: number) => `Area ${i}`,
-    moreTitle: (total: number) => `${total} more questions are waiting`,
-    moreText: "Hotspots, drag and drop, multiple choice: practice on the whole bank and take the timed exam mode.",
+    moreTitle: (total: number) => `Exam mode has ${total} questions`,
   },
 };
 
@@ -126,7 +124,7 @@ export default function FreeQuestions() {
       .then((data) => {
         if (cancelled) return;
         if (!data) setFailed(true);
-        else setQuestions(data.questions.filter((q) => !q.examOnly));
+        else setQuestions(data.questions.filter((q) => !q.examOnly).slice(0, SHOWN));
       })
       .catch(() => !cancelled && setFailed(true));
     return () => {
@@ -136,7 +134,7 @@ export default function FreeQuestions() {
 
   if (!cert) {
     return (
-      <section className="mx-auto max-w-3xl px-6 py-24">
+      <section className="mx-auto max-w-3xl px-6 pt-10 pb-24">
         <BackLink to={localePath("/formations", lang)} label={t.back} />
         <p className="mt-8 text-muted">{t.notFound}</p>
       </section>
@@ -150,18 +148,17 @@ export default function FreeQuestions() {
       to={quizPath}
       className="brand-gradient inline-flex rounded-full px-5 py-2.5 text-sm font-medium text-white shadow-sm transition hover:opacity-90"
     >
-      {t.cta} →
+      {t.cta}
     </Link>
   );
 
   return (
-    <section className="mx-auto max-w-3xl px-6 py-24">
+    <section className="mx-auto max-w-3xl px-6 pt-10 pb-24">
       <BackLink to={localePath("/formations", lang)} label={t.back} />
       <div className="mt-6 flex items-center gap-3">
         {CERT_LOGOS[slug] && <img src={CERT_LOGOS[slug]} alt="" className="h-9 w-9 object-contain" />}
         <h1 className="font-display text-2xl font-semibold text-ink sm:text-3xl">{t.h1(cert.code)}</h1>
       </div>
-      <p className="mt-4 leading-relaxed text-muted">{t.intro(questions?.length || 20, cert.name, total)}</p>
       <div className="mt-6">{cta}</div>
 
       {failed && <p className="mt-10 text-muted">{t.error}</p>}
@@ -205,15 +202,20 @@ export default function FreeQuestions() {
         </ol>
       )}
 
+
       <div className="mt-12 rounded-2xl border border-teal/20 bg-teal/[0.05] p-6">
-        <h2 className="font-display text-lg font-semibold text-ink">{t.moreTitle(Math.max(total - (questions?.length ?? 20), 0))}</h2>
-        <p className="mt-2 text-sm text-muted">{t.moreText}</p>
+        <h2 className="font-display text-lg font-semibold text-ink">{t.moreTitle(total)}</h2>
         <div className="mt-4">{cta}</div>
       </div>
 
-      <p className="mt-8 text-sm">
+      <p className="mt-8 flex flex-col gap-2 text-sm">
+        {slug === "power-bi" && (
+          <Link to={localePath("/guides/pl-300", lang)} className="text-teal-dark hover:underline">
+            {lang === "en" ? "Guide: how to pass the PL-300" : "Guide : comment réussir le PL-300"}
+          </Link>
+        )}
         <Link to={localePath(`/questions/${cert.other}`, lang)} className="text-teal-dark hover:underline">
-          {t.other(CERTS[cert.other].code)} →
+          {t.other(CERTS[cert.other].code)}
         </Link>
       </p>
     </section>

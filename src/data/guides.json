@@ -1,0 +1,245 @@
+{
+  "_comment": "Guides, rendered by src/pages/Guide.tsx and written as static HTML by scripts/prerender-routes.mjs. Blocks: p, ul, stats ([{value, label}]), bars ([{label, weight, value, detail}], shown as one card of rows; value is unused), chips ([text]), callout (text), steps ([text], one per week), cards ([text]), table ({head, rows}). Text supports **bold** and [links](/path); {powerbi} and {snowflake} are replaced with the question counts. Title, description, h1 and intro live in seoRoutes.json. Keep guides short (about 300 words).",
+  "pl-300": {
+    "fr": {
+      "updated": "2026-12-23",
+      "sections": [
+        {
+          "h2": "L'essentiel",
+          "blocks": [
+            {
+              "stats": [
+                {
+                  "value": "100 min",
+                  "label": "de durée"
+                },
+                {
+                  "value": "700 pts",
+                  "label": "pour réussir"
+                },
+                {
+                  "value": "40 à 60",
+                  "label": "questions"
+                },
+                {
+                  "value": "1 an",
+                  "label": "de validité"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "h2": "Les 4 domaines évalués",
+          "blocks": [
+            {
+              "bars": [
+                {
+                  "label": "Préparer les données",
+                  "weight": "25–30 %",
+                  "value": 27.5,
+                  "detail": "Power Query, nettoyage, Import, DirectQuery ou Direct Lake"
+                },
+                {
+                  "label": "Modéliser les données",
+                  "weight": "25–30 %",
+                  "value": 27.5,
+                  "detail": "Schéma en étoile, relations, table de dates, DAX"
+                },
+                {
+                  "label": "Visualiser et analyser",
+                  "weight": "25–30 %",
+                  "value": 27.5,
+                  "detail": "Visuels, signets, extraction, analyses et IA"
+                },
+                {
+                  "label": "Gérer et sécuriser",
+                  "weight": "15–20 %",
+                  "value": 17.5,
+                  "detail": "Espaces de travail, applications, actualisation, RLS"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "h2": "Les formats de questions",
+          "blocks": [
+            {
+              "chips": [
+                "QCM",
+                "Glisser-déposer",
+                "Hotspots",
+                "Séries oui/non",
+                "Études de cas"
+              ]
+            },
+            {
+              "callout": "Dans les séries oui/non et les études de cas, on ne peut pas revenir en arrière."
+            }
+          ]
+        },
+        {
+          "h2": "Le plan en 4 semaines",
+          "blocks": [
+            {
+              "steps": [
+                "Un test blanc, puis Power Query : connexions, nettoyage, fusion, pivot",
+                "Modélisation et DAX : schéma en étoile, table de dates, CALCULATE, time intelligence",
+                "Rapports et service : visuels, signets, RLS, espaces de travail, passerelle",
+                "Entraînement en mode examen, jusqu'à 80 % de bonnes réponses"
+              ]
+            }
+          ]
+        },
+        {
+          "h2": "4 pièges à connaître",
+          "blocks": [
+            {
+              "cards": [
+                "La date/heure automatique crée une table cachée pour chaque colonne de date. Désactive-la et utilise une seule table de dates, marquée comme telle.",
+                "La sécurité au niveau des lignes (RLS) ne s'applique qu'aux lecteurs, pas aux administrateurs, membres ou contributeurs de l'espace de travail.",
+                "Une passerelle n'est nécessaire que pour une source locale ou un réseau privé.",
+                "Les mots de l'énoncé comptent : « le moins d'effort » ou « réduire la taille du modèle » désignent la bonne réponse parmi plusieurs solutions possibles."
+              ]
+            }
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": "Combien de temps pour se préparer ?",
+          "a": "4 semaines à raison de 5 à 8 heures par semaine si tu utilises déjà Power BI, 6 à 8 semaines si tu débutes."
+        },
+        {
+          "q": "Faut-il connaître Microsoft Fabric ?",
+          "a": "Juste savoir quand choisir Direct Lake et comment utiliser un modèle sémantique partagé."
+        },
+        {
+          "q": "Où s'entraîner ?",
+          "a": "Commence par nos [questions corrigées](/questions/power-bi), puis passe au [quiz complet de {powerbi} questions](/formations/power-bi)."
+        }
+      ]
+    },
+    "en": {
+      "updated": "2026-12-23",
+      "sections": [
+        {
+          "h2": "The essentials",
+          "blocks": [
+            {
+              "stats": [
+                {
+                  "value": "100 min",
+                  "label": "duration"
+                },
+                {
+                  "value": "700 pts",
+                  "label": "to pass"
+                },
+                {
+                  "value": "40–60",
+                  "label": "questions"
+                },
+                {
+                  "value": "1 year",
+                  "label": "validity"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "h2": "The 4 skill areas",
+          "blocks": [
+            {
+              "bars": [
+                {
+                  "label": "Prepare the data",
+                  "weight": "25–30%",
+                  "value": 27.5,
+                  "detail": "Power Query, cleaning, Import, DirectQuery or Direct Lake"
+                },
+                {
+                  "label": "Model the data",
+                  "weight": "25–30%",
+                  "value": 27.5,
+                  "detail": "Star schema, relationships, date table, DAX"
+                },
+                {
+                  "label": "Visualize and analyze",
+                  "weight": "25–30%",
+                  "value": 27.5,
+                  "detail": "Visuals, bookmarks, drillthrough, analysis and AI"
+                },
+                {
+                  "label": "Manage and secure",
+                  "weight": "15–20%",
+                  "value": 17.5,
+                  "detail": "Workspaces, apps, refresh, RLS"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "h2": "Question formats",
+          "blocks": [
+            {
+              "chips": [
+                "Multiple choice",
+                "Drag and drop",
+                "Hotspots",
+                "Yes/no series",
+                "Case studies"
+              ]
+            },
+            {
+              "callout": "You can't go back in yes/no series and case studies."
+            }
+          ]
+        },
+        {
+          "h2": "The 4-week plan",
+          "blocks": [
+            {
+              "steps": [
+                "A practice test, then Power Query: connections, cleaning, merge, pivot",
+                "Modeling and DAX: star schema, date table, CALCULATE, time intelligence",
+                "Reports and the service: visuals, bookmarks, RLS, workspaces, gateways",
+                "Practice in exam mode until you reach 80%"
+              ]
+            }
+          ]
+        },
+        {
+          "h2": "4 traps to know",
+          "blocks": [
+            {
+              "cards": [
+                "Auto date/time creates a hidden table for every date column. Turn it off and use a single date table, marked as such.",
+                "Row-level security (RLS) only applies to Viewers, not to workspace Admins, Members or Contributors.",
+                "You only need a gateway for an on-premises source or a private network.",
+                "Words in the question matter: \"least effort\" or \"reduce the model size\" point to the right answer among several workable solutions."
+              ]
+            }
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": "How long does it take to prepare?",
+          "a": "4 weeks at 5 to 8 hours a week if you already use Power BI, 6 to 8 weeks if you're new to it."
+        },
+        {
+          "q": "Do I need to know Microsoft Fabric?",
+          "a": "Just when to choose Direct Lake and how to use a shared semantic model."
+        },
+        {
+          "q": "Where can I practice?",
+          "a": "Start with our [questions with answers](/en/questions/power-bi), then move on to the [full {powerbi}-question practice test](/en/formations/power-bi)."
+        }
+      ]
+    }
+  }
+}

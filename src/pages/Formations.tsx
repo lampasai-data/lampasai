@@ -41,6 +41,9 @@ function LogoChip({ src, size = "h-9 w-9" }: { src: string; size?: string }) {
   );
 }
 
+// Literal class names, so Tailwind generates them.
+const SM_COL_SPAN: Record<number, string> = { 2: "sm:col-span-2", 3: "sm:col-span-3", 6: "sm:col-span-6" };
+
 export default function Formations() {
   const [certs, setCerts] = useState<CertificationSummary[]>([]);
   const [tab, setTab] = useState<Tab>("certifications");
@@ -476,23 +479,41 @@ export default function Formations() {
                         {t.formations.domainsLabel}
                       </p>
                       {/* One tile per exam block: the official weight in big
-                          figures, the block name under it. */}
-                      <ul className="mt-3 grid grid-cols-2 gap-3">
-                        {domains.map((domain, i) => (
-                          <li
-                            key={domain.key}
-                            className={`rounded-2xl border border-black/8 bg-surface px-4 py-3 ${
-                              domains.length % 2 === 1 && i === domains.length - 1 ? "col-span-2" : ""
-                            }`}
-                          >
-                            <p className="font-display text-2xl font-semibold text-teal-dark tabular-nums">
-                              {domain.weight}
-                            </p>
-                            <p className="mt-0.5 text-xs leading-snug text-ink/80">
-                              {localize(domain.label, lang)}
-                            </p>
-                          </li>
-                        ))}
+                          figures, the block name under it. From sm up, always
+                          two rows on a 6-column grid so switching certification
+                          doesn't change the card's height: 4 blocks (PL-300)
+                          sit 2 + 2, 5 blocks (SnowPro) 3 + 2 with the short
+                          labels, the tiles being narrower. Every label reserves two
+                          lines for the same reason. On phones the card is
+                          stacked anyway: two tiles per row, full labels. */}
+                      <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-6">
+                        {domains.map((domain, i) => {
+                          const odd = domains.length % 2 === 1;
+                          const firstRow = Math.ceil(domains.length / 2);
+                          const span = i < firstRow ? 6 / firstRow : 6 / (domains.length - firstRow);
+                          const mobileSpan = odd && i === domains.length - 1 ? "col-span-2" : "col-span-1";
+                          return (
+                            <li
+                              key={domain.key}
+                              title={localize(domain.label, lang)}
+                              className={`rounded-2xl border border-black/8 bg-surface px-4 py-3 ${mobileSpan} ${SM_COL_SPAN[span] ?? "sm:col-span-6"}`}
+                            >
+                              <p className="font-display text-2xl font-semibold text-teal-dark tabular-nums">
+                                {domain.weight}
+                              </p>
+                              <p className="mt-0.5 min-h-[2.75em] text-xs leading-snug text-ink/80">
+                                {odd ? (
+                                  <>
+                                    <span className="sm:hidden">{localize(domain.label, lang)}</span>
+                                    <span className="hidden sm:inline">{localize(domain.shortLabel, lang)}</span>
+                                  </>
+                                ) : (
+                                  localize(domain.label, lang)
+                                )}
+                              </p>
+                            </li>
+                          );
+                        })}
                       </ul>
                     </div>
                   </div>

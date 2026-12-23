@@ -45,9 +45,12 @@ const MIN_SIGNUP_DELAY_MS = 2500;
 export default function AuthPanel({
   title,
   subtitle,
+  afterFreeQuota = false,
 }: {
   title?: string;
   subtitle?: string;
+  // Shown where the free questions just ran out: the sign-up text then says so.
+  afterFreeQuota?: boolean;
 }) {
   const {
     signInWithEmail,
@@ -158,11 +161,13 @@ export default function AuthPanel({
       ? t.auth.subtitleSignin
       : mode === "forgot"
         ? t.auth.subtitleForgot
-        : t.auth.subtitleSignup;
+        : afterFreeQuota
+          ? t.auth.subtitleSignupAfterFree
+          : t.auth.subtitleSignup;
 
   return (
     <div className="mx-auto max-w-md rounded-2xl border border-black/8 bg-white p-7 shadow-sm">
-      <h3 className="font-display text-lg font-medium text-ink">{title ?? defaultTitle}</h3>
+      <h3 className="pr-8 font-display text-lg font-medium text-ink">{title ?? defaultTitle}</h3>
       <p className="mt-2 text-sm leading-relaxed text-muted">{subtitle ?? defaultSubtitle}</p>
 
       {mode !== "forgot" && (
@@ -236,6 +241,7 @@ export default function AuthPanel({
               className="rounded-xl border border-black/10 bg-white px-4 py-3 text-sm text-ink placeholder:text-muted/70 focus:border-teal focus:outline-none"
             />
           )}
+          {mode === "signup" && <p className="-mt-1 px-1 text-xs text-muted">{t.auth.passwordHint}</p>}
           {tooFast && <p className="text-sm text-amber">{t.auth.tooFastWarning}</p>}
           {error &&
           (error === alreadyRegisteredMessage || error === googleAccountAlreadyExistsMessage) ? (

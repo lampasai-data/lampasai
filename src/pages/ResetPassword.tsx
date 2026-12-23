@@ -52,6 +52,7 @@ export default function ResetPassword() {
               onChange={(e) => setPassword(e.target.value)}
               className="rounded-xl border border-black/10 bg-white px-4 py-3 text-sm text-ink placeholder:text-muted/70 focus:border-teal focus:outline-none"
             />
+            <p className="-mt-1 px-1 text-xs text-muted">{t.auth.passwordHint}</p>
             {error && <p className="text-sm text-red-500">{error}</p>}
             <button
               type="submit"

@@ -33,6 +33,7 @@ function MountOnFirstOpen({ open, children }: { open: boolean; children: ReactNo
 const Formations = lazy(() => import("./pages/Formations"));
 const CertificationQuiz = lazy(() => import("./pages/CertificationQuiz"));
 const FreeQuestions = lazy(() => import("./pages/FreeQuestions"));
+const Guide = lazy(() => import("./pages/Guide"));
 const CertificationLeaderboard = lazy(() => import("./pages/CertificationLeaderboard"));
 const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 const EmailConfirmed = lazy(() => import("./pages/EmailConfirmed"));
@@ -72,10 +73,12 @@ function App() {
           <Route path="/formations/:slug" element={<CertificationQuiz />} />
           <Route path="/formations/:slug/classement" element={<CertificationLeaderboard />} />
           <Route path="/questions/:slug" element={<FreeQuestions />} />
+          <Route path="/guides/:slug" element={<Guide />} />
           <Route path="/en" element={<Home />} />
           <Route path="/en/formations" element={<Formations />} />
           <Route path="/en/formations/:slug" element={<CertificationQuiz />} />
           <Route path="/en/questions/:slug" element={<FreeQuestions />} />
+          <Route path="/en/guides/:slug" element={<Guide />} />
           <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/email-confirmed" element={<EmailConfirmed />} />
           <Route path="/unsubscribe" element={<Unsubscribe />} />

@@ -17,9 +17,15 @@ export default function Nav() {
   const { pathname } = useLocation();
   const onHome = pathname === "/" || pathname === "/en";
   const home = lang === "en" ? "/en" : "/";
+  // "Accueil" points to the bare home URL (no #home: it's the top of the page
+  // anyway). Already on the home page, the URL doesn't change, so nothing
+  // would scroll: bring the visitor back to the top by hand.
+  const toTopIfHome = (href: string) => {
+    if (href === home && onHome) window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   const links = [
-    { href: `${home}#home`, id: "home", label: t.nav.home },
+    { href: home, id: "home", label: t.nav.home },
     { href: `${home}#about`, id: "about", label: t.nav.about },
     { href: `${home}#insights`, id: "insights", label: t.nav.insights },
     { href: `${home}#team`, id: "team", label: t.nav.team },
@@ -71,6 +77,7 @@ export default function Nav() {
             <li key={link.href} className="whitespace-nowrap">
               <Link
                 to={link.href}
+                onClick={() => toTopIfHome(link.href)}
                 className={`nav-link ${activeId === link.id ? "is-active" : ""}`}
               >
                 {link.label}
@@ -126,7 +133,10 @@ export default function Nav() {
             <li key={link.href}>
               <Link
                 to={link.href}
-                onClick={() => setOpen(false)}
+                onClick={() => {
+                  setOpen(false);
+                  toTopIfHome(link.href);
+                }}
                 className={`block rounded-lg px-2 py-3 hover:bg-black/[0.03] ${
                   activeId === link.id
                     ? "border-l-2 border-teal bg-teal/[0.06] font-medium"

@@ -24,6 +24,7 @@ interface Translations {
     subtitleSignin: string;
     subtitleForgot: string;
     subtitleSignup: string;
+    subtitleSignupAfterFree: string;
     googleRedirecting: string;
     continueWithGoogle: string;
     orByEmail: string;
@@ -32,6 +33,7 @@ interface Translations {
     firstNamePlaceholder: string;
     emailPlaceholder: string;
     passwordPlaceholder: string;
+    passwordHint: string;
     tooFastWarning: string;
     submitLoading: string;
     submitSignin: string;
@@ -324,7 +326,8 @@ const translations: Record<Lang, Translations> = {
       titleSignup: "Crée ton compte pour continuer",
       subtitleSignin: "Connecte-toi pour continuer ton entraînement.",
       subtitleForgot: "On t'envoie un lien de réinitialisation par email.",
-      subtitleSignup:
+      subtitleSignup: "Suis ta progression et débloque le mode examen.",
+      subtitleSignupAfterFree:
         "Tu as terminé les questions gratuites. Connecte-toi pour poursuivre ton entraînement.",
       googleRedirecting: "Redirection...",
       continueWithGoogle: "Continuer avec Google",
@@ -333,7 +336,8 @@ const translations: Record<Lang, Translations> = {
       confirmationSentMessage: "Vérifie ta boîte mail pour confirmer ton inscription.",
       firstNamePlaceholder: "Prénom",
       emailPlaceholder: "Email",
-      passwordPlaceholder: "Mot de passe (8+ car., maj., min., chiffre)",
+      passwordPlaceholder: "Mot de passe",
+      passwordHint: "8 caractères minimum, avec une majuscule, une minuscule et un chiffre.",
       tooFastWarning: "Un instant... prends le temps de vérifier tes informations avant de valider.",
       submitLoading: "...",
       submitSignin: "Se connecter",
@@ -360,7 +364,7 @@ const translations: Record<Lang, Translations> = {
       resetPasswordTitle: "Choisis un nouveau mot de passe",
       resetPasswordDone: "Mot de passe mis à jour.",
       resetPasswordContinue: "Continuer vers les formations",
-      resetPasswordPlaceholder: "Nouveau mot de passe (8+ car., maj., min., chiffre)",
+      resetPasswordPlaceholder: "Nouveau mot de passe",
       resetPasswordSubmit: "Mettre à jour",
       resetPasswordBack: "Retour aux formations",
     },
@@ -654,7 +658,8 @@ const translations: Record<Lang, Translations> = {
       titleSignup: "Create your account to continue",
       subtitleSignin: "Sign in to continue your training.",
       subtitleForgot: "We'll send you a reset link by email.",
-      subtitleSignup: "You've finished the free questions. Sign in to keep training.",
+      subtitleSignup: "Track your progress and unlock exam mode.",
+      subtitleSignupAfterFree: "You've finished the free questions. Sign in to keep training.",
       googleRedirecting: "Redirecting...",
       continueWithGoogle: "Continue with Google",
       orByEmail: "or by email",
@@ -662,7 +667,8 @@ const translations: Record<Lang, Translations> = {
       confirmationSentMessage: "Check your inbox to confirm your signup.",
       firstNamePlaceholder: "First name",
       emailPlaceholder: "Email",
-      passwordPlaceholder: "Password (8+ chars, upper, lower, digit)",
+      passwordPlaceholder: "Password",
+      passwordHint: "At least 8 characters, with an uppercase letter, a lowercase letter and a digit.",
       tooFastWarning: "Just a moment... take the time to check your info before submitting.",
       submitLoading: "...",
       submitSignin: "Sign in",
@@ -689,7 +695,7 @@ const translations: Record<Lang, Translations> = {
       resetPasswordTitle: "Choose a new password",
       resetPasswordDone: "Password updated.",
       resetPasswordContinue: "Continue to training",
-      resetPasswordPlaceholder: "New password (8+ chars, upper, lower, digit)",
+      resetPasswordPlaceholder: "New password",
       resetPasswordSubmit: "Update",
       resetPasswordBack: "Back to training",
     },

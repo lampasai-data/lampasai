@@ -47,6 +47,7 @@ if (!existsSync(shell)) {
 const sitemap = readFileSync(join(root, "public", "sitemap.xml"), "utf8");
 const html = readFileSync(shell, "utf8");
 const seo = JSON.parse(readFileSync(join(root, "src", "data", "seoRoutes.json"), "utf8")).routes;
+const guides = JSON.parse(readFileSync(join(root, "src", "data", "guides.json"), "utf8"));
 
 // Question counts, from the same constant the pricing tab shows.
 const domainsTs = readFileSync(join(root, "src", "data", "certificationDomains.ts"), "utf8");
@@ -99,14 +100,19 @@ for (const page of Object.values(seo)) {
 }
 
 const LABELS = {
-  fr: { home: "Accueil", courses: "Formations", domains: "Domaines couverts", answer: "Réponse", explanation: "Explication", zone: "Zone", colon: " : " },
-  en: { home: "Home", courses: "Courses", domains: "Skills measured", answer: "Answer", explanation: "Explanation", zone: "Area", colon: ": " },
+  fr: { home: "Accueil", courses: "Formations", domains: "Domaines couverts", answer: "Réponse", explanation: "Explication", zone: "Zone", colon: " : ", faq: "Questions fréquentes", week: "Semaine" },
+  en: { home: "Home", courses: "Courses", domains: "Skills measured", answer: "Answer", explanation: "Explanation", zone: "Area", colon: ": ", faq: "Frequently asked questions", week: "Week" },
 };
 const langOf = (path) => (path === "/en" || path.startsWith("/en/") ? "en" : "fr");
 const frOf = (path) => (langOf(path) === "en" ? path.slice(3) || "/" : path);
 const enOf = (path) => (path === "/" ? "/en" : langOf(path) === "en" ? path : "/en" + path);
 
 const fill = (s) => s.replace(/\{(powerbi|snowflake)\}/g, (_, k) => counts[k]);
+// Guide text marks: **bold** and [label](/path) - see src/pages/Guide.tsx.
+const rich = (s) =>
+  esc(fill(s))
+    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, href) => `<a href="${pub(href)}">${label}</a>`);
 const esc = (s) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
@@ -119,10 +125,14 @@ function setMeta(doc, attr, key, value) {
 // Static version of src/pages/FreeQuestions.tsx: question, options, then the
 // answer and explanation in a <details> (indexed by search engines, folded
 // for readers who want to try first).
-function renderQuestions(rows, lang) {
+const SHOWN = 10; // as in FreeQuestions.tsx: the page shows the first 10 free questions
+
+function renderQuestions(all, lang) {
   const L = LABELS[lang];
+  const rows = all.slice(0, SHOWN);
   const pick = (fr, en) => (lang === "en" && en != null ? en : fr);
   const text = (s) => esc(s).replace(/\n/g, "<br>");
+  if (rows.length === 0) return "";
   return `<ol>${rows
     .map((r, n) => {
       const options = pick(r.options, r.options_en) ?? [];
@@ -163,6 +173,40 @@ function renderQuestions(rows, lang) {
     .join("")}</ol>`;
 }
 
+// Static version of src/pages/Guide.tsx.
+function renderGuide(slug, lang) {
+  const g = guides[slug]?.[lang];
+  if (!g) throw new Error(`prerender: no guide ${slug}/${lang} in src/data/guides.json`);
+  const sections = g.sections
+    .map(
+      (sec) =>
+        `<h2>${esc(sec.h2)}</h2>` +
+        sec.blocks
+          .map((b) => {
+            if (b.p) return `<p>${rich(b.p)}</p>`;
+            if (b.bars)
+              return `<ul>${b.bars.map((x) => `<li><strong>${esc(x.label)} (${esc(x.weight)})</strong> : ${rich(x.detail)}</li>`).join("")}</ul>`;
+            if (b.chips) return `<ul>${b.chips.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
+            if (b.callout) return `<p>${rich(b.callout)}</p>`;
+            if (b.steps) return `<ol>${b.steps.map((x, i) => `<li>${LABELS[lang].week} ${i + 1} : ${rich(x)}</li>`).join("")}</ol>`;
+            if (b.cards) return `<ul>${b.cards.map((x) => `<li>${rich(x)}</li>`).join("")}</ul>`;
+            if (b.stats) return `<ul>${b.stats.map((x) => `<li><strong>${esc(x.value)}</strong> ${esc(x.label)}</li>`).join("")}</ul>`;
+            if (b.table)
+              return (
+                `<table><thead><tr>${b.table.head.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>` +
+                b.table.rows.map((r) => `<tr>${r.map((c) => `<td>${rich(c)}</td>`).join("")}</tr>`).join("") +
+                `</tbody></table>`
+              );
+            const tag = b.ol ? "ol" : "ul";
+            return `<${tag}>${(b.ol ?? b.ul).map((i) => `<li>${rich(i)}</li>`).join("")}</${tag}>`;
+          })
+          .join("")
+    )
+    .join("");
+  const faq = g.faq.map((f) => `<h3>${esc(f.q)}</h3><p>${rich(f.a)}</p>`).join("");
+  return sections + `<h2>${LABELS[lang].faq}</h2>` + faq;
+}
+
 function renderPage(path) {
   const page = seo[path];
   if (!page) throw new Error(`prerender: no entry for ${path} in src/data/seoRoutes.json`);
@@ -201,7 +245,7 @@ function renderPage(path) {
   if (base !== "/") {
     const prefix = lang === "en" ? "/en" : "";
     const crumbs = [{ name: L.home, item: `${ORIGIN}${prefix}/` }];
-    if (base.startsWith("/formations/") || base.startsWith("/questions/"))
+    if (base.startsWith("/formations/") || base.startsWith("/questions/") || base.startsWith("/guides/"))
       crumbs.push({ name: L.courses, item: `${ORIGIN}${prefix}/formations/` });
     crumbs.push({ name: page.h1, item: url });
     ld.push({
@@ -222,6 +266,22 @@ function renderPage(path) {
       provider: { "@type": "Organization", name: "Lampas .ai", sameAs: ORIGIN },
     });
   }
+  if (page.guide) {
+    const g = guides[page.guide][lang];
+    ld.push({
+      "@context": "https://schema.org",
+      "@type": "Article",
+      headline: page.h1,
+      description,
+      inLanguage: lang,
+      datePublished: g.updated,
+      dateModified: g.updated,
+      mainEntityOfPage: url,
+      image: `${ORIGIN}/${lang === "en" ? "og-image-en.png" : "og-image.png"}`,
+      author: { "@type": "Organization", name: "Lampas .ai", url: `${ORIGIN}/` },
+      publisher: { "@type": "Organization", name: "Lampas .ai", url: `${ORIGIN}/` },
+    });
+  }
   const ldTags = ld
     .map((o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, "\\u003c")}</script>`)
     .join("\n    ");
@@ -231,11 +291,12 @@ function renderPage(path) {
   const body = [
     `<main style="max-width:48rem;margin:0 auto;padding:6rem 1.5rem;font-family:sans-serif;line-height:1.6">`,
     `<h1>${esc(page.h1)}</h1>`,
-    `<p>${esc(fill(page.intro))}</p>`,
+    page.intro ? `<p>${esc(fill(page.intro))}</p>` : "",
     page.domains ? `<h2>${L.domains}</h2><ul>${page.domains.map((d) => `<li>${esc(d)}</li>`).join("")}</ul>` : "",
     page.questions ? renderQuestions(questionCache[page.questions], lang) : "",
+    page.guide ? renderGuide(page.guide, lang) : "",
     page.links
-      ? `<nav><ul>${page.links.map((l) => `<li><a href="${pub(l.href)}">${esc(l.label)}</a></li>`).join("")}</ul></nav>`
+      ? `<nav><ul>${page.links.map((l) => `<li><a href="${pub(l.href)}">${esc(fill(l.label))}</a></li>`).join("")}</ul></nav>`
       : "",
     `</main>`,
   ].join("");

@@ -254,7 +254,7 @@ export default function CertificationLeaderboard() {
 
   if (!user) {
     return (
-      <section className="mx-auto max-w-md px-6 py-24">
+      <section className="mx-auto max-w-md px-6 pt-10 pb-24">
         <BackLink to="/formations" label={backLabel} />
         <h1 className="mt-6 font-display text-2xl font-semibold text-ink">{t.quiz.leaderboardTitle}</h1>
         <p className="mt-2 text-sm leading-relaxed text-muted">{t.quiz.leaderboardLoginRequired}</p>

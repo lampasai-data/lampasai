@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useLanguage } from "../i18n";
 import { localePath } from "../lib/localePath";
 import lampasLogo from "../assets/Logo_Lampas_AI_flavicon.png";
@@ -6,9 +6,15 @@ import lampasLogo from "../assets/Logo_Lampas_AI_flavicon.png";
 export default function Footer() {
   const { lang, t } = useLanguage();
   const home = lang === "en" ? "/en" : "/";
+  const { pathname, hash } = useLocation();
+  // Same as the nav: already on the bare home URL, a link to it changes
+  // nothing, so scroll back to the top by hand.
+  const toTopIfHome = (href: string) => {
+    if (href === home && pathname === home && !hash) window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   const links = [
-    { href: `${home}#home`, label: t.nav.home },
+    { href: home, label: t.nav.home },
     { href: `${home}#about`, label: t.nav.about },
     { href: `${home}#insights`, label: t.nav.insights },
     { href: `${home}#team`, label: t.nav.team },
@@ -46,7 +52,7 @@ export default function Footer() {
           <ul className="mt-4 grid grid-cols-2 gap-x-5 gap-y-2 text-sm text-white/60">
             {links.map((link) => (
               <li key={link.href}>
-                <Link to={link.href} className="transition hover:text-white">
+                <Link to={link.href} onClick={() => toTopIfHome(link.href)} className="transition hover:text-white">
                   {link.label}
                 </Link>
               </li>
@@ -58,12 +64,17 @@ export default function Footer() {
             </li>
             <li>
               <Link to={localePath("/questions/power-bi", lang)} className="transition hover:text-white">
-                {lang === "en" ? "Free PL-300 questions" : "Questions PL-300 gratuites"}
+                PL-300
+              </Link>
+            </li>
+            <li>
+              <Link to={localePath("/guides/pl-300", lang)} className="transition hover:text-white">
+                {lang === "en" ? "How to pass the PL-300" : "Réussir le PL-300"}
               </Link>
             </li>
             <li>
               <Link to={localePath("/questions/snowflake", lang)} className="transition hover:text-white">
-                {lang === "en" ? "Free SnowPro Core questions" : "Questions SnowPro gratuites"}
+                SnowPro COF-C03
               </Link>
             </li>
           </ul>

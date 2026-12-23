@@ -866,7 +866,7 @@ export default function CertificationQuiz() {
   // flashed the *locked* card at someone who had paid.
   if (!cert || !authReady || !profileReady || !purchasesLoaded) {
     return (
-      <section className="mx-auto max-w-3xl px-6 py-24 text-muted">
+      <section className="mx-auto max-w-3xl px-6 pt-10 pb-24 text-muted">
         Chargement…
       </section>
     );
@@ -1195,7 +1195,7 @@ export default function CertificationQuiz() {
     const previewQuestion = cert.questions[queue[0] ?? 0];
     return (
       <>
-        <section className="mx-auto max-w-3xl px-6 py-24">
+        <section className="mx-auto max-w-3xl px-6 pt-10 pb-24">
           <BackLink to="/formations" label={backLabel} />
           <div className="mt-6 flex items-center gap-3">
             <img src={CERT_LOGOS[slug] ?? lampasLogo} alt="" className="h-9 w-9 object-contain" />
@@ -1292,7 +1292,7 @@ export default function CertificationQuiz() {
   if (mode === null) {
     return (
       <>
-        <section className="mx-auto max-w-3xl px-6 py-24">
+        <section className="mx-auto max-w-3xl px-6 pt-10 pb-24">
           <BackLink to="/formations" label={backLabel} />
           <h1 className="mt-6 font-display text-2xl font-semibold text-ink">
             {t.quiz.modeSelectTitle}
@@ -1827,7 +1827,7 @@ export default function CertificationQuiz() {
             {user ? (
               <ProUpsell certName={localize(cert.name, lang)} certSlug={slug} />
             ) : (
-              <AuthPanel />
+              <AuthPanel afterFreeQuota />
             )}
           </div>
         )}

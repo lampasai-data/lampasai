@@ -3,13 +3,13 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { useLanguage, type Lang } from "../i18n";
 
 // English pages live under /en (/en, /en/formations, /en/formations/:slug,
-// /en/questions/:slug) so search engines can index them: the FR/EN switch
+// /en/questions/:slug, /en/guides/:slug) so search engines can index them: the FR/EN switch
 // alone changed the text but not the URL, and a crawler (no stored choice)
 // only ever saw French. Every other page has a single, language-neutral URL.
 
 export const isEnPath = (path: string) => path === "/en" || path.startsWith("/en/");
 
-const HAS_EN_PAIR = /^\/(?:formations(?:\/[^/]+)?|questions\/[^/]+)\/?$/;
+const HAS_EN_PAIR = /^\/(?:formations(?:\/[^/]+)?|questions\/[^/]+|guides\/[^/]+)\/?$/;
 
 /** The /en twin of a French path, or null when the page has no English URL. */
 export function toEnPath(path: string): string | null {

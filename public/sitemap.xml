@@ -109,4 +109,22 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://lampasai.com/en/questions/snowflake/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://lampasai.com/questions/snowflake/"/>
   </url>
+  <url>
+    <loc>https://lampasai.com/guides/pl-300/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://lampasai.com/guides/pl-300/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://lampasai.com/en/guides/pl-300/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lampasai.com/guides/pl-300/"/>
+  </url>
+  <url>
+    <loc>https://lampasai.com/en/guides/pl-300/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://lampasai.com/guides/pl-300/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://lampasai.com/en/guides/pl-300/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lampasai.com/guides/pl-300/"/>
+  </url>
 </urlset>
