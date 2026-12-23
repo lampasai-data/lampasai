@@ -193,7 +193,6 @@ export default function Formations() {
                   className="brand-gradient mt-8 inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-white shadow-sm shadow-teal/20 transition hover:opacity-90"
                 >
                   {t.formations.comingSoonCta}
-                  <span aria-hidden="true">→</span>
                 </button>
               </div>
             </div>
