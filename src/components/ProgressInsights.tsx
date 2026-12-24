@@ -6,6 +6,7 @@ import type { CertInsights } from "../lib/insights";
 import { localize } from "../lib/i18nText";
 import type { CertificationSummary } from "../lib/quizData";
 import { USER_T } from "../userAreaI18n";
+import CheckBadge from "./CheckBadge";
 
 // Fewer answers than this and a domain's percentage says little: it is shown
 // without judgement.
@@ -286,9 +287,7 @@ export function LockedPreview({
           <ul className="mx-auto mt-2.5 w-fit space-y-1.5 text-left text-[13px] text-ink">
             {l.bullets.map((b) => (
               <li key={b} className="flex items-start gap-2">
-                <svg viewBox="0 0 24 24" fill="none" className="mt-0.5 h-4 w-4 shrink-0 text-green" aria-hidden="true">
-                  <path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
+                <CheckBadge className="mt-px h-[18px] w-[18px]" />
                 <span>{b}</span>
               </li>
             ))}
@@ -297,7 +296,7 @@ export function LockedPreview({
             <button
               type="button"
               onClick={onUnlock}
-              className="brand-gradient rounded-full px-4 py-1.5 text-xs font-semibold text-white shadow-sm shadow-teal/20 transition hover:opacity-90"
+              className="brand-gradient rounded-full px-4 py-1.5 text-xs font-semibold text-white transition hover:opacity-90"
             >
               {l.cta}
             </button>

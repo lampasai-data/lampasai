@@ -1,5 +1,5 @@
 import { useLanguage } from "../../../i18n";
-import markLight from "../../../assets/lampas-mark-light.png";
+import markLight from "../../../assets/lampas-mark-light.webp";
 import { EMAIL_T } from "../../adminEmailsI18n";
 
 // Look of the real e-mail (same brand header, card and footer as the sending

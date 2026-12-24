@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { ADMIN_T, adminLocale } from "./adminI18n";
 import { Navigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { isCached, useCached } from "../lib/pageCache";
 import { supabase } from "../lib/supabase";
 import { listCertifications, type CertificationSummary } from "../lib/quizData";
 import { localize } from "../lib/i18nText";
@@ -34,13 +35,13 @@ export default function AdminVouchers() {
   const { lang } = useLanguage();
   const a = ADMIN_T[lang];
 
-  const [certs, setCerts] = useState<CertificationSummary[]>([]);
-  const [vouchers, setVouchers] = useState<VoucherRow[]>([]);
-  const [redemptions, setRedemptions] = useState<RedemptionRow[]>([]);
-  const [redeemers, setRedeemers] = useState<
+  const [certs, setCerts] = useCached<CertificationSummary[]>("vouchers:certs", []);
+  const [vouchers, setVouchers] = useCached<VoucherRow[]>("vouchers:rows", []);
+  const [redemptions, setRedemptions] = useCached<RedemptionRow[]>("vouchers:uses", []);
+  const [redeemers, setRedeemers] = useCached<
     Map<string, { email: string | null; first_name: string | null }>
-  >(new Map());
-  const [loading, setLoading] = useState(true);
+  >("vouchers:people", new Map());
+  const [loading, setLoading] = useState(() => !isCached("vouchers:rows"));
 
   const [certificationId, setCertificationId] = useState("");
   const [expiresAt, setExpiresAt] = useState("");
@@ -60,7 +61,6 @@ export default function AdminVouchers() {
 
   async function loadData() {
     if (!supabase) return;
-    setLoading(true);
     const [certList, { data: voucherRows }, { data: redemptionRows }] = await Promise.all([
       listCertifications(),
       supabase
@@ -250,7 +250,7 @@ export default function AdminVouchers() {
             }}
             className="inline-flex items-center gap-1.5 rounded-full border border-teal/30 bg-teal/[0.06] px-3 py-1 text-xs font-medium text-teal-dark transition hover:bg-teal/10"
           >
-            👥 {a.vouchersPeople(rows.length)}
+            {a.vouchersPeople(rows.length)}
           </button>
         );
       },
@@ -324,7 +324,7 @@ export default function AdminVouchers() {
           type="button"
           onClick={handleGenerate}
           disabled={generating || !certificationId}
-          className="brand-gradient rounded-full px-5 py-2 text-sm font-semibold text-[#ffffff] shadow-sm shadow-teal/20 transition hover:opacity-90 disabled:opacity-50"
+          className="brand-gradient rounded-full px-5 py-2 text-sm font-semibold text-[#ffffff] transition hover:opacity-90 disabled:opacity-50"
         >
           {generating ? a.vouchersGenerating : a.vouchersGenerate}
         </button>

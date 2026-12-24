@@ -5,6 +5,7 @@ import { listCertifications, type CertificationSummary } from "../../lib/quizDat
 import { refreshCertPrices } from "../../lib/certPrices";
 import { formatMoney } from "../../lib/money";
 import { localize } from "../../lib/i18nText";
+import { isCached, useCached } from "../../lib/pageCache";
 import { useLanguage } from "../../i18n";
 
 // Same bounds as the check in admin_set_certification_price: the database
@@ -42,10 +43,10 @@ export default function AdminPricing() {
   const locale = adminLocale(lang);
   const money = (cents: number) => formatMoney(cents, "eur", locale);
 
-  const [certs, setCerts] = useState<CertificationSummary[]>([]);
-  const [prices, setPrices] = useState<Map<string, PriceRow>>(new Map());
-  const [changes, setChanges] = useState<ChangeRow[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [certs, setCerts] = useCached<CertificationSummary[]>("pricing:certs", []);
+  const [prices, setPrices] = useCached<Map<string, PriceRow>>("pricing:prices", new Map());
+  const [changes, setChanges] = useCached<ChangeRow[]>("pricing:changes", []);
+  const [loading, setLoading] = useState(() => !isCached("pricing:prices"));
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [confirming, setConfirming] = useState<{ cert: CertificationSummary; oldCents: number | null; newCents: number } | null>(null);
@@ -55,7 +56,6 @@ export default function AdminPricing() {
 
   async function load() {
     if (!supabase) return;
-    setLoading(true);
     const [certList, priceRes, changeRes] = await Promise.all([
       listCertifications(),
       supabase.from("certification_prices").select("certification_id, price_cents, updated_at, updated_by"),
@@ -177,7 +177,7 @@ export default function AdminPricing() {
                       type="button"
                       onClick={() => review(cert)}
                       disabled={!(drafts[cert.id] ?? "").trim()}
-                      className="brand-gradient rounded-full px-5 py-2 text-sm font-semibold text-[#ffffff] shadow-sm shadow-teal/20 transition hover:opacity-90 disabled:opacity-50"
+                      className="brand-gradient rounded-full px-5 py-2 text-sm font-semibold text-[#ffffff] transition hover:opacity-90 disabled:opacity-50"
                     >
                       {a.pricingSave}
                     </button>
@@ -263,7 +263,7 @@ export default function AdminPricing() {
                 type="button"
                 onClick={save}
                 disabled={saving}
-                className="brand-gradient rounded-full px-5 py-2 text-sm font-semibold text-[#ffffff] shadow-sm shadow-teal/20 transition hover:opacity-90 disabled:opacity-50"
+                className="brand-gradient rounded-full px-5 py-2 text-sm font-semibold text-[#ffffff] transition hover:opacity-90 disabled:opacity-50"
               >
                 {saving ? a.pricingSaving : a.pricingConfirm}
               </button>

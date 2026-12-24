@@ -1,9 +1,11 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { Navigate, NavLink, Outlet } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { useLanguage } from "../../i18n";
 import { ADMIN_T } from "../adminI18n";
 import { actionableCount, computeAlerts } from "../../lib/adminAlerts";
+import { isCached, useCached } from "../../lib/pageCache";
+import { prefetchPages } from "../../lib/pages";
 import { supabase } from "../../lib/supabase";
 import { useAdminTheme } from "../../lib/useAdminTheme";
 import {
@@ -15,7 +17,7 @@ import type { AdminContextValue } from "./useAdminContext";
 // Transparent line-art logo (the original has an opaque white square behind
 // it). Its black outline would vanish on a dark surface, so in dark mode it
 // sits on a white round badge instead.
-import markLight from "../../assets/lampas-mark-light.png";
+import markLight from "../../assets/lampas-mark-light.webp";
 import {
   IconCart,
   IconDashboard,
@@ -29,6 +31,8 @@ import {
   IconPanelOpen,
   IconShield,
   IconTicket,
+  IconClass,
+  IconPencil,
   IconUsers,
 } from "./AdminIcons";
 
@@ -39,14 +43,19 @@ export default function AdminLayout() {
   const { lang } = useLanguage();
   const a = ADMIN_T[lang];
 
-  const [data, setData] = useState<AdminData>(EMPTY_ADMIN_DATA);
-  const [loading, setLoading] = useState(true);
+  const [data, setData] = useCached<AdminData>("admin", EMPTY_ADMIN_DATA);
+  const [loading, setLoading] = useState(() => !isCached("admin"));
 
   const reload = useCallback(async () => {
-    setLoading(true);
     setData(await loadAdminData());
     setLoading(false);
-  }, []);
+  }, [setData]);
+
+  // The other tabs, fetched ahead so that opening one is immediate.
+  useEffect(() => {
+    if (!isAdmin) return;
+    return prefetchPages(["AdminUsers", "AdminClasses", "AdminExams", "AdminGumroad", "AdminVouchersHub", "AdminVouchers", "AdminPricing", "AdminEmails", "AdminFeedback", "AdminAudit"]);
+  }, [isAdmin]);
 
   useEffect(() => {
     if (isAdmin) reload();
@@ -113,6 +122,8 @@ export default function AdminLayout() {
     { to: "/admin/utilisateurs", label: a.navUsers, icon: <IconUsers /> },
     { to: "/admin/gumroad", label: a.navSales, icon: <IconCart /> },
     { to: "/admin/vouchers", label: a.navVouchers, icon: <IconTicket /> },
+    { to: "/admin/classes", label: a.navClasses, icon: <IconClass /> },
+    { to: "/admin/examens", label: a.navExams, icon: <IconPencil /> },
     { to: "/admin/emails", label: a.navEmails, icon: <IconMail /> },
     { to: "/admin/feedback", label: a.navFeedback, icon: <IconMessage />, badge: feedbackOpen },
     { to: "/admin/audit", label: a.navAudit, icon: <IconShield />, badge: securityAlerts },
@@ -239,7 +250,10 @@ export default function AdminLayout() {
       </aside>
 
       <main className="min-w-0 flex-1">
-        <Outlet context={{ data, alerts, loading, reload } satisfies AdminContextValue} />
+        {/* Here rather than around the whole app: the menu stays while a tab loads. */}
+        <Suspense fallback={null}>
+          <Outlet context={{ data, alerts, loading, reload } satisfies AdminContextValue} />
+        </Suspense>
       </main>
     </div>
   );

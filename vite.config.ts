@@ -15,8 +15,8 @@ function contentSecurityPolicy(supabaseUrl: string, turnstile: boolean): Plugin 
     `script-src 'self'${cf}`,
     `frame-src 'self'${cf}`,
     // Inline styles: motion animates through style attributes.
-    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-    "font-src 'self' data: https://fonts.gstatic.com",
+    "style-src 'self' 'unsafe-inline'",
+    "font-src 'self' data:",
     `img-src 'self' data: blob: https://${supabase}`,
     `connect-src 'self' https://${supabase} wss://${supabase}`,
     "object-src 'none'",
@@ -36,6 +36,8 @@ function contentSecurityPolicy(supabaseUrl: string, turnstile: boolean): Plugin 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   return {
+    // Read, then deleted, by scripts/prerender-routes.mjs.
+    build: { manifest: true },
     plugins: [react(), tailwindcss(), contentSecurityPolicy(env.VITE_SUPABASE_URL, Boolean(env.VITE_TURNSTILE_SITE_KEY))],
   }
 })

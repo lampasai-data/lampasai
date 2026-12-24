@@ -108,21 +108,21 @@ export default function Guide() {
   return (
     <article className="mx-auto max-w-4xl px-6 pt-10 pb-24">
       <BackLink to={localePath("/formations", lang)} label={t.back} />
-      <header className="glow-grid mt-6 rounded-3xl border border-black/[0.06] px-6 py-6 sm:px-9 sm:py-7">
+      <header className="mt-6 rounded-3xl border border-black/[0.06] bg-white px-6 py-6 sm:px-9 sm:py-7">
         <div className="flex items-center gap-3">
           {cert && CERT_LOGOS[cert] && (
             <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#ffffff] p-2 shadow-sm ring-1 ring-black/[0.06]">
               <img src={CERT_LOGOS[cert]} alt="" className="h-full w-full object-contain" />
             </span>
           )}
-          <span className="rounded-full bg-teal/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-teal-dark">
+          <span className="rounded-full bg-teal/10 px-3 py-1 text-xs font-semibold text-teal-dark">
             {t.eyebrow}
           </span>
         </div>
         <h1 className="mt-4 font-display text-3xl font-semibold leading-tight text-ink sm:text-[2.6rem]">
           {/* Keep exam codes like "PL-300" on one line: balanced wrapping otherwise breaks at the hyphen. */}
           {page.h1.split(/(\b[A-Z]{2,}-\d+\b)/).map((part, i) =>
-            i % 2 ? <span key={i} className="brand-gradient-text whitespace-nowrap">{part}</span> : part
+            i % 2 ? <span key={i} className="text-teal-dark whitespace-nowrap">{part}</span> : part
           )}
         </h1>
         <p className="mt-3 max-w-2xl text-lg leading-relaxed text-ink/80">{fill(page.intro)}</p>
@@ -168,7 +168,7 @@ export default function Guide() {
             </Link>
             <Link
               to={localePath(`/formations/${cert}`, lang)}
-              className="brand-gradient inline-flex rounded-full px-5 py-2.5 text-sm font-medium text-white shadow-sm transition hover:opacity-90"
+              className="brand-gradient inline-flex rounded-full px-5 py-2.5 text-sm font-medium text-white transition hover:opacity-90"
             >
               {t.full}
             </Link>
@@ -227,7 +227,7 @@ function GuideBlock({ block, week }: { block: Block; week: (n: number) => string
               <span className="brand-gradient flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-display text-sm font-semibold text-white">
                 {i + 1}
               </span>
-              <span className="text-xs font-semibold uppercase tracking-wide text-muted">{week(i + 1)}</span>
+              <span className="text-sm font-semibold text-muted">{week(i + 1)}</span>
             </div>
             <p className="mt-3 text-[0.95rem] leading-snug text-ink">{rich(step)}</p>
           </li>
@@ -240,8 +240,7 @@ function GuideBlock({ block, week }: { block: Block; week: (n: number) => string
       <ul className="mt-6 grid gap-3 sm:grid-cols-2">
         {block.cards.map((card, i) => (
           <li key={i} className="rounded-2xl border border-black/8 bg-white px-5 py-4 shadow-sm">
-            <span className="font-display text-sm font-semibold text-teal-dark">{String(i + 1).padStart(2, "0")}</span>
-            <p className="mt-2 text-[0.95rem] leading-relaxed text-ink/85">{rich(card)}</p>
+            <p className="text-[0.95rem] leading-relaxed text-ink/85">{rich(card)}</p>
           </li>
         ))}
       </ul>
@@ -256,7 +255,7 @@ function GuideBlock({ block, week }: { block: Block; week: (n: number) => string
             key={stat.value}
             className={`px-5 py-5 ${i % 2 === 1 ? "border-l border-black/[0.06]" : ""} ${i >= 2 ? "border-t border-black/[0.06] sm:border-t-0" : ""} ${i === 2 ? "sm:border-l" : ""}`}
           >
-            <p className="brand-gradient-text font-display text-3xl font-semibold">{stat.value}</p>
+            <p className="text-teal-dark font-display text-3xl font-semibold">{stat.value}</p>
             <p className="mt-1 whitespace-nowrap text-sm text-muted">{stat.label}</p>
           </li>
         ))}

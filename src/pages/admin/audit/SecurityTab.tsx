@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { useCached } from "../../../lib/pageCache";
 import { useLanguage } from "../../../i18n";
 import { supabase } from "../../../lib/supabase";
 import { adminLocale } from "../../adminI18n";
@@ -33,9 +34,9 @@ export default function SecurityTab() {
   const [bulkNote, setBulkNote] = useState("");
   const [bulkBusy, setBulkBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
-  const [signals, setSignals] = useState<Signal[] | null>(null);
-  const [openCounts, setOpenCounts] = useState<Record<Severity, number>>({ alert: 0, to_check: 0, to_watch: 0 });
-  const [lastScan, setLastScan] = useState<string | null>(null);
+  const [signals, setSignals] = useCached<Signal[] | null>("audit:signals", null);
+  const [openCounts, setOpenCounts] = useCached<Record<Severity, number>>("audit:counts", { alert: 0, to_check: 0, to_watch: 0 });
+  const [lastScan, setLastScan] = useCached<string | null>("audit:scan", null);
   const [error, setError] = useState<string | null>(null);
   const [current, setCurrent] = useState<Signal | null>(null);
   const [scanning, setScanning] = useState(false);
@@ -65,7 +66,7 @@ export default function SecurityTab() {
     for (const s of (open.data as { severity: Severity }[]) ?? []) counts[s.severity]++;
     setOpenCounts(counts);
     setLastScan((state.data?.value as { at?: string } | null)?.at ?? null);
-  }, []);
+  }, [setSignals, setOpenCounts, setLastScan]);
 
   useEffect(() => {
     load();

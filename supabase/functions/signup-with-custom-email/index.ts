@@ -98,7 +98,7 @@ Deno.serve(async (req) => {
     return new Response("ok", { headers: corsHeaders });
   }
 
-  const { email, password, firstName: rawFirstName, redirectTo, language } = await req.json();
+  const { email, password, firstName: rawFirstName, redirectTo, language, classCode: rawClassCode } = await req.json();
   const lang: Lang = language === "en" ? "en" : "fr";
   // A name with a link or markup is dropped (the account is still created,
   // without a first name) rather than stored and mailed as typed.
@@ -112,16 +112,32 @@ Deno.serve(async (req) => {
 
   const supabase = createServiceClient();
 
+  // Signing up from a class invitation: the code is kept on the account so the
+  // site can bring the student back to the class once the address is confirmed,
+  // even if the link opens on another device. Only a real, open class counts.
+  let classCode: string | null = null;
+  if (typeof rawClassCode === "string" && /^[A-Z0-9]{6,12}$/.test(rawClassCode)) {
+    const { data: cls } = await supabase
+      .from("classes")
+      .select("join_code, access_until")
+      .eq("join_code", rawClassCode)
+      .eq("archived", false)
+      .maybeSingle();
+    if (cls && (!cls.access_until || new Date(cls.access_until) > new Date())) classCode = cls.join_code;
+  }
+
   // This endpoint is necessarily unauthenticated (it's the signup flow
   // itself), so without a throttle a scripted caller could mass-create
   // accounts and burn the Resend send quota on every attempt. 5 signups per
-  // IP per hour is generous for a real visitor, tight for a script.
+  // IP per hour is generous for a real visitor, tight for a script. A whole class signs up
+  // from the same university address within minutes, so an invitation to an
+  // open class is counted per class instead, with room for a lecture hall.
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
   const { data: attempts, error: rateLimitError } = await supabase.rpc(
     "record_and_count_rate_limit",
-    { p_bucket: `signup:${ip}`, p_window: "1 hour" }
+    { p_bucket: classCode ? `signup-class:${classCode}` : `signup:${ip}`, p_window: "1 hour" }
   );
-  if (!rateLimitError && (attempts ?? 0) > 5) {
+  if (!rateLimitError && (attempts ?? 0) > (classCode ? 150 : 5)) {
     return jsonResponse({ errorCode: "rate_limited" }, 429);
   }
 
@@ -130,7 +146,7 @@ Deno.serve(async (req) => {
     email,
     password,
     options: {
-      data: { first_name: firstName || null, language: lang },
+      data: { first_name: firstName || null, language: lang, ...(classCode ? { class_code: classCode } : {}) },
       redirectTo,
     },
   });

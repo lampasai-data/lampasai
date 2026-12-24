@@ -36,25 +36,25 @@
               "bars": [
                 {
                   "label": "Préparer les données",
-                  "weight": "25–30 %",
+                  "weight": "25-30 %",
                   "value": 27.5,
                   "detail": "Power Query, nettoyage, Import, DirectQuery ou Direct Lake"
                 },
                 {
                   "label": "Modéliser les données",
-                  "weight": "25–30 %",
+                  "weight": "25-30 %",
                   "value": 27.5,
                   "detail": "Schéma en étoile, relations, table de dates, DAX"
                 },
                 {
                   "label": "Visualiser et analyser",
-                  "weight": "25–30 %",
+                  "weight": "25-30 %",
                   "value": 27.5,
                   "detail": "Visuels, signets, extraction, analyses et IA"
                 },
                 {
                   "label": "Gérer et sécuriser",
-                  "weight": "15–20 %",
+                  "weight": "15-20 %",
                   "value": 17.5,
                   "detail": "Espaces de travail, applications, actualisation, RLS"
                 }
@@ -100,7 +100,7 @@
                 "La date/heure automatique crée une table cachée pour chaque colonne de date. Désactive-la et utilise une seule table de dates, marquée comme telle.",
                 "La sécurité au niveau des lignes (RLS) ne s'applique qu'aux lecteurs, pas aux administrateurs, membres ou contributeurs de l'espace de travail.",
                 "Une passerelle n'est nécessaire que pour une source locale ou un réseau privé.",
-                "Les mots de l'énoncé comptent : « le moins d'effort » ou « réduire la taille du modèle » désignent la bonne réponse parmi plusieurs solutions possibles."
+                "Les mots de l'énoncé comptent : « le moins d'effort » ou « réduire la taille du modèle » désignent la bonne réponse parmi plusieurs solutions possibles."
               ]
             }
           ]
@@ -138,7 +138,7 @@
                   "label": "to pass"
                 },
                 {
-                  "value": "40–60",
+                  "value": "40-60",
                   "label": "questions"
                 },
                 {
@@ -156,25 +156,25 @@
               "bars": [
                 {
                   "label": "Prepare the data",
-                  "weight": "25–30%",
+                  "weight": "25-30%",
                   "value": 27.5,
                   "detail": "Power Query, cleaning, Import, DirectQuery or Direct Lake"
                 },
                 {
                   "label": "Model the data",
-                  "weight": "25–30%",
+                  "weight": "25-30%",
                   "value": 27.5,
                   "detail": "Star schema, relationships, date table, DAX"
                 },
                 {
                   "label": "Visualize and analyze",
-                  "weight": "25–30%",
+                  "weight": "25-30%",
                   "value": 27.5,
                   "detail": "Visuals, bookmarks, drillthrough, analysis and AI"
                 },
                 {
                   "label": "Manage and secure",
-                  "weight": "15–20%",
+                  "weight": "15-20%",
                   "value": 17.5,
                   "detail": "Workspaces, apps, refresh, RLS"
                 }

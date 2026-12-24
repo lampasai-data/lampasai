@@ -4,10 +4,10 @@ import { useActiveSection } from "../lib/useActiveSection";
 import { useLanguage } from "../i18n";
 import { localePath } from "../lib/localePath";
 import { useAuth } from "../context/AuthContext";
-import lampasLogo from "../assets/lampas-logo.png";
+import lampasLogo from "../assets/lampas-logo.webp";
 import UserMenu from "./UserMenu";
 import { USER_T } from "../userAreaI18n";
-import { useTheme } from "../lib/theme";
+import ThemeSwitch from "./ThemeSwitch";
 
 export default function Nav() {
   const [open, setOpen] = useState(false);
@@ -102,7 +102,7 @@ export default function Nav() {
             <button
               type="button"
               onClick={openAuthModal}
-              className="brand-gradient rounded-full px-4 py-1.5 text-sm text-white shadow-sm transition hover:opacity-90"
+              className="brand-gradient rounded-full px-4 py-1.5 text-sm text-white transition hover:opacity-90"
             >
               {t.nav.login}
             </button>
@@ -115,7 +115,7 @@ export default function Nav() {
 
         <div className="ml-auto flex items-center gap-2 xl:hidden">
           <LangSwitch lang={lang} setLang={setLang} />
-          <ThemeSwitch lang={lang} compact />
+          <ThemeSwitch lang={lang} />
           <button
             type="button"
             aria-label="Menu"
@@ -251,64 +251,3 @@ function LangSwitch({
 // Light/dark, styled like LangSwitch: the knob slides under the active icon.
 // On small screens (compact) it is a single round button showing the theme
 // it switches to, so the row still fits next to the logo.
-function ThemeSwitch({ lang, compact = false }: { lang: "fr" | "en"; compact?: boolean }) {
-  const { theme, toggle } = useTheme();
-  const dark = theme === "dark";
-  const label =
-    lang === "fr"
-      ? dark ? "Passer en thème clair" : "Passer en thème sombre"
-      : dark ? "Switch to light theme" : "Switch to dark theme";
-  if (compact) {
-    return (
-      <button
-        type="button"
-        onClick={toggle}
-        title={label}
-        aria-label={label}
-        className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-teal/25 bg-teal/[0.08] text-teal-dark"
-      >
-        {dark ? <SunIcon /> : <MoonIcon />}
-      </button>
-    );
-  }
-  return (
-    <button
-      type="button"
-      onClick={toggle}
-      title={label}
-      aria-label={label}
-      aria-pressed={dark}
-      className="relative inline-flex h-8 w-[4.5rem] items-center rounded-full border border-teal/25 bg-teal/[0.08] p-1"
-    >
-      <span
-        className="absolute top-1 h-6 w-8 rounded-full bg-teal shadow-sm transition-transform duration-200 ease-out"
-        style={{ transform: dark ? "translateX(100%)" : "translateX(0)" }}
-      />
-      <span className={`relative z-10 flex flex-1 justify-center transition-colors ${dark ? "text-teal-dark" : "keep-light-colors text-white"}`}>
-        <SunIcon />
-      </span>
-      <span className={`relative z-10 flex flex-1 justify-center transition-colors ${dark ? "keep-light-colors text-white" : "text-teal-dark"}`}>
-        <MoonIcon />
-      </span>
-    </button>
-  );
-}
-
-function SunIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="h-3.5 w-3.5" aria-hidden="true">
-      <circle cx="12" cy="12" r="4" />
-      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
-    </svg>
-  );
-}
-
-function MoonIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5" aria-hidden="true">
-      {/* Same icon as the admin theme switch (AdminIcons IconMoon). */}
-      <circle cx="12" cy="12" r="9" />
-      <path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none" />
-    </svg>
-  );
-}

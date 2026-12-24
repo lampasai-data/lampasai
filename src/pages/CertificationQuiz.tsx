@@ -26,7 +26,7 @@ import AuthPanel from "../components/AuthPanel";
 import ProUpsell from "../components/ProUpsell";
 import LockedReview from "../components/LockedReview";
 import BackLink from "../components/BackLink";
-import lampasLogo from "../assets/Logo_Lampas_AI_flavicon.png";
+import lampasLogo from "../assets/lampas-badge.webp";
 import { CERT_LOGOS } from "../data/certLogos";
 import { CERTIFICATION_DOMAINS, findDomain } from "../data/certificationDomains";
 import CustomSelect from "../components/CustomSelect";
@@ -1275,7 +1275,7 @@ export default function CertificationQuiz() {
               <button
                 type="button"
                 onClick={startExam}
-                className="brand-gradient group inline-flex items-center gap-2 rounded-full py-2.5 pr-4 pl-6 text-sm font-semibold text-white shadow-md shadow-teal/20 transition hover:opacity-90"
+                className="brand-gradient group inline-flex items-center gap-2 rounded-full py-2.5 pr-4 pl-6 text-sm font-semibold text-white transition hover:opacity-90"
               >
                 {t.quiz.startExam}
                 <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4 transition group-hover:translate-x-0.5" aria-hidden="true">
@@ -1552,7 +1552,7 @@ export default function CertificationQuiz() {
                 <button
                   type="button"
                   onClick={restartRun}
-                  className="brand-gradient rounded-full px-5 py-2 text-sm font-semibold text-white shadow-sm shadow-teal/20 transition hover:opacity-90"
+                  className="brand-gradient rounded-full px-5 py-2 text-sm font-semibold text-white transition hover:opacity-90"
                 >
                   {t.quiz.restart}
                 </button>
@@ -1655,7 +1655,7 @@ export default function CertificationQuiz() {
               <button
                 type="button"
                 onClick={restartRun}
-                className="brand-gradient rounded-full px-6 py-2.5 text-sm font-semibold text-white shadow-sm shadow-teal/20 transition hover:opacity-90"
+                className="brand-gradient rounded-full px-6 py-2.5 text-sm font-semibold text-white transition hover:opacity-90"
               >
                 {t.quiz.restart}
               </button>
@@ -2141,7 +2141,7 @@ export default function CertificationQuiz() {
               {t.quiz.endExam}
             </button>
           )}
-          <div className="brand-gradient flex items-center gap-1.5 rounded-full px-3 py-1.5 text-white shadow-sm">
+          <div className="brand-gradient flex items-center gap-1.5 rounded-full px-3 py-1.5 text-white">
             <span className="font-display text-sm font-semibold leading-none">
               {currentPoints}
             </span>

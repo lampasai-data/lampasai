@@ -209,6 +209,8 @@ export interface AdminStrings {
   navUsers: string;
   navSales: string;
   navVouchers: string;
+  navClasses: string;
+  navExams: string;
   navEmails: string;
   navAudit: string;
   navFeedback: string;
@@ -451,7 +453,7 @@ export const ADMIN_T: Record<Lang, AdminStrings> = {
       emptyValue: "(vide)",
       empty: "Aucun résultat.",
       headerTitle: (l) => `Trier ou filtrer : ${l}`,
-      chipContains: (v) => `contient « ${v} »`,
+      chipContains: (v) => `contient « ${v} »`,
       chipBetween: (f, t) => `du ${f} au ${t}`,
       chipSince: (f) => `à partir du ${f}`,
       chipUntil: (t) => `jusqu'au ${t}`,
@@ -569,7 +571,7 @@ export const ADMIN_T: Record<Lang, AdminStrings> = {
       allSales: "Toutes les ventes",
       latestSignups: "Inscrits de la période",
       scoreDistribution: "Répartition des scores d'examen",
-      scoreBuckets: ["Moins de 50 %", "50 – 69 %", "70 – 84 %", "85 % et plus"],
+      scoreBuckets: ["Moins de 50 %", "50-69 %", "70-84 %", "85 % et plus"],
       topMonth: "Meilleurs scores de la période",
       perCertification: "Par certification",
       sessionsCount: (n) => `${n} examen${n > 1 ? "s" : ""}`,
@@ -662,6 +664,8 @@ export const ADMIN_T: Record<Lang, AdminStrings> = {
     navUsers: "Utilisateurs",
     navSales: "Ventes Gumroad",
     navVouchers: "Offres",
+    navClasses: "Classes",
+    navExams: "Examens",
     navEmails: "E-mails",
     navAudit: "Audit",
     navFeedback: "Feedback",
@@ -1036,7 +1040,7 @@ export const ADMIN_T: Record<Lang, AdminStrings> = {
       allSales: "All sales",
       latestSignups: "Sign-ups in the period",
       scoreDistribution: "Exam score distribution",
-      scoreBuckets: ["Under 50%", "50 – 69%", "70 – 84%", "85% and above"],
+      scoreBuckets: ["Under 50%", "50-69%", "70-84%", "85% and above"],
       topMonth: "Top scores in the period",
       perCertification: "By certification",
       sessionsCount: (n) => `${n} exam${n > 1 ? "s" : ""}`,
@@ -1129,6 +1133,8 @@ export const ADMIN_T: Record<Lang, AdminStrings> = {
     navUsers: "Users",
     navSales: "Gumroad sales",
     navVouchers: "Offers",
+    navClasses: "Classes",
+    navExams: "Exams",
     navEmails: "E-mails",
     navAudit: "Audit",
     navFeedback: "Feedback",

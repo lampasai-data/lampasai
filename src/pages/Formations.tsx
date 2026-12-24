@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { AnimatePresence, motion } from "motion/react";
 import {
   listCertifications,
@@ -12,10 +12,10 @@ import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../i18n";
 import { localize } from "../lib/i18nText";
 import Dashboard from "../components/Dashboard";
-import TrainingRequestForm from "../components/TrainingRequestForm";
+import CoursesTab from "../components/CoursesTab";
+import ProfileHeader from "../components/ProfileHeader";
 import { CERTIFICATION_DOMAINS, EXAM_QUESTION_COUNTS } from "../data/certificationDomains";
 import { CERT_LOGOS } from "../data/certLogos";
-import { TOOLS, TOOL_LOGOS } from "../data/toolLogos";
 import { accentOf } from "../lib/certAccent";
 import { useCertPrices } from "../lib/certPrices";
 
@@ -31,22 +31,19 @@ function QuestionBankIcon({ className = "h-4 w-4" }: { className?: string }) {
   );
 }
 
-// Round white chip behind a tool logo: black-ink logos (Linux, dbt) would
-// vanish on the dark theme without it.
-function LogoChip({ src, size = "h-9 w-9" }: { src: string; size?: string }) {
-  return (
-    <span className={`flex ${size} shrink-0 items-center justify-center rounded-full bg-[#ffffff] p-1.5 shadow-sm ring-1 ring-black/[0.08]`}>
-      <img src={src} alt="" className="h-full w-full object-contain" />
-    </span>
-  );
-}
-
 // Literal class names, so Tailwind generates them.
 const SM_COL_SPAN: Record<number, string> = { 2: "sm:col-span-2", 3: "sm:col-span-3", 6: "sm:col-span-6" };
 
 export default function Formations() {
   const [certs, setCerts] = useState<CertificationSummary[]>([]);
-  const [tab, setTab] = useState<Tab>("certifications");
+  // The tab lives in the URL (?onglet=cours, ?onglet=tarifs), so a link can open
+  // it and a checkout return (?checkout=success) always lands on the dashboard.
+  const [params, setParams] = useSearchParams();
+  const onglet = params.get("onglet");
+  const tab: Tab = onglet === "cours" ? "formations" : onglet === "tarifs" ? "pricing" : "certifications";
+  function setTab(next: Tab) {
+    setParams(next === "formations" ? { onglet: "cours" } : next === "pricing" ? { onglet: "tarifs" } : {}, { replace: true });
+  }
   const [downloadingSlug, setDownloadingSlug] = useState<string | null>(null);
   const [pricingSlug, setPricingSlug] = useState<string>("power-bi");
   const [leaderboardPreviews, setLeaderboardPreviews] = useState<
@@ -95,55 +92,67 @@ export default function Formations() {
     setDownloadingSlug(null);
   }
 
+  const tabs = [
+    { id: "formations" as const, label: t.formations.tabFormations },
+    { id: "certifications" as const, label: t.formations.tabCertifications },
+    ...(!user ? [{ id: "pricing" as const, label: t.formations.tabPricing }] : []),
+  ];
+
+  const tabBar = (
+    <div className="flex items-center gap-8 border-b border-black/8">
+      {tabs.map((item) => (
+        <button
+          key={item.id}
+          type="button"
+          onClick={() => setTab(item.id)}
+          className={`relative pb-3 text-sm font-semibold transition ${
+            tab === item.id ? "text-ink" : "text-muted hover:text-ink"
+          }`}
+        >
+          {item.label}
+          {tab === item.id && (
+            <motion.span
+              layoutId="formations-tab-underline"
+              transition={{ type: "spring", duration: 0.5, bounce: 0.2 }}
+              className="absolute inset-x-0 -bottom-px h-0.5 rounded-full bg-teal"
+            />
+          )}
+        </button>
+      ))}
+    </div>
+  );
+
+  // Signed in: the person's profile on top, then their courses and certifications.
   if (user) {
     return (
-      <section className="mx-auto max-w-6xl px-6 pt-4 pb-14">
-        <Dashboard certs={certs} />
+      <section className="mx-auto max-w-6xl px-6 pt-6 pb-14">
+        <ProfileHeader />
+        <div className="mt-7">{tabBar}</div>
+        {tab === "formations" ? <CoursesTab /> : <div className="pt-6"><Dashboard certs={certs} /></div>}
       </section>
     );
   }
 
-  const tabs = [
-    { id: "formations" as const, label: t.formations.tabFormations },
-    { id: "certifications" as const, label: t.formations.tabCertifications },
-    ...(!isPro ? [{ id: "pricing" as const, label: t.formations.tabPricing }] : []),
-  ];
-
   return (
-    <section className="mx-auto max-w-6xl px-6 pt-8 pb-14">
-      {/* Texte d'en-tête sans animation d'entrée : il doit être lisible dès
-          l'arrivée sur la page, pas se déplier sous les yeux du visiteur. */}
-      <h1 className="font-heading max-w-3xl text-3xl text-ink md:text-4xl">
-        {t.formations.title}
-      </h1>
-      <p className="text-block mt-5 max-w-2xl leading-relaxed text-muted">
-        {t.formations.lead}
-      </p>
-      <p className="mt-3 max-w-2xl text-sm font-medium text-teal-dark">
-        {t.formations.valueProp}
-      </p>
+    <section className="mx-auto max-w-6xl px-6 pt-6 pb-14">
+      {tabBar}
 
-      <div className="mt-10 flex items-center gap-8 border-b border-black/8">
-        {tabs.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            onClick={() => setTab(item.id)}
-            className={`relative pb-3 text-sm font-semibold transition ${
-              tab === item.id ? "text-ink" : "text-muted hover:text-ink"
-            }`}
-          >
-            {item.label}
-            {tab === item.id && (
-              <motion.span
-                layoutId="formations-tab-underline"
-                transition={{ type: "spring", duration: 0.5, bounce: 0.2 }}
-                className="absolute inset-x-0 -bottom-px h-0.5 rounded-full bg-teal"
-              />
-            )}
-          </button>
-        ))}
-      </div>
+      {/* Texte d'en-tête sans animation d'entrée : il doit être lisible dès
+          l'arrivée sur la page, pas se déplier sous les yeux du visiteur.
+          L'onglet Formations a son propre titre. */}
+      {tab !== "formations" && (
+        <div className="pt-8">
+          <h1 className="font-heading max-w-3xl text-3xl text-ink md:text-4xl">
+            {t.formations.title}
+          </h1>
+          <p className="text-block mt-5 max-w-2xl leading-relaxed text-muted">
+            {t.formations.lead}
+          </p>
+          <p className="mt-3 max-w-2xl text-sm font-medium text-teal-dark">
+            {t.formations.valueProp}
+          </p>
+        </div>
+      )}
 
       {/* initial={false} : le premier rendu s'affiche tel quel ; l'animation
           de glissement ne joue qu'au changement d'onglet. */}
@@ -156,50 +165,7 @@ export default function Formations() {
             exit={{ opacity: 0, x: -16 }}
             transition={{ duration: 0.25 }}
           >
-            <div className="relative mt-8 overflow-hidden rounded-3xl border border-black/8 bg-white px-6 py-10 shadow-sm sm:px-10 sm:py-12">
-              <div
-                className="pointer-events-none absolute -top-24 -right-20 h-72 w-72 rounded-full opacity-[0.14] blur-3xl"
-                style={{ background: "radial-gradient(circle, #4a8896, transparent 70%)" }}
-                aria-hidden="true"
-              />
-              <div
-                className="pointer-events-none absolute -bottom-28 -left-16 h-72 w-72 rounded-full opacity-[0.10] blur-3xl"
-                style={{ background: "radial-gradient(circle, #7d4e2e, transparent 70%)" }}
-                aria-hidden="true"
-              />
-              <div className="relative max-w-2xl">
-                <span className="inline-flex items-center gap-2 rounded-full border border-teal/30 bg-teal/[0.07] px-3 py-1 text-xs font-semibold text-teal-dark">
-                  <span className="h-1.5 w-1.5 rounded-full bg-teal" aria-hidden="true" />
-                  {t.formations.comingSoonBadge}
-                </span>
-                <h3 className="mt-4 font-heading text-3xl text-ink md:text-4xl">
-                  {t.formations.comingSoonTitle}
-                </h3>
-                <p className="mt-4 leading-relaxed text-muted">{t.formations.comingSoonDesc}</p>
-                <ul className="mt-6 flex flex-wrap gap-2">
-                  {TOOLS.map((tool) => (
-                    <li
-                      key={tool}
-                      className="inline-flex items-center gap-2 rounded-full border border-black/8 bg-surface py-1 pr-3.5 pl-1 text-sm font-medium text-ink"
-                    >
-                      <LogoChip src={TOOL_LOGOS[tool]} size="h-7 w-7" />
-                      {tool}
-                    </li>
-                  ))}
-                </ul>
-                <button
-                  type="button"
-                  onClick={() => setTab("certifications")}
-                  className="brand-gradient mt-8 inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-white shadow-sm shadow-teal/20 transition hover:opacity-90"
-                >
-                  {t.formations.comingSoonCta}
-                </button>
-              </div>
-            </div>
-
-            <div className="mt-8">
-              <TrainingRequestForm title={t.formations.requestTitle} lead={t.formations.requestLead} />
-            </div>
+            <CoursesTab />
           </motion.div>
         ) : tab === "certifications" ? (
           <motion.div
@@ -210,7 +176,6 @@ export default function Formations() {
             transition={{ duration: 0.25 }}
           >
             <div className="mt-6 flex items-center gap-3 rounded-2xl border border-amber/30 bg-amber/[0.08] px-5 py-3">
-              <span className="text-lg leading-none">🎓</span>
               <p className="text-sm font-medium leading-relaxed text-ink">
                 {t.formations.certifValue}
               </p>
@@ -231,7 +196,7 @@ export default function Formations() {
                 <button
                   type="button"
                   onClick={openAuthModal}
-                  className="brand-gradient inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:opacity-90 active:scale-95"
+                  className="brand-gradient inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold text-white transition hover:opacity-90 active:scale-95"
                 >
                   <svg viewBox="0 0 24 24" fill="none" className="h-3.5 w-3.5" aria-hidden="true">
                     <circle cx="12" cy="8" r="3.5" stroke="currentColor" strokeWidth="2" />
@@ -320,7 +285,6 @@ export default function Formations() {
                         <div className="mt-auto">
                           {leaderboardPreviews[cert.slug] && (
                             <div className="mt-5 flex items-center gap-2.5 rounded-xl border border-amber/30 bg-amber/[0.08] px-4 py-2">
-                              <span className="text-lg leading-none">🏆</span>
                               <p className="whitespace-pre-line text-xs font-semibold leading-tight text-ink">
                                 {t.formations.leaderboardTeaser(
                                   leaderboardPreviews[cert.slug].topPoints,
@@ -446,7 +410,7 @@ export default function Formations() {
                       <button
                         type="button"
                         onClick={() => openAuthModalForUpgrade(pricingSlug)}
-                        className="brand-gradient w-full rounded-full px-6 py-3.5 text-sm font-semibold text-white shadow-sm shadow-teal/20 transition hover:opacity-90"
+                        className="brand-gradient w-full rounded-full px-6 py-3.5 text-sm font-semibold text-white transition hover:opacity-90"
                       >
                         {t.formations.offerCta}
                       </button>

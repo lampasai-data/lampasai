@@ -165,3 +165,11 @@ export const IconMessage = () => (
     <path d="M8.5 11h7M8.5 14h4" />
   </Svg>
 );
+
+export const IconClass = () => (
+  <Svg>
+    <path d="M3 9.5 12 5l9 4.5-9 4.5z" />
+    <path d="M7 11.6V16c1.4 1.3 3.1 2 5 2s3.6-.7 5-2v-4.4" />
+    <path d="M21 9.5v5" />
+  </Svg>
+);

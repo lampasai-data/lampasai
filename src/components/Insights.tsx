@@ -19,8 +19,7 @@ export default function Insights() {
           {t.insights.items.map((item, i) => (
             <Reveal key={item.title} delay={i * 100} className="h-full">
               <article className="card card-flat p-7">
-                <span className="card-index">0{i + 1}</span>
-                <h3 className="mt-4 font-display text-lg font-medium text-ink">
+                <h3 className="font-display text-lg font-medium text-ink">
                   {item.title}
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed text-muted">

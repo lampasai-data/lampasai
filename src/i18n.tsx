@@ -95,11 +95,13 @@ interface Translations {
     tag: string;
     title: string;
     lead: string;
-    statsLabel: string;
-    statsValue: string;
-    statsBadge: string;
-    statsCaption: string;
-    stats: { value: string; label: string }[];
+    cardTitle: string;
+    courses: string;
+    free: string;
+    certifications: string;
+    questions: string;
+    freeQuestions: string;
+    cardLink: string;
   };
   contact: {
     tag: string;
@@ -168,10 +170,6 @@ interface Translations {
     upgradeModalLoading: string;
     upgradeModalError: string;
     checkoutSuccessBanner: (months: number) => string;
-    comingSoonBadge: string;
-    comingSoonTitle: string;
-    comingSoonDesc: string;
-    comingSoonCta: string;
     requestTitle: string;
     requestLead: string;
     requestName: string;
@@ -311,7 +309,7 @@ const translations: Record<Lang, Translations> = {
       insights: "Insights",
       team: "Teams",
       services: "Services",
-      formations: "Formations",
+      formations: "Academy",
       login: "Se connecter",
       logout: "Déconnexion",
     },
@@ -355,10 +353,10 @@ const translations: Record<Lang, Translations> = {
         `Passe en mode Pro pour continuer à t'entraîner sans limite sur la certification ${certName} pendant toute la durée de ta préparation.`,
       proUpsellCta: (price) => `Passer en mode Pro (${price} / 3 mois)`,
       emailCheckingStatus: "Vérification en cours…",
-      emailConfirmedTitle: "Email confirmé 🎉",
+      emailConfirmedTitle: "Email confirmé",
       emailConfirmedDesc: "Ton compte est validé et ta session est ouverte.",
       emailConfirmedCta: "Accéder à mon espace",
-      emailAlreadyUsedTitle: "Ton compte est déjà activé ✅",
+      emailAlreadyUsedTitle: "Ton compte est déjà activé",
       emailAlreadyUsedDesc:
         "Le lien de confirmation ne fonctionne qu'une seule fois, et il a déjà été ouvert. Tu n'as rien de plus à faire : connecte-toi avec ton email et ton mot de passe.",
       resetPasswordTitle: "Choisis un nouveau mot de passe",
@@ -410,15 +408,13 @@ const translations: Record<Lang, Translations> = {
       tag: "Services",
       title: "La donnée, richesse du 21e siècle",
       lead: "Les données représentent la nouvelle richesse du 21e siècle. Cependant, à l'instar de l'or au 19e siècle, leur exploitation est complexe. Sans la flexibilité du cloud et la puissance expressive des logiciels modernes, il est difficile de tirer pleinement profit de la diversité, de la qualité variable, du volume et du rythme de mise à jour de vos données.",
-      statsLabel: "Volume de données valorisé",
-      statsValue: "2,4 To / jour",
-      statsBadge: "Temps réel",
-      statsCaption: "12 derniers mois",
-      stats: [
-        { value: "×3", label: "vitesse d'analyse" },
-        { value: "+47 %", label: "précision prédictive" },
-        { value: "24/7", label: "pipelines supervisés" },
-      ],
+      cardTitle: "Lampas .ai Academy",
+      courses: "Cours en ligne",
+      free: "Gratuit",
+      certifications: "Préparation aux certifications",
+      questions: "questions d'entraînement",
+      freeQuestions: "gratuites",
+      cardLink: "Découvrir l'Academy",
     },
     contact: {
       tag: "Contact",
@@ -430,7 +426,7 @@ const translations: Record<Lang, Translations> = {
       phone: "Numéro de téléphone",
       message: "Message*",
       submit: "Contactez-nous",
-      sent: "Message envoyé ✓",
+      sent: "Message envoyé",
       tooFast: "Merci de patienter quelques secondes avant d'envoyer.",
       sending: "Envoi...",
       sendError: "Le message n'a pas pu être envoyé. Réessaie dans un instant.",
@@ -444,10 +440,10 @@ const translations: Record<Lang, Translations> = {
       contactTitle: "Contact",
     },
     formations: {
-      title: "Certifications & formations",
-      lead: "Prépare tes certifications ou découvre nos prochaines formations data et IA.",
+      title: "Certifications",
+      lead: "Prépare tes certifications data et arrive prêt le jour de l'examen.",
       tabCertifications: "Certifications",
-      tabFormations: "Sur-mesure",
+      tabFormations: "Formations",
       tabPricing: "Pricing",
       trainFor: "S'entraîner",
       leaderboardTeaser: (points: number, ratioPercent: number) =>
@@ -491,13 +487,9 @@ const translations: Record<Lang, Translations> = {
       upgradeModalLoading: "Redirection vers le paiement...",
       upgradeModalError: "Impossible de démarrer le paiement. Réessaie dans un instant.",
       checkoutSuccessBanner: (months: number) =>
-        `Paiement confirmé, ton accès illimité est débloqué pour ${months} mois 🎉`,
-      comingSoonBadge: "Bientôt disponible",
-      comingSoonTitle: "Nos formations arrivent bientôt",
-      comingSoonDesc: "Nous préparons des parcours de formation complets (Power BI, Snowflake, Dbt, Git ...). Contacte-nous via le formulaire ci-dessous pour être informé en priorité.",
-      comingSoonCta: "Voir les certifications",
+        `Paiement confirmé, ton accès illimité est débloqué pour ${months} mois.`,
       requestTitle: "Demande de formation sur-mesure",
-      requestLead: "Envie d'une formation Power BI, Snowflake, dbt, Git, Linux ou SQL adaptée à ton niveau ? Pour aller plus loin et renforcer tes compétences pratiques sur ces outils, n'hésite pas à nous faire une demande de formation : nous te répondons sous 24h avec un devis.",
+      requestLead: "Une formation Snowflake, dbt ou SQL pour toi ou ton équipe, adaptée à ton niveau. Nous te répondons sous 24h avec un devis.",
       requestName: "Nom complet*",
       requestEmail: "Email*",
       requestTool: "Outil souhaité*",
@@ -511,7 +503,7 @@ const translations: Record<Lang, Translations> = {
       formatRemote: "Distanciel",
       requestMessagePlaceholder: "Objectifs, nombre de participants, dates souhaitées...",
       requestSubmit: "Demander un devis",
-      requestSent: "Demande envoyée ✓ Nous te recontactons rapidement.",
+      requestSent: "Demande envoyée. Nous te recontactons rapidement.",
       requestTooFast: "Merci de patienter quelques secondes avant d'envoyer.",
       requestSending: "Envoi...",
       requestSendError: "La demande n'a pas pu être envoyée. Réessaie dans un instant.",
@@ -610,9 +602,9 @@ const translations: Record<Lang, Translations> = {
       endExam: "Terminer l'examen",
       examTimeLeft: "Temps restant",
       passThresholdNote: (percent) => `Seuil de réussite : ${percent} % de bonnes réponses.`,
-      trainingSuccess: "Succès 🎉",
+      trainingSuccess: "Succès",
       trainingFail: "Échec",
-      goalReached: "Objectif atteint 🎉",
+      goalReached: "Objectif atteint",
       goalNotReached: "Objectif non atteint",
       dragHint: "Fais glisser pour réordonner",
       validateOrder: "Valider mon classement",
@@ -643,7 +635,7 @@ const translations: Record<Lang, Translations> = {
       insights: "Insights",
       team: "Team",
       services: "Services",
-      formations: "Training",
+      formations: "Academy",
       login: "Sign in",
       logout: "Sign out",
     },
@@ -686,10 +678,10 @@ const translations: Record<Lang, Translations> = {
         `Go Pro to keep training without limits on the ${certName} certification for as long as you need to prepare.`,
       proUpsellCta: (price) => `Go Pro (${price} / 3 months)`,
       emailCheckingStatus: "Checking…",
-      emailConfirmedTitle: "Email confirmed 🎉",
+      emailConfirmedTitle: "Email confirmed",
       emailConfirmedDesc: "Your account is verified and you're signed in.",
       emailConfirmedCta: "Go to my dashboard",
-      emailAlreadyUsedTitle: "Your account is already active ✅",
+      emailAlreadyUsedTitle: "Your account is already active",
       emailAlreadyUsedDesc:
         "The confirmation link only works once, and it has already been opened. There's nothing else to do: just sign in with your email and password.",
       resetPasswordTitle: "Choose a new password",
@@ -741,15 +733,13 @@ const translations: Record<Lang, Translations> = {
       tag: "Services",
       title: "Data, the wealth of the 21st century",
       lead: "Data represents the new wealth of the 21st century. However, like gold in the 19th century, harnessing it is complex. Without the flexibility of the cloud and the expressive power of modern software, it is difficult to fully benefit from the diversity, variable quality, volume and update pace of your data.",
-      statsLabel: "Data put to work",
-      statsValue: "2.4 TB / day",
-      statsBadge: "Real time",
-      statsCaption: "last 12 months",
-      stats: [
-        { value: "×3", label: "analysis speed" },
-        { value: "+47%", label: "predictive accuracy" },
-        { value: "24/7", label: "monitored pipelines" },
-      ],
+      cardTitle: "Lampas .ai Academy",
+      courses: "Online courses",
+      free: "Free",
+      certifications: "Certification practice",
+      questions: "practice questions",
+      freeQuestions: "free",
+      cardLink: "Explore the Academy",
     },
     contact: {
       tag: "Contact",
@@ -761,7 +751,7 @@ const translations: Record<Lang, Translations> = {
       phone: "Phone number",
       message: "Message*",
       submit: "Contact us",
-      sent: "Message sent ✓",
+      sent: "Message sent",
       tooFast: "Please wait a few seconds before sending.",
       sending: "Sending...",
       sendError: "The message could not be sent. Try again in a moment.",
@@ -775,10 +765,10 @@ const translations: Record<Lang, Translations> = {
       contactTitle: "Contact",
     },
     formations: {
-      title: "Data certifications & training",
-      lead: "Prepare your certifications or discover our upcoming data and AI training.",
+      title: "Certifications",
+      lead: "Prepare your data certifications and be ready on exam day.",
       tabCertifications: "Certifications",
-      tabFormations: "Custom",
+      tabFormations: "Courses",
       tabPricing: "Pricing",
       trainFor: "Practice",
       leaderboardTeaser: (points: number, ratioPercent: number) =>
@@ -822,13 +812,9 @@ const translations: Record<Lang, Translations> = {
       upgradeModalLoading: "Redirecting to payment...",
       upgradeModalError: "Couldn't start the payment. Please try again in a moment.",
       checkoutSuccessBanner: (months: number) =>
-        `Payment confirmed, your unlimited access is unlocked for ${months} month${months > 1 ? "s" : ""} 🎉`,
-      comingSoonBadge: "Coming soon",
-      comingSoonTitle: "Our training paths are coming soon",
-      comingSoonDesc: "We're building complete training paths (Power BI, Snowflake, Dbt, Git ...). Contact us via the form below to be notified first.",
-      comingSoonCta: "See certifications",
+        `Payment confirmed, your unlimited access is unlocked for ${months} month${months > 1 ? "s" : ""}.`,
       requestTitle: "Request tailor-made training",
-      requestLead: "Want Power BI, Snowflake, dbt, Git, Linux or SQL training tailored to your level? To go further and strengthen your practical skills on these tools, feel free to request a training - we reply within 24h with a quote.",
+      requestLead: "Snowflake, dbt or SQL training for you or your team, tailored to your level. We reply within 24h with a quote.",
       requestName: "Full name*",
       requestEmail: "Email*",
       requestTool: "Tool*",
@@ -842,7 +828,7 @@ const translations: Record<Lang, Translations> = {
       formatRemote: "Remote",
       requestMessagePlaceholder: "Goals, number of participants, preferred dates...",
       requestSubmit: "Request a quote",
-      requestSent: "Request sent ✓ We'll get back to you shortly.",
+      requestSent: "Request sent. We'll get back to you shortly.",
       requestTooFast: "Please wait a few seconds before sending.",
       requestSending: "Sending...",
       requestSendError: "The request could not be sent. Try again in a moment.",
@@ -941,9 +927,9 @@ const translations: Record<Lang, Translations> = {
       endExam: "End exam",
       examTimeLeft: "Time left",
       passThresholdNote: (percent) => `Pass mark: ${percent}% correct answers.`,
-      trainingSuccess: "Success 🎉",
+      trainingSuccess: "Success",
       trainingFail: "Failure",
-      goalReached: "Goal reached 🎉",
+      goalReached: "Goal reached",
       goalNotReached: "Goal not reached",
       dragHint: "Drag to reorder",
       validateOrder: "Submit my ranking",

@@ -17,13 +17,6 @@ export interface CertInsights {
   exams: ExamPoint[]; // oldest first
 }
 
-// Answers and streak of one certification, to filter the dashboard figures.
-export interface CertTotals {
-  streakDays: number;
-  answered: number;
-  correct: number;
-}
-
 export interface MyInsights {
   streakDays: number;
   answeredTotal: number;
@@ -32,7 +25,6 @@ export interface MyInsights {
   // Best exam score over every certification, 0-1 (null = no exam yet).
   bestExamRatio: number | null;
   bySlug: Record<string, CertInsights>;
-  totalsBySlug: Record<string, CertTotals>;
 }
 
 export const EMPTY_INSIGHTS: MyInsights = {
@@ -42,7 +34,6 @@ export const EMPTY_INSIGHTS: MyInsights = {
   examCount: 0,
   bestExamRatio: null,
   bySlug: {},
-  totalsBySlug: {},
 };
 
 // Local calendar day of a timestamp, YYYY-MM-DD.
@@ -83,15 +74,9 @@ export async function loadMyInsights(userId: string): Promise<MyInsights> {
   const slugById = new Map((certs.data ?? []).map((c) => [c.id as string, c.slug as string]));
   const bySlug: Record<string, CertInsights> = {};
   const get = (slug: string) => (bySlug[slug] ??= { domains: [], exams: [] });
-  const totalsBySlug: Record<string, CertTotals> = {};
 
   for (const c of summary.certs) {
     get(c.slug).domains = c.domains.map((d) => ({ key: d.key, answered: d.answered, correct: d.correct }));
-    totalsBySlug[c.slug] = {
-      answered: c.answered,
-      correct: c.correct,
-      streakDays: streakFrom(new Set(c.days)),
-    };
   }
 
   let bestExamRatio: number | null = null;
@@ -112,6 +97,5 @@ export async function loadMyInsights(userId: string): Promise<MyInsights> {
     examCount,
     bestExamRatio,
     bySlug,
-    totalsBySlug,
   };
 }

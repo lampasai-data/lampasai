@@ -18,8 +18,7 @@ export default function About() {
         {t.about.cards.map((card, i) => (
           <Reveal key={card.title} delay={i * 80} className="h-full">
             <article className="card card-flat p-6">
-              <span className="card-index">0{i + 1}</span>
-              <h3 className="mt-4 font-display text-lg font-medium text-ink">
+              <h3 className="font-display text-lg font-medium text-ink">
                 {card.title}
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-muted">

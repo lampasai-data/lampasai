@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { useCached } from "../../lib/pageCache";
 import { useLanguage } from "../../i18n";
 import { supabase } from "../../lib/supabase";
 import { adminLocale } from "../adminI18n";
@@ -25,7 +26,7 @@ export default function AdminFeedback() {
   const t = FEEDBACK_T[lang];
   const locale = adminLocale(lang);
   const { data } = useAdminContext();
-  const [rows, setRows] = useState<FeedbackRow[] | null>(null);
+  const [rows, setRows] = useCached<FeedbackRow[] | null>("feedback", null);
   const [view, setView] = useState<"open" | "done">("open");
   const [error, setError] = useState<string | null>(null);
 
@@ -41,7 +42,7 @@ export default function AdminFeedback() {
       setError(null);
       setRows((res as FeedbackRow[]) ?? []);
     }
-  }, []);
+  }, [setRows]);
 
   useEffect(() => {
     load();

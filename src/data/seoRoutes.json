@@ -236,10 +236,10 @@
       "h1": "PL-300 practice test: Microsoft Power BI Data Analyst certification",
       "intro": "{powerbi} questions with detailed explanations to prepare for the PL-300 exam, in the exam format: single and multiple choice, hotspots, drag and drop. The questions cover the four official skill areas, and the timed exam mode puts you in real conditions. The first 20 questions are free.",
       "domains": [
-        "Prepare the data (Power Query, cleaning, transformations) – 25–30%",
-        "Model the data (relationships, star schema, DAX, performance) – 25–30%",
-        "Visualize and analyze the data (reports, visuals, analysis) – 25–30%",
-        "Manage and secure Power BI (workspaces, RLS, sharing) – 15–20%"
+        "Prepare the data (Power Query, cleaning, transformations) – 25-30%",
+        "Model the data (relationships, star schema, DAX, performance) – 25-30%",
+        "Visualize and analyze the data (reports, visuals, analysis) – 25-30%",
+        "Manage and secure Power BI (workspaces, RLS, sharing) – 15-20%"
       ],
       "course": {
         "name": "Microsoft Power BI PL-300 certification prep",

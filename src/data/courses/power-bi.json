@@ -1,0 +1,1997 @@
+{
+  "slug": "power-bi",
+  "title": "Power BI",
+  "subtitle": "Des données brutes au rapport qui raconte une histoire",
+  "level": "Débutant",
+  "duration": "6 h",
+  "parts": [
+    {
+      "id": "raconter",
+      "title": "Raconter avec ses données",
+      "text": "Lire, critiquer et concevoir un bon visuel. Aucun logiciel à installer.",
+      "duration": "2 h"
+    },
+    {
+      "id": "construire",
+      "title": "Construire le rapport dans Power BI",
+      "text": "Nettoyer, modéliser, calculer et mettre en forme, jusqu'au TP.",
+      "duration": "4 h"
+    }
+  ],
+  "chapters": [
+    {
+      "id": "storytelling",
+      "title": "Pourquoi raconter ses données ?",
+      "part": "raconter",
+      "steps": [
+        {
+          "id": "intro",
+          "nav": "Présentation",
+          "title": "Power BI : des données au récit",
+          "layout": "cover",
+          "blocks": [
+            {
+              "p": "Savoir faire un graphique ne suffit pas. Un bon rapport répond à une question, et on le comprend en quelques secondes. Tu apprends d'abord à raconter avec des données, puis à construire le rapport dans Power BI."
+            }
+          ]
+        },
+        {
+          "id": "dataviz",
+          "nav": "Dataviz et récit",
+          "title": "Dataviz ou storytelling ?",
+          "blocks": [
+            {
+              "goals": [
+                "Distinguer dataviz et storytelling",
+                "Comprendre ce qu'on attend d'un rapport",
+                "Situer la dataviz dans l'histoire"
+              ]
+            },
+            {
+              "diagram": "show-or-tell"
+            },
+            {
+              "compare": [
+                {
+                  "title": "Dataviz",
+                  "tone": "neutral",
+                  "items": [
+                    "Représente des données par une image",
+                    "Aide à **comprendre** et à mémoriser",
+                    "Exemple : la courbe des ventes par mois"
+                  ]
+                },
+                {
+                  "title": "Data storytelling",
+                  "tone": "ok",
+                  "items": [
+                    "Ajoute un contexte, un message et une suite logique",
+                    "Aide à **convaincre** et à décider",
+                    "Exemple : « Les ventes ont doublé depuis la livraison gratuite »"
+                  ]
+                }
+              ]
+            },
+            {
+              "reveal": {
+                "q": "Un directeur ouvre ton rapport et demande : « Et alors ? ». Que manque-t-il ?",
+                "a": "Le message. Les données sont là, mais rien ne dit ce qu'il faut en retenir ni quoi faire. Un titre qui donne la conclusion et une comparaison règlent souvent le problème."
+              }
+            }
+          ]
+        },
+        {
+          "id": "iceberg",
+          "nav": "La partie cachée",
+          "title": "Le rapport n'est que la partie visible",
+          "blocks": [
+            {
+              "diagram": "iceberg"
+            },
+            {
+              "p": "Si les données sont fausses, le plus beau rapport est faux aussi. C'est pour ça que ce cours passe par Power Query et par le modèle avant de revenir à la mise en forme."
+            }
+          ]
+        },
+        {
+          "id": "histoire",
+          "nav": "Un peu d'histoire",
+          "title": "Raconter avec des images, une vieille idée",
+          "blocks": [
+            {
+              "timeline": [
+                {
+                  "when": "Il y a environ 20 000 ans",
+                  "text": "Des encoches sur l'os d'Ishango, en Afrique centrale : l'une des plus anciennes traces de comptage connues."
+                },
+                {
+                  "when": "1786",
+                  "text": "William Playfair publie les premiers graphiques en courbes et en barres pour parler d'économie. Le graphique en secteurs suivra en 1801."
+                },
+                {
+                  "when": "1854",
+                  "text": "À Londres, John Snow place les morts du choléra sur une carte. Ils se concentrent autour d'une pompe à eau, à Broad Street."
+                },
+                {
+                  "when": "1869",
+                  "text": "Charles Minard dessine la campagne de Russie de Napoléon : 422 000 hommes au départ, 10 000 au retour. Le trait s'amincit à mesure que l'armée fond."
+                },
+                {
+                  "when": "Aujourd'hui",
+                  "text": "Excel (1985), Tableau (2003) puis Power BI (2015) mettent la dataviz à la portée de tous."
+                }
+              ]
+            },
+            {
+              "shots": [
+                {
+                  "label": "La carte de John Snow",
+                  "src": "/cours/power-bi/snow.webp",
+                  "w": 287,
+                  "h": 322,
+                  "alt": "Extrait de la carte de John Snow, 1854",
+                  "caption": "**John Snow, 1854.** Chaque trait noir est un mort du choléra. Ils s'empilent autour de la pompe de Broad Street."
+                },
+                {
+                  "label": "La campagne de Russie",
+                  "src": "/cours/power-bi/minard.webp",
+                  "w": 727,
+                  "h": 348,
+                  "alt": "La campagne de Russie, dessinée par Charles Minard en 1869",
+                  "caption": "**Charles Minard, 1869.** La largeur du trait est la taille de l'armée : beige à l'aller, noir au retour. En bas, la température."
+                }
+              ]
+            },
+            {
+              "takeaways": [
+                "La dataviz montre, le storytelling explique et fait agir",
+                "Un rapport commence par une question, pas par un graphique",
+                "L'essentiel du travail se passe avant le visuel : besoin, données, modèle"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "quiz-storytelling",
+          "nav": "Quiz",
+          "kind": "quiz",
+          "title": "Quiz : Pourquoi raconter ses données ?",
+          "questions": [
+            {
+              "q": "Qu'est-ce que le data storytelling ajoute à un graphique ?",
+              "options": [
+                "Davantage de couleurs",
+                "Un contexte et un message qui aident à décider",
+                "Des animations",
+                "Un plus grand nombre de données"
+              ],
+              "answer": [
+                1
+              ],
+              "explanation": "Le storytelling place la donnée dans son contexte et en tire un message clair pour l'audience."
+            },
+            {
+              "q": "Qu'a montré la carte de John Snow en 1854 ?",
+              "options": [
+                "Les pertes de l'armée de Napoléon",
+                "La croissance de l'économie anglaise",
+                "La concentration des décès du choléra autour d'une pompe à eau",
+                "Le trajet des égouts de Londres"
+              ],
+              "answer": [
+                2
+              ],
+              "explanation": "En plaçant chaque décès sur une carte, il a fait apparaître le lien avec la pompe de Broad Street."
+            },
+            {
+              "q": "Pourquoi compare-t-on le rapport à la partie visible d'un iceberg ?",
+              "options": [
+                "Parce que l'essentiel du travail (besoin, nettoyage, modèle) ne se voit pas",
+                "Parce qu'il doit être blanc et bleu",
+                "Parce qu'il est figé",
+                "Parce qu'il doit contenir peu de pages"
+              ],
+              "answer": [
+                0
+              ],
+              "explanation": "L'utilisateur voit le rapport, mais sa qualité dépend de tout ce qui a été fait avant."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mauvais-visuels",
+      "title": "Ce qui rend un visuel mauvais",
+      "part": "raconter",
+      "steps": [
+        {
+          "id": "surcharge",
+          "nav": "La surcharge",
+          "title": "Trop d'informations tue l'information",
+          "blocks": [
+            {
+              "goals": [
+                "Repérer la surcharge cognitive",
+                "Voir comment un graphique peut tromper",
+                "Garder un regard critique"
+              ]
+            },
+            {
+              "diagram": "count-sixes"
+            },
+            {
+              "p": "Chercher les 6 un par un demande un effort. C'est la **surcharge cognitive** : le lecteur dépense son énergie à trouver l'information au lieu de la comprendre."
+            },
+            {
+              "callout": "On retient peu d'éléments à la fois : autour de sept selon une étude célèbre de 1956, plutôt quatre selon des travaux plus récents. Une page chargée oblige à tout relire.",
+              "tone": "tip"
+            }
+          ]
+        },
+        {
+          "id": "erreurs",
+          "nav": "Les erreurs courantes",
+          "title": "Trois erreurs que tu verras partout",
+          "blocks": [
+            {
+              "diagram": "three-mistakes"
+            },
+            {
+              "reveal": {
+                "q": "Une page contient 12 graphiques, tous demandés par le client. Tu fais quoi ?",
+                "a": "Demande quelle décision chaque graphique aide à prendre. Ceux qui répondent à la question principale restent sur la page. Les autres vont sur une page de détail, ou disparaissent."
+              }
+            }
+          ]
+        },
+        {
+          "id": "axe",
+          "nav": "L'axe tronqué",
+          "title": "Le même chiffre, deux histoires",
+          "blocks": [
+            {
+              "diagram": "truncated-axis"
+            },
+            {
+              "p": "Un graphique en barres compare des **longueurs** : son axe doit partir de zéro. Une courbe, elle, montre une pente : elle peut démarrer plus haut, si l'axe est bien lisible."
+            }
+          ]
+        },
+        {
+          "id": "secteurs",
+          "nav": "Secteurs ou barres",
+          "title": "Le bon dessin change la réponse",
+          "blocks": [
+            {
+              "diagram": "pie-or-bars"
+            },
+            {
+              "takeaways": [
+                "Un visuel surchargé fatigue, un visuel trop vide n'apprend rien",
+                "L'axe d'un graphique en barres part toujours de zéro",
+                "Pour comparer des valeurs proches, choisis des barres triées"
+              ]
+            },
+            {
+              "callout": "Deux courbes qui montent ensemble ne prouvent pas que l'une cause l'autre. Le site *Spurious Correlations* de Tyler Vigen en donne des exemples très drôles.",
+              "tone": "tip"
+            }
+          ]
+        },
+        {
+          "id": "quiz-mauvais-visuels",
+          "nav": "Quiz",
+          "kind": "quiz",
+          "title": "Quiz : Ce qui rend un visuel mauvais",
+          "questions": [
+            {
+              "q": "Un graphique en barres compare 92 %, 95 % et 97 % avec un axe qui part de 90. Quel est le problème ?",
+              "options": [
+                "Les valeurs sont fausses",
+                "Il faudrait une couleur par barre",
+                "L'écart paraît beaucoup plus grand qu'il ne l'est",
+                "Il n'y a pas assez de barres"
+              ],
+              "answer": [
+                2
+              ],
+              "explanation": "Les valeurs sont justes, mais les longueurs ne sont plus proportionnelles : le dessin exagère l'écart."
+            },
+            {
+              "q": "Vous devez comparer cinq régions aux ventes très proches. Quel visuel choisissez-vous ?",
+              "options": [
+                "Un graphique en secteurs",
+                "Des barres triées",
+                "Une jauge par région",
+                "Un nuage de mots"
+              ],
+              "answer": [
+                1
+              ],
+              "explanation": "L'œil compare bien mieux des longueurs alignées que des angles."
+            },
+            {
+              "q": "Qu'est-ce que la surcharge cognitive ?",
+              "options": [
+                "Un fichier trop lourd pour Power BI",
+                "Une erreur de calcul",
+                "Un nombre insuffisant de données",
+                "Un effort trop grand demandé au lecteur pour trouver l'information"
+              ],
+              "answer": [
+                3
+              ],
+              "explanation": "Trop d'éléments en concurrence obligent le lecteur à chercher au lieu de comprendre."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "concevoir",
+      "title": "Partir du besoin",
+      "part": "raconter",
+      "steps": [
+        {
+          "id": "pourquoi-besoin",
+          "nav": "Poser les questions",
+          "title": "Demande « pourquoi ? » avant « quoi ? »",
+          "blocks": [
+            {
+              "goals": [
+                "Recueillir un besoin",
+                "Adapter le rapport à son public",
+                "Dessiner avant de construire"
+              ]
+            },
+            {
+              "compare": [
+                {
+                  "title": "« Que veux-tu ? »",
+                  "tone": "warn",
+                  "items": [
+                    "« Un tableau avec toutes les ventes »",
+                    "Tu livres un export Excel déguisé"
+                  ]
+                },
+                {
+                  "title": "« Pourquoi le veux-tu ? »",
+                  "tone": "ok",
+                  "items": [
+                    "« Pour savoir quels magasins aider ce mois-ci »",
+                    "Tu livres une réponse : les magasins sous l'objectif"
+                  ]
+                }
+              ]
+            },
+            {
+              "p": "Avant d'ouvrir Power BI, réponds à ces questions avec ton utilisateur :"
+            },
+            {
+              "ul": [
+                "**Pour qui ?** Qui lira le rapport, et combien de temps aura-t-il ?",
+                "**Pour décider quoi ?** Quelles questions, quelles décisions ?",
+                "**Avec quels indicateurs ?** Chacun avec une définition écrite",
+                "**Vus comment ?** Par pays, par produit, par mois, avec quel niveau de détail ?",
+                "**À partir de quoi ?** Quelles sources, quelle qualité, quelle fréquence de mise à jour ?",
+                "**Partagé comment ?** Sur ordinateur ou mobile, et qui a le droit de voir quoi ?"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "audience",
+          "nav": "Trois publics",
+          "title": "À chacun son rapport",
+          "blocks": [
+            {
+              "compare": [
+                {
+                  "title": "L'exécutif",
+                  "items": [
+                    "Directeur général, directeur financier",
+                    "« Avons-nous atteint nos objectifs ? »",
+                    "Une page, des chiffres globaux, 2 ou 3 ans",
+                    "KPI, objectifs, tendances"
+                  ]
+                },
+                {
+                  "title": "L'analyste",
+                  "items": [
+                    "Responsable des ventes ou RH",
+                    "« Comment expliquer ce résultat ? »",
+                    "Plusieurs pages, par mois, 1 ou 2 ans",
+                    "Barres, courbes, cartes, et du détail pour creuser"
+                  ]
+                },
+                {
+                  "title": "L'opérationnel",
+                  "items": [
+                    "Responsable de magasin ou de stock",
+                    "« Que dois-je faire maintenant ? »",
+                    "Au jour ou à la semaine, jusqu'à la commande",
+                    "Statuts, alertes, listes à traiter"
+                  ]
+                }
+              ]
+            },
+            {
+              "p": "Et si ton public ne connaît pas le sujet ? Explique davantage : des titres complets, des définitions, une seule idée par visuel."
+            },
+            {
+              "reveal": {
+                "q": "Le directeur général et le responsable de magasin veulent « le même rapport ». Bonne idée ?",
+                "a": "Pas sur une seule page. Garde le même modèle de données, donc les mêmes chiffres, mais fais une page de synthèse pour l'un et une page détaillée pour l'autre."
+              }
+            }
+          ]
+        },
+        {
+          "id": "maquette",
+          "nav": "Parcours et maquette",
+          "title": "Dessine avant de construire",
+          "blocks": [
+            {
+              "p": "Le **parcours utilisateur** décrit le chemin de ton lecteur vers sa réponse. Par exemple :"
+            },
+            {
+              "p": "Il voit que le profit baisse → il repère la catégorie en cause → il ouvre le détail → il décide"
+            },
+            {
+              "diagram": "report-layout"
+            },
+            {
+              "ul": [
+                "Le **wireframe** est un croquis en noir et blanc : seulement les zones, sur papier si tu veux",
+                "La **maquette** (*mockup*) ajoute les couleurs, les polices et de faux chiffres",
+                "Fais valider le croquis : corriger un dessin prend une minute, refaire un rapport prend une journée"
+              ]
+            },
+            {
+              "takeaways": [
+                "Demande « pourquoi ? » pour trouver la vraie question",
+                "Exécutif, analyste, opérationnel : trois niveaux de détail",
+                "Croquis, validation, puis seulement Power BI"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "quiz-concevoir",
+          "nav": "Quiz",
+          "kind": "quiz",
+          "title": "Quiz : Partir du besoin",
+          "questions": [
+            {
+              "q": "Quelle question aide le mieux à comprendre un besoin ?",
+              "options": [
+                "« Quelle couleur préférez-vous ? »",
+                "« Combien de graphiques voulez-vous ? »",
+                "« Quelle décision ce rapport doit-il vous aider à prendre ? »",
+                "« Quel type de graphique voulez-vous ? »"
+              ],
+              "answer": [
+                2
+              ],
+              "explanation": "La décision à prendre détermine les indicateurs, le niveau de détail et la mise en page."
+            },
+            {
+              "q": "Quel rapport convient à un directeur général ?",
+              "options": [
+                "Une page de synthèse avec les indicateurs clés et leurs objectifs",
+                "Une liste de toutes les commandes du jour",
+                "Vingt pages de tableaux",
+                "Une matrice par produit et par heure"
+              ],
+              "answer": [
+                0
+              ],
+              "explanation": "L'exécutif cherche une vue globale et rapide de la situation."
+            },
+            {
+              "q": "À quoi sert un wireframe ?",
+              "options": [
+                "À charger les données",
+                "À publier le rapport",
+                "À calculer les indicateurs",
+                "À valider l'organisation de la page avant de la construire"
+              ],
+              "answer": [
+                3
+              ],
+              "explanation": "C'est un croquis des zones de la page, rapide à faire et à corriger."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "design",
+      "title": "Les règles du design",
+      "part": "raconter",
+      "steps": [
+        {
+          "id": "preattentif",
+          "nav": "Capter l'œil",
+          "title": "Ce que l'œil voit avant de lire",
+          "blocks": [
+            {
+              "goals": [
+                "Attirer l'œil au bon endroit",
+                "Regrouper et aligner avec les principes de Gestalt",
+                "Retirer le superflu",
+                "Choisir le bon graphique"
+              ]
+            },
+            {
+              "p": "L'**UI**, c'est l'apparence du rapport. L'**UX**, c'est la façon dont on s'en sert. Les deux s'appuient sur les **attributs pré-attentifs** : des signes que l'œil capte en moins d'un quart de seconde, sans effort."
+            },
+            {
+              "diagram": "eye-signals"
+            },
+            {
+              "callout": "C'est ce qui s'est passé avec les 6 en couleur : tu les as vus avant même de les chercher.",
+              "tone": "tip"
+            }
+          ]
+        },
+        {
+          "id": "gestalt",
+          "nav": "Les regroupements",
+          "title": "Les principes de Gestalt",
+          "blocks": [
+            {
+              "p": "*Gestalt* veut dire « forme » en allemand. Ces principes décrivent comment le cerveau regroupe ce qu'il voit."
+            },
+            {
+              "diagram": "gestalt"
+            }
+          ]
+        },
+        {
+          "id": "encre",
+          "nav": "Encre et contexte",
+          "title": "Moins d'encre, plus de sens",
+          "blocks": [
+            {
+              "p": "Le **ratio données / encre** d'Edward Tufte : chaque trait doit servir l'information. Bordures, ombres, dégradés et fonds vifs n'apportent rien."
+            },
+            {
+              "diagram": "kpi-context"
+            },
+            {
+              "ul": [
+                "Fond neutre, couleurs vives réservées aux données importantes",
+                "Même police partout, lisible : Segoe UI par exemple",
+                "Marges généreuses et visuels alignés",
+                "Nombres courts : `1,2 M€` plutôt que `1 203 482,17 €`",
+                "Vert et rouge toujours accompagnés d'un signe ou d'un mot : environ un homme sur douze les distingue mal"
+              ]
+            },
+            {
+              "callout": "La règle des 5 secondes : montre ta page cinq secondes à un collègue, puis cache-la. S'il ne peut pas dire le message principal, simplifie.",
+              "tone": "tip"
+            }
+          ]
+        },
+        {
+          "id": "choisir-graphique",
+          "nav": "Choisir un graphique",
+          "title": "Quel graphique pour quel message ?",
+          "blocks": [
+            {
+              "diagram": "chart-chooser"
+            },
+            {
+              "takeaways": [
+                "Position et longueur pour comparer, couleur pour attirer l'œil",
+                "Ce qui va ensemble est proche, aligné et de la même couleur",
+                "Le message choisit le graphique, jamais l'inverse"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "quiz-design",
+          "nav": "Quiz",
+          "kind": "quiz",
+          "title": "Quiz : Les règles du design",
+          "questions": [
+            {
+              "q": "Quel attribut visuel permet de comparer des valeurs avec le plus de précision ?",
+              "options": [
+                "La couleur",
+                "La forme",
+                "La position sur un axe",
+                "L'animation"
+              ],
+              "answer": [
+                2
+              ],
+              "explanation": "La position, puis la longueur, sont les plus précises. C'est ce qui rend les barres et les courbes si efficaces."
+            },
+            {
+              "q": "Vous placez trois indicateurs liés dans un même cadre au fond léger. Quel principe utilisez-vous ?",
+              "options": [
+                "La région commune",
+                "La continuité",
+                "La clôture",
+                "La figure et le fond"
+              ],
+              "answer": [
+                0
+              ],
+              "explanation": "Des éléments réunis dans une même zone sont perçus comme un groupe."
+            },
+            {
+              "q": "Vous voulez montrer l'évolution des ventes sur 24 mois. Quel visuel choisissez-vous ?",
+              "options": [
+                "Un anneau",
+                "Une courbe",
+                "Une carte géographique",
+                "Un nuage de points"
+              ],
+              "answer": [
+                1
+              ],
+              "explanation": "La courbe suit le temps de gauche à droite : la tendance se lit immédiatement."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "decouverte",
+      "title": "Découvrir Power BI",
+      "part": "construire",
+      "steps": [
+        {
+          "id": "partie-2",
+          "nav": "Présentation",
+          "title": "Construire le rapport dans Power BI",
+          "layout": "cover",
+          "blocks": [
+            {
+              "p": "Tu sais reconnaître un bon visuel, partir d'un besoin et choisir le bon graphique. Maintenant, tu passes à l'outil : ouvre Power BI et construis ton rapport, des données brutes jusqu'au partage."
+            },
+            {
+              "ul": [
+                "Te repérer dans Power BI et importer des données",
+                "Nettoyer avec Power Query",
+                "Relier les tables dans un modèle",
+                "Écrire tes premières mesures DAX",
+                "Mettre en forme avec les règles de la partie 1"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "outil",
+          "nav": "L'outil",
+          "title": "De la donnée au rapport",
+          "blocks": [
+            {
+              "goals": [
+                "Installer Power BI Desktop",
+                "Se repérer dans l'interface",
+                "Importer un fichier et créer un visuel"
+              ]
+            },
+            {
+              "diagram": "pbi-flow"
+            },
+            {
+              "shot": {
+                "src": "/cours/power-bi/vue-rapport.webp",
+                "w": 1500,
+                "h": 784,
+                "alt": "Un rapport ouvert dans Power BI Desktop",
+                "caption": "Power BI Desktop avec un rapport terminé : le même outil, de la donnée brute à cette page."
+              }
+            },
+            {
+              "cards": [
+                {
+                  "title": "Power BI Desktop",
+                  "text": "Le logiciel gratuit, sous Windows, où tu construis ton rapport (fichier `.pbix`)."
+                },
+                {
+                  "title": "Service Power BI",
+                  "text": "Le site en ligne où tu publies et partages. Il demande une adresse professionnelle ou scolaire."
+                }
+              ]
+            },
+            {
+              "ul": [
+                "Installe Desktop depuis le **Microsoft Store** : il se met à jour tout seul, chaque mois",
+                "Sur **Mac**, il n'existe pas de version native : passe par une machine virtuelle Windows (Parallels par exemple)",
+                "Une nouveauté en test ? Fichier → Options et paramètres → Options → Fonctionnalités en préversion"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "interface",
+          "nav": "L'interface",
+          "title": "Se repérer dans la fenêtre",
+          "blocks": [
+            {
+              "diagram": "pbi-window"
+            },
+            {
+              "callout": "Certaines captures du cours sont en anglais. Pour mettre ton Power BI en français : Fichier → Options et paramètres → Options → Paramètres régionaux → Langue de l'application.",
+              "tone": "tip"
+            }
+          ]
+        },
+        {
+          "id": "vues",
+          "title": "Les cinq vues du même fichier",
+          "nav": "Les cinq vues",
+          "blocks": [
+            {
+              "p": "Les icônes à gauche changent de vue. Les données sont les mêmes, tu les regardes autrement."
+            },
+            {
+              "shots": [
+                {
+                  "label": "Rapport",
+                  "text": "**Vue Rapport** : tu crées tes pages et tes visuels. C'est là que tu passes le plus de temps.",
+                  "src": "/cours/power-bi/vue-rapport.webp",
+                  "w": 1500,
+                  "h": 784,
+                  "alt": "La vue Rapport",
+                  "caption": "La vue Rapport : la page au centre, les volets à droite."
+                },
+                {
+                  "label": "Table",
+                  "text": "**Vue Table** : tu consultes les données chargées, ligne par ligne. Pratique pour vérifier un type ou une valeur.",
+                  "src": "/cours/power-bi/vue-table.webp",
+                  "w": 1500,
+                  "h": 778,
+                  "alt": "La vue Table",
+                  "caption": "La vue Table : une table à la fois, avec toutes ses lignes."
+                },
+                {
+                  "label": "Modèle",
+                  "text": "**Vue Modèle** : tu relies les tables entre elles.",
+                  "src": "/cours/power-bi/vue-modele.webp",
+                  "w": 1500,
+                  "h": 782,
+                  "alt": "La vue Modèle",
+                  "caption": "La vue Modèle : chaque trait est une relation entre deux tables."
+                },
+                {
+                  "label": "Requête DAX",
+                  "text": "**Vue Requête DAX** : tu écris et testes des requêtes, sans toucher au rapport.",
+                  "src": "/cours/power-bi/vue-dax.webp",
+                  "w": 1500,
+                  "h": 784,
+                  "alt": "La vue Requête DAX",
+                  "caption": "La vue Requête DAX : la requête en haut, son résultat en bas."
+                },
+                {
+                  "label": "TMDL",
+                  "text": "**Vue TMDL** : tu modifies le modèle avec du code. Pour plus tard.",
+                  "src": "/cours/power-bi/vue-tmdl.webp",
+                  "w": 1500,
+                  "h": 784,
+                  "alt": "La vue TMDL",
+                  "caption": "La vue TMDL : le modèle écrit sous forme de code."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "importer",
+          "nav": "Importer",
+          "title": "Importer tes premières données",
+          "blocks": [
+            {
+              "p": "Power BI lit des fichiers (Excel, CSV), des bases de données (SQL Server, Oracle, Snowflake), des services en ligne et des API."
+            },
+            {
+              "download": {
+                "href": "/cours/ventes-magasin.xlsx",
+                "label": "ventes-magasin.xlsx",
+                "desc": "Un magasin fictif, 2 343 lignes de vente, 6 feuilles. Il sert dans tout le cours et dans le TP."
+              }
+            },
+            {
+              "steps": [
+                "Accueil → Obtenir les données → Classeur Excel, puis choisis le fichier",
+                "Dans le **Navigateur**, coche `Achats` et `Produits` : chaque feuille du classeur apparaît comme une table",
+                "Clique sur **Transformer les données** pour vérifier avant de charger, ou sur **Charger** si tout est propre"
+              ]
+            },
+            {
+              "shots": [
+                {
+                  "label": "Obtenir les données",
+                  "src": "/cours/power-bi/ruban-donnees.webp",
+                  "w": 799,
+                  "h": 136,
+                  "alt": "Le ruban Accueil de Power BI Desktop",
+                  "caption": "Onglet Accueil : « Obtenir les données », ou directement « Classeur Excel »."
+                },
+                {
+                  "label": "Le Navigateur",
+                  "src": "/cours/power-bi/navigateur.webp",
+                  "w": 849,
+                  "h": 686,
+                  "alt": "La fenêtre Navigateur",
+                  "caption": "Le Navigateur : coche tes tables à gauche, vérifie l'aperçu à droite, puis « Transformer les données ». Le fichier de la capture est un autre exemple, les feuilles portent les mêmes noms."
+                }
+              ]
+            },
+            {
+              "callout": "Prends l'habitude de choisir « Transformer les données ». Ici, par exemple, les dates sont au format américain : on les corrigera dans Power Query.",
+              "tone": "warn"
+            }
+          ]
+        },
+        {
+          "id": "premier-visuel",
+          "nav": "Premier visuel",
+          "title": "Ton premier visuel",
+          "blocks": [
+            {
+              "steps": [
+                "Dans le volet Visualisations, choisis **Graphique à barres groupées**",
+                "Glisse `Sous-catégorie` (table `Produits`) dans l'axe Y",
+                "Glisse `Profit` (table `Achats`) dans l'axe X : Power BI additionne tout seul",
+                "Enregistre avec `Ctrl + S`, souvent"
+              ]
+            },
+            {
+              "shot": {
+                "src": "/cours/power-bi/volet-visualisations.webp",
+                "w": 185,
+                "h": 600,
+                "alt": "Le volet Visualisations",
+                "caption": "**Le volet Visualisations.** En haut, tu choisis le graphique. En dessous, chaque case attend un champ : ici, `Catégorie` en légende et `Profit` en valeurs. « Sum of Profit » veut dire que Power BI additionne. Pour tes barres, les cases s'appellent « Axe Y » et « Axe X »."
+              }
+            },
+            {
+              "diagram": "profit-bars"
+            },
+            {
+              "p": "Les deux tables sont déjà reliées : Power BI a reconnu la colonne `ID produit`, présente des deux côtés. On y revient dans la partie sur le modèle."
+            },
+            {
+              "reveal": {
+                "q": "Pourquoi ne pas montrer le profit dans un graphique en anneau ?",
+                "a": "Parce qu'un profit peut être négatif. Ici, c'est le cas des tables. Un anneau montre des parts d'un total : il ne sait pas afficher une perte. Des barres, si."
+              }
+            },
+            {
+              "reveal": {
+                "q": "Tu glisses `Remise` (0,1 pour 10 %) dans un visuel et tu obtiens 188,7. Que s'est-il passé ?",
+                "a": "Power BI a **additionné** des taux, ce qui n'a aucun sens. Clique sur la flèche du champ et choisis **Moyenne**."
+              }
+            },
+            {
+              "shot": {
+                "src": "/cours/power-bi/resumer.webp",
+                "w": 400,
+                "h": 464,
+                "alt": "Le menu d'un champ, avec Sum, Average et Count",
+                "caption": "Le menu de la flèche, en anglais et dans une version plus ancienne : *Sum* est la somme, *Average* la moyenne, *Count* le nombre de lignes."
+              }
+            },
+            {
+              "takeaways": [
+                "Desktop pour construire, le service en ligne pour partager",
+                "Transformer les données avant de les charger",
+                "Vérifie toujours si Power BI fait une somme ou une moyenne"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "quiz-decouverte",
+          "nav": "Quiz",
+          "kind": "quiz",
+          "title": "Quiz : Découvrir Power BI",
+          "questions": [
+            {
+              "q": "Quel est le bon ordre de travail ?",
+              "options": [
+                "Rapport, DAX, modèle, Power Query",
+                "DAX, rapport, Power Query, modèle",
+                "Modèle, rapport, Power Query, DAX",
+                "Power Query, modèle, DAX, rapport"
+              ],
+              "answer": [
+                3
+              ],
+              "explanation": "On nettoie, on relie, on calcule, puis on montre."
+            },
+            {
+              "q": "Dans quelle vue reliez-vous les tables entre elles ?",
+              "options": [
+                "La vue Rapport",
+                "La vue Modèle",
+                "La vue Table",
+                "La vue Requête DAX"
+              ],
+              "answer": [
+                1
+              ],
+              "explanation": "La vue Modèle affiche les tables et leurs relations."
+            },
+            {
+              "q": "Un champ `Remise` contient des taux. Quelle agrégation est pertinente ?",
+              "options": [
+                "La somme",
+                "Le nombre de lignes",
+                "La moyenne",
+                "Aucune, il faut le supprimer"
+              ],
+              "answer": [
+                2
+              ],
+              "explanation": "Additionner des taux ne veut rien dire. Une moyenne donne un ordre de grandeur utile."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "filtrer",
+      "title": "Filtrer et explorer",
+      "part": "construire",
+      "steps": [
+        {
+          "id": "filtres",
+          "nav": "Filtrer",
+          "title": "Trois façons de filtrer",
+          "blocks": [
+            {
+              "goals": [
+                "Utiliser les segments et le volet Filtres",
+                "Régler les interactions entre visuels",
+                "Naviguer dans une hiérarchie"
+              ]
+            },
+            {
+              "cards": [
+                {
+                  "title": "Le segment",
+                  "text": "Un visuel posé sur la page : liste, boutons, curseur de dates. Ton lecteur le voit et s'en sert."
+                },
+                {
+                  "title": "Le volet Filtres",
+                  "text": "Sur le côté. Trois niveaux : ce visuel, cette page, toutes les pages."
+                },
+                {
+                  "title": "Le clic sur un visuel",
+                  "text": "Clique sur une barre : les autres visuels de la page réagissent."
+                }
+              ]
+            },
+            {
+              "shots": [
+                {
+                  "label": "Des segments sur la page",
+                  "src": "/cours/power-bi/page-segments.webp",
+                  "w": 1368,
+                  "h": 766,
+                  "alt": "Une page avec deux segments : dates et catégories",
+                  "caption": "En haut à droite, deux segments : un curseur de dates et des cases à cocher. Tout le reste de la page suit."
+                },
+                {
+                  "label": "Le volet Filtres",
+                  "src": "/cours/power-bi/volet-filtres.webp",
+                  "w": 197,
+                  "h": 656,
+                  "alt": "Le volet Filtres et ses trois niveaux",
+                  "caption": "**Le volet Filtres.** De haut en bas : ce visuel (*this visual*), cette page (*this page*), toutes les pages (*all pages*). Dans « Filter type », *Top N* correspond à N premiers."
+                }
+              ]
+            },
+            {
+              "p": "Au niveau d'un visuel, le volet propose aussi **N premiers** : par exemple, les 5 clients qui achètent le plus."
+            },
+            {
+              "callout": "Aucun filtre n'est « prioritaire » : ils se **cumulent**. Un filtre France dans le volet et un segment sur Espagne donnent un visuel vide.",
+              "tone": "warn"
+            },
+            {
+              "reveal": {
+                "q": "Tu veux que tout le rapport porte sur la France, sans que le lecteur puisse changer. Segment ou volet ?",
+                "a": "Le volet, au niveau « toutes les pages », avec le cadenas pour verrouiller le filtre. Un segment, lui, sert à laisser le choix."
+              }
+            }
+          ]
+        },
+        {
+          "id": "interactions",
+          "nav": "Les interactions",
+          "title": "Quand un visuel en filtre un autre",
+          "blocks": [
+            {
+              "diagram": "interactions"
+            },
+            {
+              "p": "Pour changer ce comportement : sélectionne un visuel, puis Format → Modifier les interactions. Des icônes apparaissent sur les autres visuels."
+            },
+            {
+              "callout": "Pour un top 5, choisis **Filtrer** plutôt que la surbrillance : on veut voir les valeurs de la sélection, pas une proportion.",
+              "tone": "tip"
+            }
+          ]
+        },
+        {
+          "id": "hierarchies",
+          "nav": "Les hiérarchies",
+          "title": "Descendre dans le détail",
+          "blocks": [
+            {
+              "p": "Une **hiérarchie** range des colonnes du plus large au plus fin : Année → Trimestre → Mois, ou Pays → Région → Ville."
+            },
+            {
+              "diagram": "drill"
+            },
+            {
+              "p": "Dans Power BI, ces boutons sont les flèches qui apparaissent au survol du visuel."
+            },
+            {
+              "steps": [
+                "Dans le volet Données, clic droit sur la colonne la plus large (`Pays`) → Créer une hiérarchie",
+                "Clic droit sur `Région` → Ajouter à la hiérarchie, puis pareil pour `Ville`"
+              ]
+            },
+            {
+              "shot": {
+                "src": "/cours/power-bi/menu-hierarchie.webp",
+                "w": 199,
+                "h": 366,
+                "alt": "Le menu du clic droit sur une colonne",
+                "caption": "**Le clic droit sur une colonne.** « Créer une hiérarchie » est la troisième ligne. Une fois la hiérarchie créée, les autres colonnes proposent « Ajouter à la hiérarchie »."
+              }
+            },
+            {
+              "takeaways": [
+                "Les filtres se cumulent, quel que soit l'endroit où ils sont posés",
+                "Surbrillance, filtre ou aucun : à régler pour chaque visuel",
+                "Une hiérarchie va du plus large au plus fin"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "quiz-filtrer",
+          "nav": "Quiz",
+          "kind": "quiz",
+          "title": "Quiz : Filtrer et explorer",
+          "questions": [
+            {
+              "q": "Le volet Filtres garde la France, et l'utilisateur choisit l'Espagne dans un segment. Que voit-il ?",
+              "options": [
+                "La France, car le volet est prioritaire",
+                "Rien, car les deux filtres se cumulent",
+                "L'Espagne, car le segment est prioritaire",
+                "Les deux pays"
+              ],
+              "answer": [
+                1
+              ],
+              "explanation": "Les filtres se combinent : aucune ligne n'est à la fois en France et en Espagne."
+            },
+            {
+              "q": "Vous voulez qu'un visuel ne réagisse pas aux clics faits sur un autre. Que réglez-vous ?",
+              "options": [
+                "Le thème du rapport",
+                "Le type de données",
+                "L'interaction, sur « Aucun »",
+                "La hiérarchie"
+              ],
+              "answer": [
+                2
+              ],
+              "explanation": "Format, puis Modifier les interactions, permet de choisir « Aucun »."
+            },
+            {
+              "q": "Dans quel ordre créez-vous une hiérarchie géographique ?",
+              "options": [
+                "Pays, région, ville",
+                "Ville, région, pays",
+                "Région, ville, pays",
+                "L'ordre n'a pas d'importance"
+              ],
+              "answer": [
+                0
+              ],
+              "explanation": "On part du niveau le plus large et on descend vers le plus fin."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "power-query",
+      "title": "Nettoyer avec Power Query",
+      "part": "construire",
+      "steps": [
+        {
+          "id": "editeur",
+          "nav": "L'éditeur",
+          "title": "L'éditeur de requêtes",
+          "blocks": [
+            {
+              "goals": [
+                "Se repérer dans Power Query",
+                "Comprendre les étapes appliquées",
+                "Typer des dates et créer des colonnes"
+              ]
+            },
+            {
+              "p": "**Power Query** transforme tes données avant leur entrée dans le modèle. Il s'ouvre avec Accueil → Transformer les données. Les spécialistes parlent d'**ETL** : extraire, transformer, charger."
+            },
+            {
+              "ul": [
+                "À gauche, les **requêtes** : une par table",
+                "Au centre, l'**aperçu** des données",
+                "À droite, les **étapes appliquées**"
+              ]
+            },
+            {
+              "shot": {
+                "src": "/cours/power-bi/power-query.webp",
+                "w": 1499,
+                "h": 424,
+                "alt": "L'éditeur Power Query",
+                "caption": "Sous chaque nom de colonne : la part de valeurs valides, en erreur et vides, puis leur distribution."
+              }
+            },
+            {
+              "callout": "Dans le menu Affichage, coche **Barre de formule**, **Qualité de la colonne** et **Distribution des colonnes** : tu repères tout de suite les erreurs, les cellules vides et les doublons. Par défaut, l'analyse porte sur les 1 000 premières lignes.",
+              "tone": "tip"
+            }
+          ]
+        },
+        {
+          "id": "etapes",
+          "nav": "Les étapes",
+          "title": "Chaque action devient une étape",
+          "blocks": [
+            {
+              "diagram": "applied-steps"
+            },
+            {
+              "p": "Power Query rejoue ces étapes dans l'ordre à chaque actualisation. Ton fichier d'origine, lui, n'est jamais modifié."
+            },
+            {
+              "callout": "Il n'y a pas de `Ctrl + Z` pour récupérer une étape supprimée. Et modifier une étape peut casser les suivantes : avance pas à pas.",
+              "tone": "warn"
+            }
+          ]
+        },
+        {
+          "id": "dates",
+          "nav": "Typer les dates",
+          "title": "Corriger les dates américaines",
+          "blocks": [
+            {
+              "p": "`1/13/2026` : pour Power BI en français, il n'y a pas de treizième mois. Il faut lui dire que la date vient des États-Unis."
+            },
+            {
+              "steps": [
+                "Clique sur l'icône de type, à gauche du nom de la colonne",
+                "Choisis **Utilisation des paramètres régionaux**",
+                "Type de données : **Date**. Paramètres régionaux : **Anglais (États-Unis)**",
+                "Valide : `1/13/2026` devient le 13 janvier 2026"
+              ]
+            },
+            {
+              "shots": [
+                {
+                  "label": "Le menu du type",
+                  "src": "/cours/power-bi/type-date.webp",
+                  "w": 1500,
+                  "h": 830,
+                  "alt": "Le menu des types de données dans Power Query",
+                  "caption": "Le menu s'ouvre depuis l'icône de type. « Utilisation des paramètres régionaux » est tout en bas."
+                },
+                {
+                  "label": "Les paramètres régionaux",
+                  "src": "/cours/power-bi/parametres-regionaux.webp",
+                  "w": 700,
+                  "h": 372,
+                  "alt": "La fenêtre Modifier le type avec les paramètres régionaux",
+                  "caption": "Date, puis Anglais (États-Unis). Les exemples montrent le format que Power BI attend."
+                }
+              ]
+            },
+            {
+              "reveal": {
+                "q": "Et si tu choisis simplement le type « Date » ?",
+                "a": "`1/13/2026` donne une erreur. Plus grave : `2/3/2026` devient le 2 mars au lieu du 3 février, sans aucun message. Les erreurs silencieuses sont les pires."
+              }
+            }
+          ]
+        },
+        {
+          "id": "colonnes",
+          "nav": "Ajouter des colonnes",
+          "title": "Calculer un délai, puis un statut",
+          "blocks": [
+            {
+              "p": "Ajouter une colonne → Colonne personnalisée. On veut le nombre de jours entre la commande et l'expédition :"
+            },
+            {
+              "code": "Duration.Days([#\"Date d'expédition\"] - [Date de commande])",
+              "title": "Colonne personnalisée : Délai"
+            },
+            {
+              "shot": {
+                "src": "/cours/power-bi/colonne-personnalisee.webp",
+                "w": 694,
+                "h": 430,
+                "alt": "La fenêtre Colonne personnalisée",
+                "caption": "La fenêtre « Colonne personnalisée ». Double-clique sur une colonne à droite pour l'insérer. Il manque ici `Duration.Days( … )` autour de la soustraction : ajoute-le."
+              }
+            },
+            {
+              "callout": "Sans `Duration.Days`, la différence de deux dates donne une **durée**, pas un nombre. La comparer à 2 ou à 4 dans l'étape suivante provoquerait une erreur.",
+              "tone": "warn"
+            },
+            {
+              "p": "Ensuite : Ajouter une colonne → **Colonne conditionnelle**, sans écrire de code."
+            },
+            {
+              "ul": [
+                "Si `Délai` est inférieur ou égal à 2, alors « Dans les temps »",
+                "Sinon, si `Délai` est inférieur ou égal à 4, alors « En retard »",
+                "Sinon « Hors délai »"
+              ]
+            },
+            {
+              "shot": {
+                "src": "/cours/power-bi/colonne-conditionnelle.webp",
+                "w": 920,
+                "h": 436,
+                "alt": "La fenêtre Colonne conditionnelle",
+                "caption": "La fenêtre « Colonne conditionnelle » : une ligne par règle, lues dans l'ordre. La capture compare des durées (2.00:00:00) ; avec ta colonne `Délai`, écris simplement 2 et 4."
+              }
+            },
+            {
+              "try": {
+                "task": "Une table a deux colonnes de dates, `[Début]` et `[Fin]`. Écris la formule qui donne le nombre de jours entre les deux.",
+                "lang": "m",
+                "answers": [
+                  "Duration.Days([Fin] - [Début])",
+                  "Duration.TotalDays([Fin] - [Début])",
+                  "Number.From([Fin] - [Début])"
+                ],
+                "hint": "La fonction `Duration.Days( … )` entoure la soustraction : la fin moins le début.",
+                "explain": "Le résultat est un nombre entier, prêt à être comparé."
+              }
+            },
+            {
+              "takeaways": [
+                "Power Query prépare les données, sans toucher à la source",
+                "Chaque action est une étape, rejouée à chaque actualisation",
+                "Vérifie le type de chaque colonne, surtout les dates"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "quiz-power-query",
+          "nav": "Quiz",
+          "kind": "quiz",
+          "title": "Quiz : Nettoyer avec Power Query",
+          "questions": [
+            {
+              "q": "Que se passe-t-il quand vous supprimez une colonne dans Power Query ?",
+              "options": [
+                "Elle est effacée du fichier Excel d'origine",
+                "Le rapport est supprimé",
+                "Une étape est ajoutée, le fichier source ne change pas",
+                "Rien avant la publication"
+              ],
+              "answer": [
+                2
+              ],
+              "explanation": "Power Query enregistre une étape et la rejoue. La source reste intacte."
+            },
+            {
+              "q": "Des dates au format mois/jour/année arrivent en texte. Que faites-vous ?",
+              "options": [
+                "Vous changez le type avec les paramètres régionaux « Anglais (États-Unis) »",
+                "Vous les laissez en texte",
+                "Vous les retapez dans Excel",
+                "Vous les convertissez en nombre décimal"
+              ],
+              "answer": [
+                0
+              ],
+              "explanation": "Les paramètres régionaux indiquent à Power Query comment lire la date d'origine."
+            },
+            {
+              "q": "Pourquoi utiliser `Duration.Days` sur la différence de deux dates ?",
+              "options": [
+                "Pour trier les dates",
+                "Pour obtenir un nombre de jours au lieu d'une durée",
+                "Pour changer la langue",
+                "Pour supprimer les doublons"
+              ],
+              "answer": [
+                1
+              ],
+              "explanation": "La soustraction de deux dates donne une durée. `Duration.Days` en extrait un nombre de jours, comparable à un seuil."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "modele",
+      "title": "Construire le modèle",
+      "part": "construire",
+      "steps": [
+        {
+          "id": "etoile",
+          "nav": "Faits et dimensions",
+          "title": "Un modèle en étoile",
+          "blocks": [
+            {
+              "goals": [
+                "Distinguer faits et dimensions",
+                "Créer des relations entre tables",
+                "Comprendre le sens du filtre"
+              ]
+            },
+            {
+              "diagram": "star-schema"
+            },
+            {
+              "ul": [
+                "La **table de faits** contient ce qui se mesure : une ligne par vente, avec des montants et des quantités",
+                "Les **tables de dimension** contiennent ce qui décrit : le client, le produit, le lieu, la date"
+              ]
+            },
+            {
+              "shot": {
+                "src": "/cours/power-bi/modele.webp",
+                "w": 1231,
+                "h": 460,
+                "alt": "Le modèle du cours dans la vue Modèle",
+                "caption": "Le même modèle dans Power BI : `Achats` au centre, les dimensions autour."
+              }
+            },
+            {
+              "p": "Ce modèle, avec ses calculs et ses règles de sécurité, s'appelle un **modèle sémantique**. Plusieurs rapports peuvent partager le même : tout le monde a alors les mêmes chiffres."
+            }
+          ]
+        },
+        {
+          "id": "cles",
+          "nav": "Clés et relations",
+          "title": "Clés et cardinalités",
+          "blocks": [
+            {
+              "ul": [
+                "**Clé primaire** : identifie chaque ligne d'une dimension. Elle est unique et jamais vide, comme `ID client` dans `Clients`",
+                "**Clé étrangère** : la même valeur dans la table de faits, où elle se répète"
+              ]
+            },
+            {
+              "cards": [
+                {
+                  "title": "Un à plusieurs (1:*)",
+                  "text": "Un client passe plusieurs commandes. C'est la relation à viser. « Plusieurs à un » est la même, lue dans l'autre sens."
+                },
+                {
+                  "title": "Un à un (1:1)",
+                  "text": "Un patient, un numéro de sécurité sociale. Souvent, les deux tables peuvent n'en faire qu'une."
+                },
+                {
+                  "title": "Plusieurs à plusieurs (*:*)",
+                  "text": "Des commandes réparties dans plusieurs livraisons. À éviter au début : ajoute plutôt une table intermédiaire."
+                }
+              ]
+            },
+            {
+              "p": "Pour créer une relation : vue Modèle, puis glisse la clé d'une table sur la même clé de l'autre."
+            },
+            {
+              "shot": {
+                "src": "/cours/power-bi/relations.webp",
+                "w": 832,
+                "h": 388,
+                "alt": "La fenêtre Gérer les relations",
+                "caption": "« Gérer les relations » les liste toutes. L'étoile est le côté « plusieurs », le 1 le côté unique."
+              }
+            },
+            {
+              "shot": {
+                "src": "/cours/power-bi/relation-volet.webp",
+                "w": 280,
+                "h": 480,
+                "alt": "Les propriétés d'une relation",
+                "caption": "**Les propriétés d'une relation.** Clique sur le trait entre deux tables pour les voir : les deux colonnes reliées, la cardinalité (*Many to one*, plusieurs à un), et la direction du filtre. *Single* veut dire dans un seul sens."
+              }
+            },
+            {
+              "callout": "Power BI crée des relations tout seul quand les noms de colonnes correspondent. Vérifie-les toujours : deux colonnes peuvent avoir le même nom et ne pas parler de la même chose.",
+              "tone": "warn"
+            }
+          ]
+        },
+        {
+          "id": "sens-filtre",
+          "nav": "Le sens du filtre",
+          "title": "Dans quel sens passe le filtre ?",
+          "blocks": [
+            {
+              "diagram": "filter-direction"
+            },
+            {
+              "p": "Garde le **sens simple** par défaut : de la dimension vers les faits. Le bidirectionnel peut ralentir le rapport et donner des résultats surprenants."
+            }
+          ]
+        },
+        {
+          "id": "calendrier",
+          "nav": "Le calendrier",
+          "title": "Une table de dates",
+          "blocks": [
+            {
+              "p": "Pour comparer des mois ou des années, crée une dimension **Calendrier** : une ligne par jour, sans trou. Modélisation → Nouvelle table :"
+            },
+            {
+              "code": "Calendrier =\nADDCOLUMNS (\n    CALENDAR ( DATE ( 2023, 1, 1 ), DATE ( 2025, 12, 31 ) ),\n    \"Année\", YEAR ( [Date] ),\n    \"Mois n°\", MONTH ( [Date] ),\n    \"Mois\", FORMAT ( [Date], \"MMMM\" )\n)",
+              "title": "Table calculée"
+            },
+            {
+              "steps": [
+                "Relie `Calendrier[Date]` à `Achats[Date de commande]`",
+                "Clic droit sur la table → **Marquer comme table de dates**",
+                "Sélectionne `Mois` → Trier par colonne → `Mois n°`, sinon avril arrive avant janvier"
+              ]
+            },
+            {
+              "takeaways": [
+                "Les faits au centre, les dimensions autour",
+                "Relation un à plusieurs, sens simple : ton réglage par défaut",
+                "Une table Calendrier dès que tu compares des périodes"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "quiz-modele",
+          "nav": "Quiz",
+          "kind": "quiz",
+          "title": "Quiz : Construire le modèle",
+          "questions": [
+            {
+              "q": "Laquelle de ces tables est une table de faits ?",
+              "options": [
+                "La liste des clients",
+                "Les lignes de vente avec montant et quantité",
+                "Le calendrier",
+                "Le catalogue des produits"
+              ],
+              "answer": [
+                1
+              ],
+              "explanation": "Une table de faits enregistre des événements mesurables. Les autres tables les décrivent."
+            },
+            {
+              "q": "Un client peut passer plusieurs commandes. Quelle relation relie `Clients` à `Commandes` ?",
+              "options": [
+                "Un à un",
+                "Plusieurs à plusieurs",
+                "Aucune",
+                "Un à plusieurs"
+              ],
+              "answer": [
+                3
+              ],
+              "explanation": "Une ligne de `Clients` correspond à plusieurs lignes de `Commandes`."
+            },
+            {
+              "q": "Avec une relation à sens simple de `Géo` vers `Ventes`, que se passe-t-il quand vous filtrez `Ventes` ?",
+              "options": [
+                "`Géo` n'est pas filtrée",
+                "`Géo` est filtrée aussi",
+                "La relation est supprimée",
+                "Power BI affiche une erreur"
+              ],
+              "answer": [
+                0
+              ],
+              "explanation": "En sens simple, le filtre va de la dimension vers les faits, pas l'inverse."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dax",
+      "title": "Calculer avec le DAX",
+      "part": "construire",
+      "steps": [
+        {
+          "id": "mesure-colonne",
+          "nav": "Mesure ou colonne ?",
+          "title": "Mesure ou colonne calculée ?",
+          "blocks": [
+            {
+              "goals": [
+                "Choisir entre mesure et colonne calculée",
+                "Écrire les mesures de base",
+                "Comparer avec l'année précédente"
+              ]
+            },
+            {
+              "p": "**DAX** (*Data Analysis Expressions*) est le langage de calcul de Power BI. Il ressemble aux formules d'Excel, mais il travaille sur des colonnes entières."
+            },
+            {
+              "diagram": "measure-context"
+            },
+            {
+              "compare": [
+                {
+                  "title": "Mesure",
+                  "tone": "ok",
+                  "items": [
+                    "Calculée au moment de l'affichage, selon les filtres",
+                    "Seule la formule est stockée",
+                    "Pour les totaux, moyennes, ratios"
+                  ]
+                },
+                {
+                  "title": "Colonne calculée",
+                  "tone": "neutral",
+                  "items": [
+                    "Calculée ligne par ligne, à l'actualisation",
+                    "Stockée dans le modèle, donc elle prend de la place",
+                    "Pour trier, filtrer ou regrouper"
+                  ]
+                }
+              ]
+            },
+            {
+              "callout": "Dans le doute, fais une mesure.",
+              "tone": "tip"
+            }
+          ]
+        },
+        {
+          "id": "premieres-mesures",
+          "nav": "Premières mesures",
+          "title": "Tes premières mesures",
+          "blocks": [
+            {
+              "p": "Clic droit sur la table `Achats` → Nouvelle mesure :"
+            },
+            {
+              "shot": {
+                "src": "/cours/power-bi/menu-mesure.webp",
+                "w": 180,
+                "h": 416,
+                "alt": "Le menu du clic droit sur une table",
+                "caption": "**Le clic droit sur une table**, dans le volet Données. « Nouvelle mesure » ouvre la barre de formule, où tu écris ton DAX."
+              }
+            },
+            {
+              "code": "Total ventes = SUM ( Achats[Montant des ventes] )",
+              "title": "Nom = FONCTION ( Table[Colonne] )"
+            },
+            {
+              "cmds": [
+                {
+                  "cmd": "SUM",
+                  "desc": "Additionne une colonne"
+                },
+                {
+                  "cmd": "AVERAGE",
+                  "desc": "Calcule la moyenne"
+                },
+                {
+                  "cmd": "COUNTROWS",
+                  "desc": "Compte les lignes d'une table"
+                },
+                {
+                  "cmd": "DISTINCTCOUNT",
+                  "desc": "Compte les valeurs différentes"
+                },
+                {
+                  "cmd": "DIVIDE",
+                  "desc": "Divise, et renvoie un vide au lieu d'une erreur si on divise par zéro"
+                }
+              ]
+            },
+            {
+              "try": {
+                "task": "Écris la mesure qui additionne la colonne `Profit` de la table `Achats`.",
+                "lang": "dax",
+                "answers": [
+                  "Profit total = SUM(Achats[Profit])",
+                  "SUM(Achats[Profit])"
+                ],
+                "hint": "Même forme que `Total ventes`, avec une autre colonne.",
+                "explain": "Tu peux maintenant suivre le profit par produit, par pays ou par mois avec cette seule mesure."
+              }
+            },
+            {
+              "try": {
+                "task": "Une commande occupe plusieurs lignes dans `Achats`. Écris la mesure qui compte le nombre de commandes, d'après `ID commande`.",
+                "lang": "dax",
+                "answers": [
+                  "Nb commandes = DISTINCTCOUNT(Achats[ID commande])",
+                  "DISTINCTCOUNT(Achats[ID commande])",
+                  "COUNTROWS(DISTINCT(Achats[ID commande]))",
+                  "COUNTROWS(VALUES(Achats[ID commande]))"
+                ],
+                "hint": "Il faut compter les valeurs *différentes*, pas les lignes.",
+                "explain": "`COUNT` aurait compté les lignes : 2 343 au lieu de 972 commandes."
+              }
+            }
+          ]
+        },
+        {
+          "id": "ratios",
+          "nav": "Les ratios",
+          "title": "Réutiliser ses mesures",
+          "blocks": [
+            {
+              "p": "Une mesure peut en appeler d'autres. Écris leur nom entre crochets, sans la table :"
+            },
+            {
+              "code": "Taux de marge = DIVIDE ( [Profit total], [Total ventes] )",
+              "title": "Mesure"
+            },
+            {
+              "p": "Pense au format : sélectionne la mesure, puis choisis **Pourcentage** dans le ruban."
+            },
+            {
+              "reveal": {
+                "q": "Pourquoi ne pas créer une colonne « taux de marge » et en faire la moyenne ?",
+                "a": "Une vente à 5 € compterait autant qu'une vente à 5 000 €. En divisant le total du profit par le total des ventes, chaque euro pèse son juste poids."
+              }
+            },
+            {
+              "try": {
+                "task": "Écris la mesure du panier moyen : `[Total ventes]` divisé par `[Nb commandes]`.",
+                "lang": "dax",
+                "answers": [
+                  "Panier moyen = DIVIDE([Total ventes], [Nb commandes])",
+                  "DIVIDE([Total ventes], [Nb commandes])",
+                  "DIVIDE([Total ventes], [Nb commandes], 0)",
+                  "[Total ventes] / [Nb commandes]"
+                ],
+                "hint": "`DIVIDE( numérateur, dénominateur )`, avec les deux mesures entre crochets.",
+                "explain": "Tes mesures s'emboîtent : si tu corriges `Total ventes`, le panier moyen suit."
+              }
+            }
+          ]
+        },
+        {
+          "id": "calculate",
+          "nav": "CALCULATE et le temps",
+          "title": "CALCULATE, et l'année précédente",
+          "blocks": [
+            {
+              "p": "`CALCULATE` refait un calcul en changeant les filtres. C'est la fonction la plus importante du DAX."
+            },
+            {
+              "code": "Ventes France = CALCULATE ( [Total ventes], 'Géographie'[Pays] = \"France\" )\n\nVentes N-1 = CALCULATE ( [Total ventes], SAMEPERIODLASTYEAR ( Calendrier[Date] ) )\n\nÉvolution = DIVIDE ( [Total ventes] - [Ventes N-1], [Ventes N-1] )",
+              "title": "Trois mesures"
+            },
+            {
+              "p": "`SAMEPERIODLASTYEAR` fait partie des fonctions de **time intelligence**. Elles ont besoin d'une table Calendrier complète."
+            },
+            {
+              "try": {
+                "task": "Écris la mesure qui donne le `[Total ventes]` des produits dont la `Catégorie` est « Mobilier » (table `Produits`).",
+                "lang": "dax",
+                "answers": [
+                  "Ventes mobilier = CALCULATE([Total ventes], Produits[Catégorie] = \"Mobilier\")",
+                  "CALCULATE([Total ventes], Produits[Catégorie] = \"Mobilier\")",
+                  "CALCULATE([Total ventes], FILTER(Produits, Produits[Catégorie] = \"Mobilier\"))"
+                ],
+                "hint": "Même forme que `Ventes France`, avec un filtre sur `Produits[Catégorie]`.",
+                "explain": "Le filtre passe de `Produits` à `Achats` grâce à la relation."
+              }
+            }
+          ]
+        },
+        {
+          "id": "raccourcis",
+          "nav": "Les raccourcis",
+          "title": "Deux raccourcis utiles",
+          "blocks": [
+            {
+              "cards": [
+                {
+                  "title": "Mesure rapide",
+                  "text": "Clic droit sur une table → Nouvelle mesure rapide. Tu choisis un calcul (cumul, variation…) et Power BI écrit le DAX. Lis-le : c'est un bon moyen d'apprendre."
+                },
+                {
+                  "title": "Calcul visuel",
+                  "text": "Sélectionne un visuel → Nouveau calcul visuel. Le calcul vit dans ce visuel seulement : pratique pour un cumul ou un écart avec la ligne précédente."
+                }
+              ]
+            },
+            {
+              "shot": {
+                "src": "/cours/power-bi/mesure-rapide.webp",
+                "w": 427,
+                "h": 660,
+                "alt": "La liste des mesures rapides",
+                "caption": "Les calculs proposés, en anglais : moyenne par catégorie, cumul annuel (*Year-to-date total*), évolution sur un an, moyenne mobile…"
+              }
+            },
+            {
+              "code": "Cumul = RUNNINGSUM ( [Total ventes] )\nÉcart = [Total ventes] - PREVIOUS ( [Total ventes] )",
+              "title": "Calculs visuels"
+            },
+            {
+              "callout": "Pour chercher une fonction : `dax.guide`. Pour rendre une formule lisible : `daxformatter.com`.",
+              "tone": "tip"
+            },
+            {
+              "takeaways": [
+                "Une mesure s'adapte aux filtres, une colonne est figée par ligne",
+                "`DISTINCTCOUNT` pour compter des commandes, `DIVIDE` pour un ratio",
+                "`CALCULATE` change les filtres d'un calcul"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "quiz-dax",
+          "nav": "Quiz",
+          "kind": "quiz",
+          "title": "Quiz : Calculer avec le DAX",
+          "questions": [
+            {
+              "q": "Vous voulez un total des ventes qui s'adapte aux filtres du rapport. Que créez-vous ?",
+              "options": [
+                "Une colonne calculée",
+                "Une étape Power Query",
+                "Une mesure",
+                "Une nouvelle table"
+              ],
+              "answer": [
+                2
+              ],
+              "explanation": "Une mesure est recalculée selon le contexte : page, segment, ligne du visuel."
+            },
+            {
+              "q": "Une commande occupe plusieurs lignes. Quelle formule compte les commandes ?",
+              "options": [
+                "`DISTINCTCOUNT(Achats[ID commande])`",
+                "`COUNT(Achats[ID commande])`",
+                "`SUM(Achats[ID commande])`",
+                "`AVERAGE(Achats[ID commande])`"
+              ],
+              "answer": [
+                0
+              ],
+              "explanation": "`COUNT` compterait chaque ligne, donc plusieurs fois la même commande."
+            },
+            {
+              "q": "Que fait `CALCULATE` ?",
+              "options": [
+                "Elle additionne deux colonnes",
+                "Elle crée une relation",
+                "Elle actualise les données",
+                "Elle évalue un calcul en modifiant les filtres"
+              ],
+              "answer": [
+                3
+              ],
+              "explanation": "`CALCULATE` prend une expression et lui applique de nouveaux filtres."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mise-en-forme",
+      "title": "Mettre en forme et raconter",
+      "part": "construire",
+      "steps": [
+        {
+          "id": "transformation",
+          "nav": "Avant, après",
+          "title": "Transformer un graphique pas à pas",
+          "blocks": [
+            {
+              "goals": [
+                "Nettoyer un graphique",
+                "Ajouter le contexte qui manque",
+                "Finaliser et partager un rapport"
+              ]
+            },
+            {
+              "diagram": "chart-makeover"
+            },
+            {
+              "p": "D'abord on **retire** ce qui gêne, ensuite on **ajoute** ce qui explique. Les données n'ont pas changé, mais maintenant elles racontent quelque chose."
+            }
+          ]
+        },
+        {
+          "id": "format",
+          "nav": "Dans Power BI",
+          "title": "Les réglages à connaître",
+          "blocks": [
+            {
+              "cards": [
+                {
+                  "title": "Titre",
+                  "text": "Volet Visualisations → Format → Général → Titre. Écris la conclusion, pas le nom des champs."
+                },
+                {
+                  "title": "Étiquettes",
+                  "text": "Active les étiquettes de données, puis retire l'axe : inutile de donner deux fois la valeur."
+                },
+                {
+                  "title": "Mise en forme conditionnelle",
+                  "text": "Colore une valeur selon une règle, par exemple en rouge si le profit est négatif."
+                },
+                {
+                  "title": "Thème",
+                  "text": "Affichage → Thèmes. Choisis tes couleurs une fois, tout le rapport suit."
+                }
+              ]
+            },
+            {
+              "shot": {
+                "src": "/cours/power-bi/matrice.webp",
+                "w": 563,
+                "h": 408,
+                "alt": "Une matrice avec une mise en forme conditionnelle",
+                "caption": "Une mise en forme conditionnelle sur une matrice : vert au-dessus d'un seuil, fond rouge pour les valeurs très basses. On repère la Sarre sans lire un seul chiffre."
+              }
+            },
+            {
+              "ul": [
+                "Aligne avec Format → Aligner, et laisse le même espace partout",
+                "Trie tes barres de la plus grande à la plus petite",
+                "Prépare la **disposition mobile** si ton public lit sur téléphone"
+              ]
+            },
+            {
+              "reveal": {
+                "q": "Le titre automatique dit « Somme de Profit par Sous-catégorie ». Tu écris quoi ?",
+                "a": "La conclusion : « Les tables nous font perdre 39 k€ ». Garde le détail technique en sous-titre : « Profit par sous-catégorie, 2023 à 2025 »."
+              }
+            }
+          ]
+        },
+        {
+          "id": "partager",
+          "nav": "Partager",
+          "title": "Publier ton rapport",
+          "blocks": [
+            {
+              "p": "Accueil → **Publier** envoie ton fichier vers un espace de travail du service Power BI."
+            },
+            {
+              "diagram": "publish-flow"
+            },
+            {
+              "ul": [
+                "Le **rapport** a plusieurs pages interactives",
+                "Le **tableau de bord** du service est une seule page, où l'on épingle des visuels venus d'un ou plusieurs rapports",
+                "L'**actualisation planifiée** met les données à jour toute seule"
+              ]
+            },
+            {
+              "callout": "Pour partager avec tes collègues, il faut en général une licence Pro, pour toi et pour eux. Et « Publier sur le web » rend le rapport **public** : jamais avec des données de l'entreprise.",
+              "tone": "warn"
+            }
+          ]
+        },
+        {
+          "id": "resume",
+          "nav": "En résumé",
+          "title": "En résumé",
+          "blocks": [
+            {
+              "takeaways": [
+                "Pars de la question et du public, pas du graphique",
+                "Power Query nettoie, le modèle relie, le DAX calcule, le rapport montre",
+                "Un modèle en étoile, avec des relations un à plusieurs",
+                "Des mesures plutôt que des colonnes calculées",
+                "Un titre qui conclut, une couleur qui guide, rien de superflu"
+              ]
+            },
+            {
+              "callout": "Envie d'une certification ? La **PL-300** de Microsoft reprend tout ça, et tu peux t'y entraîner sur Lampas .ai.",
+              "tone": "tip"
+            },
+            {
+              "p": "Il te reste le quiz final, puis le TP : un rapport complet, avec une vraie histoire cachée dans les données."
+            }
+          ]
+        },
+        {
+          "id": "quiz-final",
+          "nav": "Quiz final",
+          "kind": "quiz",
+          "title": "Quiz final",
+          "questions": [
+            {
+              "q": "Quel titre raconte le mieux une histoire ?",
+              "options": [
+                "« Somme de Montant des ventes par Année »",
+                "« Graphique 1 »",
+                "« Les ventes ont progressé de 20 % en 2025 »",
+                "« Ventes »"
+              ],
+              "answer": [
+                2
+              ],
+              "explanation": "Un bon titre donne la conclusion. Le détail technique peut aller en sous-titre."
+            },
+            {
+              "q": "Quelles actions améliorent la lisibilité d'un graphique ? (2 réponses)",
+              "options": [
+                "Retirer une grille inutile",
+                "Nommer les courbes directement",
+                "Ajouter une ombre et un dégradé",
+                "Donner une couleur vive à chaque élément"
+              ],
+              "answer": [
+                0,
+                1
+              ],
+              "explanation": "On retire ce qui n'informe pas et on place les noms près des données. Les effets et les couleurs partout distraient."
+            },
+            {
+              "q": "Où corrigez-vous un mauvais format de date ?",
+              "options": [
+                "Dans le service Power BI",
+                "Dans Power Query",
+                "Dans le thème du rapport",
+                "Dans un segment"
+              ],
+              "answer": [
+                1
+              ],
+              "explanation": "Power Query prépare et type les données avant leur arrivée dans le modèle."
+            },
+            {
+              "q": "Dans un modèle en étoile, que trouve-t-on au centre ?",
+              "options": [
+                "La table Calendrier",
+                "La liste des clients",
+                "Le rapport",
+                "La table de faits"
+              ],
+              "answer": [
+                3
+              ],
+              "explanation": "Les dimensions entourent la table de faits et la filtrent."
+            },
+            {
+              "q": "Comment calculer un taux de marge global correct ?",
+              "options": [
+                "`DIVIDE([Profit total], [Total ventes])`",
+                "La moyenne des taux de chaque ligne",
+                "`SUM` des taux de chaque ligne",
+                "`COUNT([Profit total])`"
+              ],
+              "answer": [
+                0
+              ],
+              "explanation": "Diviser les deux totaux donne à chaque vente son juste poids."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

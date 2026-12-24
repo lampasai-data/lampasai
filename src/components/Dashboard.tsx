@@ -19,11 +19,9 @@ import { CERT_LOGOS } from "../data/certLogos";
 import { useCheckoutSuccessPoll } from "../lib/useCheckoutSuccessPoll";
 import { EMPTY_INSIGHTS, loadMyInsights, type MyInsights } from "../lib/insights";
 import { USER_T } from "../userAreaI18n";
-import Avatar from "./Avatar";
 import PodiumBanner from "./PodiumBanner";
 import Tooltip from "./Tooltip";
 import { claimPodium } from "../lib/podium";
-import HelpFeedbackButtons from "./HelpFeedbackButtons";
 import { accentOf } from "../lib/certAccent";
 import { CertAnalysis, LockedPreview } from "./ProgressInsights";
 
@@ -46,13 +44,6 @@ function TrophyIcon({ className = "h-4 w-4" }: { className?: string }) {
       <path d="M12 13v4M9 20h6M10 17h4v3h-4z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
     </svg>
   );
-}
-
-// Short name for a switch button: the certification's product name.
-function shortCertName(c: CertificationSummary, lang: "fr" | "en") {
-  if (c.slug === "snowflake") return "Snowflake";
-  if (c.slug === "power-bi") return "Power BI";
-  return localize(c.name, lang);
 }
 
 // Last purchases read for a person during this visit, keyed by
@@ -81,8 +72,6 @@ export default function Dashboard({ certs }: { certs: CertificationSummary[] }) 
   const [medals, setMedals] = useState<Map<string, number>>(new Map());
   const [accessLoaded, setAccessLoaded] = useState(() => remembered !== undefined);
   const [insights, setInsights] = useState<MyInsights>(EMPTY_INSIGHTS);
-  // Which certification the figures above the cards describe ("all" = both).
-  const [scope, setScope] = useState<string>("all");
   // Congratulation shown once when the person reaches the podium of a
   // certification this month (see the effect below).
   const [podium, setPodium] = useState<{ certId: string; rank: number }[]>([]);
@@ -96,36 +85,8 @@ export default function Dashboard({ certs }: { certs: CertificationSummary[] }) 
   // actual expires_at rather than assumed - a voucher grants 1 month, a real
   // purchase 3, so the banner must reflect whichever one actually happened.
   const [checkoutBannerMonths, setCheckoutBannerMonths] = useState<number | null>(null);
-  // "Bienvenue" only for someone who just created their account and has not
-  // yet seen this page; everyone else gets a greeting for the time of day.
-  // Decided once per mount, so the flag written below does not flip the text.
-  const [isFirstVisit] = useState(() => {
-    if (!user) return false;
-    const key = `lampas-welcomed-${user.id}`;
-    try {
-      if (localStorage.getItem(key)) return false;
-    } catch {
-      return false;
-    }
-    return Date.now() - new Date(user.created_at).getTime() < 24 * 3600 * 1000;
-  });
-  useEffect(() => {
-    if (!user) return;
-    try {
-      localStorage.setItem(`lampas-welcomed-${user.id}`, "1");
-    } catch {
-      /* private mode: the greeting just falls back to the time of day */
-    }
-  }, [user]);
   const isPro = profile?.plan === "pro";
 
-  function greeting(name: string) {
-    if (isFirstVisit) return t.formations.dashboardGreeting(name);
-    const hour = new Date().getHours();
-    if (hour >= 5 && hour < 12) return t.formations.dashboardGreetingMorning(name);
-    if (hour >= 12 && hour < 18) return t.formations.dashboardGreetingAfternoon(name);
-    return t.formations.dashboardGreetingEvening(name);
-  }
   // Everything that decides locked vs unlocked - the upgrade banner and each
   // card's action row - has to wait for both the plan and the purchases.
   // Rendering on a half-known answer showed a Pro subscriber the "go
@@ -288,96 +249,29 @@ export default function Dashboard({ certs }: { certs: CertificationSummary[] }) 
         </motion.div>
       )}
 
-      <motion.div
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-      >
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <Link to="/profil" className="group relative shrink-0" aria-label={USER_T[lang].profile.menu}>
-              {isPro ? (
-                <span className="brand-gradient block rounded-full p-[2.5px]">
-                  <span className="block rounded-full bg-white p-[2px]">
-                    <Avatar src={profile?.avatar_url} firstName={profile?.first_name} email={user?.email} size={52} />
-                  </span>
-                </span>
-              ) : (
-                <Avatar src={profile?.avatar_url} firstName={profile?.first_name} email={user?.email} size={52} />
-              )}
-              <span className="absolute -right-1 -bottom-1 flex h-6 w-6 items-center justify-center rounded-full border-2 border-white bg-teal text-white shadow-sm transition group-hover:bg-teal-dark">
-                <svg viewBox="0 0 24 24" fill="none" className="h-3 w-3" aria-hidden="true">
-                  <path d="M4 20h4L19 9l-4-4L4 16v4z" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" />
-                </svg>
-              </span>
-            </Link>
-            <div>
-              <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-display text-2xl font-semibold text-ink">
-                {profile?.first_name ? greeting(profile.first_name) : t.formations.dashboardWelcome}
-                {/* Two distinct statuses, deliberately styled apart: "Pro" is
-                    a subscription; "Accès complet" means every certification
-                    happens to be unlocked right now through purchases or
-                    vouchers, which expire. Showing Pro for the latter would
-                    promise something the account does not have. */}
-                {accessReady && isPro && (
-                  <Tooltip label={t.formations.dashboardPlanPro}>
-                    <span className="brand-gradient rounded-md px-1.5 py-0.5 font-sans text-[10px] font-bold tracking-widest text-white">
-                      PRO
-                    </span>
-                  </Tooltip>
-                )}
-                {accessReady && !isPro && hasFullAccess && (
-                  <span className="rounded-md border border-teal/40 bg-teal/5 px-1.5 py-0.5 font-sans text-[10px] font-bold tracking-wide text-teal-dark uppercase">
-                    {t.formations.dashboardFullAccess}
-                  </span>
-                )}
-              </p>
-              <Link to="/profil" className="text-sm font-medium text-teal-dark hover:underline">
-                {profile?.avatar_url ? USER_T[lang].profile.editLink : USER_T[lang].profile.addPhotoLink}
-              </Link>
-            </div>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            {accessReady && certs.length > 1 && (
-              <div className="mr-5 flex h-[38px] max-w-full items-center gap-0.5 rounded-full border border-black/10 bg-white p-0.5 shadow-sm">
-                {[{ id: "all", label: USER_T[lang].insights.scopeAll }, ...certs.map((c) => ({ id: c.slug, label: shortCertName(c, lang) }))].map(
-                  (o) => (
-                    <button
-                      key={o.id}
-                      type="button"
-                      onClick={() => setScope(o.id)}
-                      className={`flex h-full items-center justify-center rounded-full px-3.5 text-sm font-semibold whitespace-nowrap transition ${
-                        scope === o.id ? "bg-teal/13 text-teal-dark" : "text-muted hover:text-ink"
-                      }`}
-                    >
-                      {o.label}
-                    </button>
-                  )
-                )}
-              </div>
-            )}
-            <HelpFeedbackButtons />
-          </div>
-        </div>
-      </motion.div>
+      {accessReady && (
+        <h2 className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-display text-xl font-semibold text-ink">
+          {USER_T[lang].insights.resultsTitle}
+          {/* Every certification is unlocked right now through purchases or
+              vouchers, which expire: not the same thing as the Pro badge. */}
+          {!isPro && hasFullAccess && (
+            <span className="rounded-md border border-teal/40 bg-teal/5 px-1.5 py-0.5 font-sans text-[10px] font-bold tracking-wide text-teal-dark uppercase">
+              {t.formations.dashboardFullAccess}
+            </span>
+          )}
+        </h2>
+      )}
 
       {accessReady && (
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.05 }}
-          className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5"
+          className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5"
         >
           {(() => {
             const it = USER_T[lang].insights;
-            // Figures for the chosen certification, or for both together.
-            const one = scope === "all" ? null : scope;
-            const totals = one ? insights.totalsBySlug[one] : null;
-            const oneExams = one ? (insights.bySlug[one]?.exams ?? []) : [];
-            const streak = one ? (totals?.streakDays ?? 0) : insights.streakDays;
-            const answered = one ? (totals?.answered ?? 0) : insights.answeredTotal;
-            const correct = one ? (totals?.correct ?? 0) : insights.correctTotal;
-            const examCount = one ? oneExams.length : insights.examCount;
-            const best = one ? (oneExams.length ? Math.max(...oneExams.map((e) => e.ratio)) : null) : insights.bestExamRatio;
+            const { streakDays: streak, answeredTotal: answered, correctTotal: correct, examCount, bestExamRatio: best } = insights;
             const rate = answered > 0 ? Math.round((correct / answered) * 100) : null;
             // Outline icons on a 24px grid (2px round strokes), one tint per tile.
             const icon = (...paths: string[]) => (
@@ -533,7 +427,7 @@ export default function Dashboard({ certs }: { certs: CertificationSummary[] }) 
                   <div className="flex shrink-0 items-center gap-1.5">
                     <Link
                       to={`/formations/${cert.slug}?mode=exam`}
-                      className="brand-gradient rounded-full px-4 py-2 text-xs font-semibold text-white shadow-sm shadow-teal/20 transition hover:opacity-90"
+                      className="brand-gradient rounded-full px-4 py-2 text-xs font-semibold text-white transition hover:opacity-90"
                     >
                       {t.formations.dashboardContinue}
                     </Link>

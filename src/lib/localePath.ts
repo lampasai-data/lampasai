@@ -9,7 +9,7 @@ import { useLanguage, type Lang } from "../i18n";
 
 export const isEnPath = (path: string) => path === "/en" || path.startsWith("/en/");
 
-const HAS_EN_PAIR = /^\/(?:formations(?:\/[^/]+)?|questions\/[^/]+|guides\/[^/]+)\/?$/;
+const HAS_EN_PAIR = /^\/(?:formations(?:\/[^/]+)?|questions\/[^/]+|guides\/[^/]+|cours\/[^/]+|classe\/[^/]+|rejoindre(?:\/[^/]+)?)\/?$/;
 
 /** The /en twin of a French path, or null when the page has no English URL. */
 export function toEnPath(path: string): string | null {

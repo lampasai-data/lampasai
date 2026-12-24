@@ -2,7 +2,7 @@ import { useRef, useState, type FormEvent } from "react";
 import { useLanguage } from "../i18n";
 import { sendContactMessage } from "../lib/contact";
 import { useTurnstile } from "../lib/turnstile";
-import { TOOLS, TOOL_LOGOS } from "../data/toolLogos";
+import { UPCOMING_TOOLS, TOOL_LOGOS } from "../data/toolLogos";
 
 const MIN_SUBMIT_DELAY_MS = 2500;
 
@@ -139,7 +139,7 @@ export default function TrainingRequestForm({ title, lead }: { title?: string; l
           {t.formations.requestTool}
         </label>
         <div className="flex flex-wrap gap-2">
-          {TOOLS.map((tool) => {
+          {UPCOMING_TOOLS.map((tool) => {
             const isSelected = selectedTools.includes(tool);
             return (
               <button

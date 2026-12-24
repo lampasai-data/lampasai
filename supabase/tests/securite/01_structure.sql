@@ -63,6 +63,8 @@ BEGIN
        'admin_delete_security_signals', 'admin_email_segment_members', 'admin_handle_security_signal',
        'admin_handle_security_signals', 'admin_run_security_scan', 'admin_set_certification_price',
        'admin_set_feedback_handled', 'admin_user_activity', 'admin_user_last_sign_in', 'am_i_admin',
+       'admin_class_refresh_access', 'join_class',
+       'my_class_assessments', 'open_assessment', 'save_assessment_copy', 'can_use_copy_file',
        'get_certification_leaderboard_preview', 'get_certification_period_leaderboard', 'get_my_attempt_summary',
        'set_my_language', 'submit_feedback', 'update_my_avatar', 'update_my_first_name',
        'handle_new_user', 'fn_audit_log_immutable', 'trg_audit_email_campaigns', 'trg_audit_email_templates']);

@@ -1,5 +1,6 @@
 import { useLanguage } from "../i18n";
 import { USER_T } from "../userAreaI18n";
+import CheckBadge from "./CheckBadge";
 
 // What the free quiz's last page shows in place of the detailed correction: a
 // blurred mock-up of it, with the person's own right/wrong pattern (their own
@@ -75,9 +76,7 @@ export default function LockedReview({
           <ul className="mx-auto mt-3 w-fit space-y-1.5 text-left text-[13px] text-ink">
             {l.bullets.map((b) => (
               <li key={b} className="flex items-start gap-2">
-                <svg viewBox="0 0 24 24" fill="none" className="mt-0.5 h-4 w-4 shrink-0 text-green" aria-hidden="true">
-                  <path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
+                <CheckBadge className="mt-px h-[18px] w-[18px]" />
                 <span>{b}</span>
               </li>
             ))}
@@ -85,7 +84,7 @@ export default function LockedReview({
           <button
             type="button"
             onClick={onUnlock}
-            className="brand-gradient mt-4 rounded-full px-5 py-2 text-sm font-semibold text-white shadow-sm shadow-teal/20 transition hover:opacity-90"
+            className="brand-gradient mt-4 rounded-full px-5 py-2 text-sm font-semibold text-white transition hover:opacity-90"
           >
             {l.cta}
           </button>

@@ -1,7 +1,7 @@
 import { Link, useLocation } from "react-router-dom";
 import { useLanguage } from "../i18n";
 import { localePath } from "../lib/localePath";
-import lampasLogo from "../assets/Logo_Lampas_AI_flavicon.png";
+import lampasLogo from "../assets/lampas-badge.webp";
 
 export default function Footer() {
   const { lang, t } = useLanguage();

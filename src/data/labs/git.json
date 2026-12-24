@@ -1,0 +1,114 @@
+{
+  "slug": "tp-git",
+  "course": "git",
+  "title": "Pratico-pratique Git",
+  "intro": "Quatre exercices à faire sur ta machine, dans ton terminal. Coche chaque étape quand elle marche. Bloqué ? Regarde la solution, puis refais-la sans regarder.",
+  "exercises": [
+    {
+      "title": "Initialiser un dépôt",
+      "tasks": [
+        {
+          "id": "g1",
+          "text": "Crée un dossier nommé `projet_git` et entre dedans.",
+          "solution": "mkdir projet_git\ncd projet_git"
+        },
+        {
+          "id": "g2",
+          "text": "Initialise un dépôt Git dans ce dossier.",
+          "solution": "git init"
+        },
+        {
+          "id": "g3",
+          "text": "Vérifie que ton nom et ton e-mail sont bien configurés. Si ce n'est pas le cas, configure-les.",
+          "solution": "git config --list\ngit config --global user.name \"Ton Nom\"\ngit config --global user.email \"ton.email@example.com\"",
+          "hint": "Cherche `user.name` et `user.email` dans la liste. Touche `q` pour quitter l'affichage."
+        }
+      ],
+      "check": "`git status` doit répondre « On branch main » (ou « Sur la branche main ») et « No commits yet ». Si ta branche s'appelle `master`, renomme-la avec `git branch -M main`."
+    },
+    {
+      "title": "Gérer des fichiers",
+      "tasks": [
+        {
+          "id": "g4",
+          "text": "Crée un fichier `notes.txt` qui contient le texte : Ce fichier contient les notes des étudiants de ma classe.",
+          "solution": "echo \"Ce fichier contient les notes des étudiants de ma classe.\" > notes.txt"
+        },
+        {
+          "id": "g5",
+          "text": "Ajoute ce fichier au suivi de Git, puis valide avec un message explicite.",
+          "solution": "git add notes.txt\ngit commit -m \"Ajoute le fichier de notes\""
+        },
+        {
+          "id": "g6",
+          "text": "Ajoute une ligne à `notes.txt` et affiche les différences avant de les valider.",
+          "solution": "echo \"Alice : 15\" >> notes.txt\ngit diff",
+          "note": "`git diff` montre les lignes ajoutées avec un `+` et les lignes retirées avec un `-`.",
+          "hint": "La commande qui montre les *différences* s'appelle `git diff`."
+        },
+        {
+          "id": "g7",
+          "text": "Valide cette modification.",
+          "solution": "git add notes.txt\ngit commit -m \"Ajoute la note d'Alice\""
+        }
+      ],
+      "check": "`git log --oneline` doit afficher deux commits, et `git status` doit dire que tout est propre."
+    },
+    {
+      "title": "Travailler avec les branches",
+      "tasks": [
+        {
+          "id": "g8",
+          "text": "Crée une branche `feature/prenom` (mets ton prénom) et bascule dessus.",
+          "solution": "git switch -c feature/prenom",
+          "note": "Ancienne écriture, toujours valable : `git checkout -b feature/prenom`."
+        },
+        {
+          "id": "g9",
+          "text": "Crée un fichier `feature.txt` avec du contenu et commite-le.",
+          "solution": "echo \"Ma première fonctionnalité\" > feature.txt\ngit add feature.txt\ngit commit -m \"Ajoute feature.txt\""
+        },
+        {
+          "id": "g10",
+          "text": "Reviens sur la branche `main`. Que devient `feature.txt` ?",
+          "solution": "git switch main\nls",
+          "note": "Le fichier disparaît du dossier : il n'existe que sur ta branche tant que tu n'as pas fait le merge."
+        },
+        {
+          "id": "g11",
+          "text": "Merge `feature/prenom` dans `main`, puis affiche l'historique.",
+          "solution": "git merge feature/prenom\ngit log --graph --oneline --all"
+        }
+      ],
+      "check": "`feature.txt` est de retour sur `main`, et `git branch` liste tes deux branches."
+    },
+    {
+      "title": "Utiliser un dépôt distant",
+      "tasks": [
+        {
+          "id": "g12",
+          "text": "Sur GitHub, crée un dépôt vide (sans README), puis associe ton dépôt local à ce dépôt distant.",
+          "solution": "git remote add origin <URL>\ngit remote -v",
+          "note": "`git remote -v` affiche l'adresse enregistrée : c'est un bon moyen de vérifier."
+        },
+        {
+          "id": "g13",
+          "text": "Pousse ton projet vers le dépôt distant.",
+          "solution": "git push -u origin main"
+        },
+        {
+          "id": "g14",
+          "text": "Clone ce dépôt dans un autre dossier et affiche son historique.",
+          "solution": "cd ..\ngit clone <URL> projet_git_copie\ncd projet_git_copie\ngit log --oneline"
+        },
+        {
+          "id": "g15",
+          "text": "Invite un camarade ou ton enseignant comme collaborateur de ton dépôt.",
+          "solution": "Sur GitHub : Settings > Collaborators > Add people",
+          "note": "La personne reçoit une invitation par e-mail et doit l'accepter."
+        }
+      ],
+      "check": "L'historique du clone est identique à celui de ton projet : tu as une copie complète."
+    }
+  ]
+}

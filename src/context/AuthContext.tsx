@@ -9,9 +9,12 @@ import {
 } from "react";
 import type { Session, User } from "@supabase/supabase-js";
 import { useNavigate } from "react-router-dom";
+import { clearPageCache } from "../lib/pageCache";
 import { supabase, isSupabaseConfigured } from "../lib/supabase";
 import { mapAuthError, validatePassword, getAlreadyRegisteredMessage } from "../lib/authErrors";
 import { useLanguage } from "../i18n";
+import { classCodeFromPath, takePendingClass } from "../lib/classes";
+import { localePath } from "../lib/localePath";
 
 const PENDING_UPGRADE_KEY = "lampasai_pending_upgrade_slug";
 export const HAS_LOGGED_IN_KEY = "lampasai_has_logged_in_before";
@@ -216,6 +219,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         // refreshes, silently.
         const samePerson = !!newSession && newSession.user.id === currentUserIdRef.current;
         if (samePerson && event !== "USER_UPDATED" && event !== "PASSWORD_RECOVERY") return;
+        // Someone else, or nobody: forget what the screens remembered.
+        if ((newSession?.user.id ?? null) !== currentUserIdRef.current) clearPageCache();
         currentUserIdRef.current = newSession?.user.id ?? null;
         setSession(newSession);
         if (newSession) loadProfile(newSession.user.id, samePerson);
@@ -288,6 +293,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         // somewhere useful instead of stuck looking at a "choose your mode"
         // dead end for a certification they still can't access.
         navigate("/formations");
+        return;
+      }
+      // New student back from the confirmation e-mail: on to their class.
+      const { pathname } = window.location;
+      if (pathname.endsWith("/reset-password")) return;
+      const classCode = takePendingClass(session!.user);
+      if (classCode && classCodeFromPath(pathname) !== classCode) {
+        navigate(localePath(`/rejoindre/${classCode}`, lang), { replace: true });
       }
     }
 
@@ -419,6 +432,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         // So the confirmation e-mail comes in the language of the site the
         // visitor is using.
         language: lang,
+        // Signing up from a class invitation: brings the student back to it
+        // after the confirmation e-mail (see lib/classes.ts).
+        classCode: classCodeFromPath(window.location.pathname),
         redirectTo: `${window.location.origin}/email-confirmed`,
       },
     });

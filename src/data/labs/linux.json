@@ -1,0 +1,182 @@
+{
+  "slug": "tp-linux",
+  "course": "linux",
+  "title": "Pratico-pratique Linux",
+  "intro": "Trois exercices : quelques questions, la manipulation de fichiers, puis un vrai script d'automatisation. Coche chaque étape quand elle marche.",
+  "exercises": [
+    {
+      "title": "Les bases du terminal",
+      "goal": "Réponds dans ta tête ou teste dans le terminal, puis compare avec la réponse.",
+      "tasks": [
+        {
+          "id": "l1",
+          "text": "Quelle est la principale différence entre Linux et Windows dans la gestion des permissions ?",
+          "solution": "Sous Linux, chaque fichier a un propriétaire, un groupe, et des droits lecture, écriture et exécution (rwx) pour le propriétaire, le groupe et les autres.\nWindows utilise des listes de contrôle d'accès (ACL) : des droits détaillés, utilisateur par utilisateur, hérités du dossier parent."
+        },
+        {
+          "id": "l2",
+          "text": "Quelle commande affiche ton nom d'utilisateur ?",
+          "solution": "whoami"
+        },
+        {
+          "id": "l3",
+          "text": "Quelle commande affiche le chemin absolu du dossier courant ?",
+          "solution": "pwd"
+        },
+        {
+          "id": "l4",
+          "text": "À quoi sert le fichier `.bashrc` ?",
+          "solution": "À configurer Bash : il est lu à chaque ouverture d'un terminal et contient tes alias, tes variables et ton PATH."
+        },
+        {
+          "id": "l5",
+          "text": "Comment recharger `.bashrc` sans rouvrir le terminal ?",
+          "solution": "source ~/.bashrc"
+        },
+        {
+          "id": "l6",
+          "text": "Quelle commande crée un nouvel utilisateur ?",
+          "solution": "sudo adduser alice",
+          "note": "`useradd` existe aussi, mais `adduser` est plus simple sur Ubuntu : il crée le dossier personnel et demande le mot de passe."
+        },
+        {
+          "id": "l7",
+          "text": "Quelle commande change le mot de passe d'un utilisateur ?",
+          "solution": "sudo passwd alice",
+          "note": "Sans nom, `passwd` change ton propre mot de passe."
+        },
+        {
+          "id": "l8",
+          "text": "Comment lister tous les utilisateurs enregistrés sur le système ?",
+          "solution": "cut -d: -f1 /etc/passwd",
+          "hint": "Ils sont dans le fichier `/etc/passwd`, une ligne par utilisateur."
+        },
+        {
+          "id": "l9",
+          "text": "Que fait `chmod 754 mon_script.sh` ?",
+          "solution": "rwx pour le propriétaire (7), r-x pour le groupe (5), r-- pour les autres (4).",
+          "hint": "r = 4, w = 2, x = 1, on additionne."
+        },
+        {
+          "id": "l10",
+          "text": "Récupère les lignes de `logs.txt` qui contiennent « error » et enregistre-les dans `errors.log`.",
+          "solution": "grep \"error\" logs.txt > errors.log",
+          "note": "Ajoute `-i` pour trouver aussi « Error » et « ERROR »."
+        }
+      ]
+    },
+    {
+      "title": "Fichiers, permissions et archives",
+      "goal": "Travaille dans un dossier dédié : `mkdir -p ~/pratique`, puis `cd ~/pratique`.",
+      "tasks": [
+        {
+          "id": "l11",
+          "text": "Crée un dossier `mon_dossier_travail` et place-toi dedans.",
+          "solution": "mkdir mon_dossier_travail\ncd mon_dossier_travail"
+        },
+        {
+          "id": "l12",
+          "text": "Crée deux sous-dossiers, `documents` et `scripts`, et affiche l'arborescence.",
+          "solution": "mkdir documents scripts\ntree",
+          "note": "Si `tree` n'est pas installé : `sudo apt install tree`. Sinon, `ls -R` fait l'affaire."
+        },
+        {
+          "id": "l13",
+          "text": "Crée trois fichiers dans `documents` : `note.txt`, `rapport.txt` et `todo.txt`.",
+          "solution": "touch documents/note.txt documents/rapport.txt documents/todo.txt",
+          "note": "En plus court : `touch documents/{note,rapport,todo}.txt`"
+        },
+        {
+          "id": "l14",
+          "text": "Ajoute le texte « Liste des tâches à faire » dans `todo.txt`.",
+          "solution": "echo \"Liste des tâches à faire\" >> documents/todo.txt"
+        },
+        {
+          "id": "l15",
+          "text": "Crée un fichier `backup.sh` dans `scripts`.",
+          "solution": "touch scripts/backup.sh"
+        },
+        {
+          "id": "l16",
+          "text": "Copie `note.txt` dans `scripts` sous le nom `note_backup.txt`, puis affiche les fichiers avec leurs permissions.",
+          "solution": "cp documents/note.txt scripts/note_backup.txt\nls -l scripts"
+        },
+        {
+          "id": "l17",
+          "text": "Renomme `rapport.txt` en `rapport_final.txt`.",
+          "solution": "mv documents/rapport.txt documents/rapport_final.txt"
+        },
+        {
+          "id": "l18",
+          "text": "Déplace `todo.txt` dans `scripts` et supprime `note_backup.txt`.",
+          "solution": "mv documents/todo.txt scripts/\nrm scripts/note_backup.txt"
+        },
+        {
+          "id": "l19",
+          "text": "Écris dans `backup.sh` une commande qui affiche « Sauvegarde complète effectuée », puis affiche le contenu du fichier.",
+          "solution": "echo '#!/bin/bash' > scripts/backup.sh\necho 'echo \"Sauvegarde complète effectuée\"' >> scripts/backup.sh\ncat scripts/backup.sh",
+          "note": "Les apostrophes gardent les guillemets tels quels dans le fichier.",
+          "hint": "Le fichier doit contenir une commande `echo`, pas seulement le texte : sinon Bash cherchera une commande nommée « Sauvegarde »."
+        },
+        {
+          "id": "l20",
+          "text": "Rends `backup.sh` exécutable par tous, et `rapport_final.txt` lisible uniquement par son propriétaire. Vérifie.",
+          "solution": "chmod a+x scripts/backup.sh\nchmod 400 documents/rapport_final.txt\nls -l scripts documents"
+        },
+        {
+          "id": "l21",
+          "text": "Exécute `backup.sh`.",
+          "solution": "./scripts/backup.sh"
+        },
+        {
+          "id": "l22",
+          "text": "Remonte d'un dossier et crée une archive `mon_dossier_travail.tar.gz` de tout le dossier.",
+          "solution": "cd ..\ntar -czvf mon_dossier_travail.tar.gz mon_dossier_travail/",
+          "note": "`c` crée, `z` compresse, `v` affiche les fichiers, `f` donne le nom de l'archive."
+        },
+        {
+          "id": "l23",
+          "text": "Déplace l'archive dans ton dossier personnel, vérifie son contenu, puis supprime `mon_dossier_travail`.",
+          "solution": "mv mon_dossier_travail.tar.gz ~/\ntar -tzf ~/mon_dossier_travail.tar.gz\nrm -r mon_dossier_travail",
+          "note": "Vérifie toujours l'archive avant de supprimer l'original : `rm` est définitif."
+        }
+      ]
+    },
+    {
+      "title": "Automatiser avec un script Bash",
+      "goal": "Écris un script qui archive un fichier avec la date du jour, puis rends-le disponible partout.",
+      "tasks": [
+        {
+          "id": "l24",
+          "text": "Dans `~/pratique`, crée un `fichier.txt` et un script `backup_files.sh` qui crée le dossier `backup` s'il n'existe pas.",
+          "solution": "cd ~/pratique\necho \"Données importantes\" > fichier.txt\nnano backup_files.sh\n\n#!/bin/bash\nif [ ! -d backup ]; then\n  mkdir backup\nfi",
+          "hint": "`[ ! -d backup ]` est vrai quand le dossier n'existe pas."
+        },
+        {
+          "id": "l25",
+          "text": "Complète le script : il archive `fichier.txt` dans `backup/files_AAAAMMJJ.tar.gz`, avec la date du jour.",
+          "solution": "ARCHIVE=\"backup/files_$(date +%Y%m%d).tar.gz\"\ntar -czf \"$ARCHIVE\" fichier.txt",
+          "hint": "`date +%Y%m%d` donne la date au bon format."
+        },
+        {
+          "id": "l26",
+          "text": "Affiche un message qui confirme la réussite et donne le nom de l'archive, ou une erreur si l'archivage échoue.",
+          "solution": "if tar -czf \"$ARCHIVE\" fichier.txt; then\n  echo \"Archivage réussi : $ARCHIVE\"\nelse\n  echo \"Échec de l'archivage\"\n  exit 1\nfi",
+          "note": "Ce bloc remplace la ligne `tar` de l'étape précédente."
+        },
+        {
+          "id": "l27",
+          "text": "Rends le script exécutable et lance-le.",
+          "solution": "chmod +x backup_files.sh\n./backup_files.sh\nls backup"
+        },
+        {
+          "id": "l28",
+          "text": "Rends-le disponible partout avec la commande `backup_files`.",
+          "solution": "echo \"alias backup_files='~/pratique/backup_files.sh'\" >> ~/.bashrc\nsource ~/.bashrc\nbackup_files",
+          "note": "Le script archive le `fichier.txt` du dossier où tu te trouves : place-toi dans le bon dossier avant de le lancer."
+        }
+      ],
+      "check": "`ls backup` montre une archive datée du jour, et `tar -tzf backup/files_*.tar.gz` affiche `fichier.txt`."
+    }
+  ]
+}

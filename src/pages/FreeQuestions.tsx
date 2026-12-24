@@ -146,7 +146,7 @@ export default function FreeQuestions() {
   const cta = (
     <Link
       to={quizPath}
-      className="brand-gradient inline-flex rounded-full px-5 py-2.5 text-sm font-medium text-white shadow-sm transition hover:opacity-90"
+      className="brand-gradient inline-flex rounded-full px-5 py-2.5 text-sm font-medium text-white transition hover:opacity-90"
     >
       {t.cta}
     </Link>

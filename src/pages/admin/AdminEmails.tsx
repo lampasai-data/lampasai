@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import { isCached, useCached } from "../../lib/pageCache";
 import { useLanguage } from "../../i18n";
 import { supabase } from "../../lib/supabase";
 import { EMAIL_T } from "../adminEmailsI18n";
@@ -21,8 +22,8 @@ export default function AdminEmails() {
   const requested = params.get("tab");
   const tab: Tab = TABS.includes(requested as Tab) ? (requested as Tab) : "sent";
 
-  const [loaded, setLoaded] = useState(false);
-  const [state, setState] = useState<Omit<EmailsApi, "reload">>({
+  const [loaded, setLoaded] = useState(() => isCached("emails"));
+  const [state, setState] = useCached<Omit<EmailsApi, "reload">>("emails", {
     templates: [],
     campaigns: [],
     trashedTemplates: [],
@@ -49,7 +50,7 @@ export default function AdminEmails() {
       error: tpl.error?.message ?? camp.error?.message ?? unsub.error?.message ?? null,
     });
     setLoaded(true);
-  }, []);
+  }, [setState]);
 
   useEffect(() => {
     reload();

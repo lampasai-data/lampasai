@@ -10,6 +10,7 @@ import LanguageSync from "./components/LanguageSync";
 import Home from "./pages/Home";
 import { useSeo } from "./lib/useSeo";
 import { useLocaleRoute } from "./lib/localePath";
+import { PAGES, prefetchPages } from "./lib/pages";
 
 // Home stays eager - it's the landing page, and making a first-time visitor
 // wait on a second round-trip for it would trade a real cost for nothing.
@@ -30,42 +31,58 @@ function MountOnFirstOpen({ open, children }: { open: boolean; children: ReactNo
   return wasOpen ? <Suspense fallback={null}>{children}</Suspense> : null;
 }
 
-const Formations = lazy(() => import("./pages/Formations"));
-const CertificationQuiz = lazy(() => import("./pages/CertificationQuiz"));
-const FreeQuestions = lazy(() => import("./pages/FreeQuestions"));
-const Guide = lazy(() => import("./pages/Guide"));
-const CertificationLeaderboard = lazy(() => import("./pages/CertificationLeaderboard"));
-const ResetPassword = lazy(() => import("./pages/ResetPassword"));
-const EmailConfirmed = lazy(() => import("./pages/EmailConfirmed"));
-const AdminLayout = lazy(() => import("./pages/admin/AdminLayout"));
-const AdminUsers = lazy(() => import("./pages/admin/AdminUsers"));
-const AdminGumroad = lazy(() => import("./pages/AdminGumroad"));
-const AdminEmails = lazy(() => import("./pages/admin/AdminEmails"));
-const Profile = lazy(() => import("./pages/Profile"));
-const AdminFeedback = lazy(() => import("./pages/admin/AdminFeedback"));
-const AdminAudit = lazy(() => import("./pages/admin/AdminAudit"));
-const Unsubscribe = lazy(() => import("./pages/Unsubscribe"));
-const AdminVouchersHub = lazy(() => import("./pages/admin/AdminVouchersHub"));
-const AdminStats = lazy(() => import("./pages/admin/AdminStats"));
+const Formations = lazy(PAGES.Formations);
+const CertificationQuiz = lazy(PAGES.CertificationQuiz);
+const FreeQuestions = lazy(PAGES.FreeQuestions);
+const Guide = lazy(PAGES.Guide);
+const CourseViewer = lazy(PAGES.CourseViewer);
+const JoinClass = lazy(PAGES.JoinClass);
+const ClassSpace = lazy(PAGES.ClassSpace);
+const AssessmentPage = lazy(PAGES.AssessmentPage);
+const AdminExams = lazy(PAGES.AdminExams);
+const AdminClasses = lazy(PAGES.AdminClasses);
+const CertificationLeaderboard = lazy(PAGES.CertificationLeaderboard);
+const ResetPassword = lazy(PAGES.ResetPassword);
+const EmailConfirmed = lazy(PAGES.EmailConfirmed);
+const AdminLayout = lazy(PAGES.AdminLayout);
+const AdminUsers = lazy(PAGES.AdminUsers);
+const AdminGumroad = lazy(PAGES.AdminGumroad);
+const AdminEmails = lazy(PAGES.AdminEmails);
+const Profile = lazy(PAGES.Profile);
+const AdminFeedback = lazy(PAGES.AdminFeedback);
+const AdminAudit = lazy(PAGES.AdminAudit);
+const Unsubscribe = lazy(PAGES.Unsubscribe);
+const AdminVouchersHub = lazy(PAGES.AdminVouchersHub);
+const AdminStats = lazy(PAGES.AdminStats);
 
 // Deliberately plain: every split route already renders its own loading state
 // once mounted, so this only covers the few hundred milliseconds of fetching
 // the chunk itself. Anything more elaborate would flash in and out.
 function RouteFallback() {
-  return <section className="mx-auto max-w-3xl px-6 py-24 text-muted">Chargement…</section>;
+  // A full screen high, so the footer doesn't jump up and down meanwhile.
+  return <section className="mx-auto min-h-screen max-w-3xl px-6 py-24 text-muted">Chargement…</section>;
 }
 
 function App() {
   // The admin area is a back office with its own sidebar: the marketing nav
   // and footer would only get in the way there.
-  const inAdmin = useLocation().pathname.startsWith("/admin");
-  const { authModalOpen, upgradeModalOpen } = useAuth();
+  // Same for the course viewer, which takes the whole screen.
+  const { pathname } = useLocation();
+  const inAdmin = pathname.startsWith("/admin");
+  const inCourse = /^(\/en)?\/(cours|examen)\//.test(pathname);
+  const bare = inAdmin || inCourse;
+  const { authModalOpen, upgradeModalOpen, user, isAdmin } = useAuth();
+  const signedIn = Boolean(user);
+  useEffect(
+    () => prefetchPages(["Formations", "CourseViewer", "CertificationQuiz", ...(signedIn ? (["Profile", "ClassSpace"] as const) : []), ...(isAdmin ? (["AdminLayout", "AdminStats"] as const) : [])]),
+    [signedIn, isAdmin]
+  );
   useSeo();
   useLocaleRoute();
 
   return (
     <>
-      {!inAdmin && <Nav />}
+      {!bare && <Nav />}
       <Suspense fallback={<RouteFallback />}>
         <Routes>
           <Route path="/" element={<Home />} />
@@ -74,11 +91,18 @@ function App() {
           <Route path="/formations/:slug/classement" element={<CertificationLeaderboard />} />
           <Route path="/questions/:slug" element={<FreeQuestions />} />
           <Route path="/guides/:slug" element={<Guide />} />
+          <Route path="/cours/:slug" element={<CourseViewer />} />
+          <Route path="/rejoindre/:code?" element={<JoinClass />} />
+          <Route path="/classe/:id" element={<ClassSpace />} />
+          <Route path="/examen/:id" element={<AssessmentPage />} />
           <Route path="/en" element={<Home />} />
           <Route path="/en/formations" element={<Formations />} />
           <Route path="/en/formations/:slug" element={<CertificationQuiz />} />
           <Route path="/en/questions/:slug" element={<FreeQuestions />} />
           <Route path="/en/guides/:slug" element={<Guide />} />
+          <Route path="/en/cours/:slug" element={<CourseViewer />} />
+          <Route path="/en/rejoindre/:code?" element={<JoinClass />} />
+          <Route path="/en/classe/:id" element={<ClassSpace />} />
           <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/email-confirmed" element={<EmailConfirmed />} />
           <Route path="/unsubscribe" element={<Unsubscribe />} />
@@ -88,6 +112,8 @@ function App() {
             <Route path="utilisateurs" element={<AdminUsers />} />
             <Route path="gumroad" element={<AdminGumroad />} />
             <Route path="vouchers" element={<AdminVouchersHub />} />
+            <Route path="classes" element={<AdminClasses />} />
+            <Route path="examens/:id?" element={<AdminExams />} />
             <Route path="emails" element={<AdminEmails />} />
             <Route path="audit" element={<AdminAudit />} />
             <Route path="feedback" element={<AdminFeedback />} />
@@ -95,8 +121,9 @@ function App() {
           </Route>
         </Routes>
       </Suspense>
-      {!inAdmin && <Footer />}
-      <ScrollToTop />
+      {!bare && <Footer />}
+      {/* The course viewer has its own control in that corner. */}
+      {!inCourse && <ScrollToTop />}
       <ScrollToHash />
       <MountOnFirstOpen open={authModalOpen}>
         <AuthModal />

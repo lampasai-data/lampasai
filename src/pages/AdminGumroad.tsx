@@ -3,6 +3,7 @@ import { useLanguage } from "../i18n";
 import { ADMIN_T, adminLocale } from "./adminI18n";
 import { Navigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { isCached, useCached } from "../lib/pageCache";
 import { supabase } from "../lib/supabase";
 import { formatMoney } from "../lib/money";
 import Badge, { type BadgeTone } from "./admin/Badge";
@@ -69,9 +70,9 @@ export default function AdminGumroad() {
   const { user, ready, profileReady, isAdmin } = useAuth();
   const { lang } = useLanguage();
   const a = ADMIN_T[lang];
-  const [pending, setPending] = useState<PendingPurchase[]>([]);
-  const [logs, setLogs] = useState<WebhookLog[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [pending, setPending] = useCached<PendingPurchase[]>("gumroad:pending", []);
+  const [logs, setLogs] = useCached<WebhookLog[]>("gumroad:logs", []);
+  const [loading, setLoading] = useState(() => !isCached("gumroad:logs"));
   const [linkEmails, setLinkEmails] = useState<Record<string, string>>({});
   const [linking, setLinking] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<Record<string, string>>({});
@@ -81,7 +82,6 @@ export default function AdminGumroad() {
 
   async function loadData() {
     if (!supabase) return;
-    setLoading(true);
     const staleThreshold = new Date(Date.now() - STALE_HOURS * 60 * 60 * 1000).toISOString();
 
     const [{ data: pendingRows }, { data: logRows }] = await Promise.all([

@@ -25,7 +25,7 @@
 // explanations, read from Supabase with the public key - the same rows any
 // visitor's browser can read. If that read fails the page is still written,
 // without the questions, and the build only warns.
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -207,6 +207,32 @@ function renderGuide(slug, lang) {
   return sections + `<h2>${LABELS[lang].faq}</h2>` + faq;
 }
 
+// The code of the page itself, announced in the HTML: the browser fetches it
+// along with the main script instead of discovering it afterwards.
+const manifestFile = join(dist, ".vite", "manifest.json");
+const manifest = existsSync(manifestFile) ? JSON.parse(readFileSync(manifestFile, "utf8")) : {};
+const pageSource = (path) => {
+  const p = frOf(path);
+  if (p === "/formations") return "src/pages/Formations.tsx";
+  if (p.startsWith("/formations/")) return "src/pages/CertificationQuiz.tsx";
+  if (p.startsWith("/questions/")) return "src/pages/FreeQuestions.tsx";
+  if (p.startsWith("/guides/")) return "src/pages/Guide.tsx";
+  return null;
+};
+function preloads(path) {
+  const source = pageSource(path);
+  if (!source || !manifest[source]) return [];
+  const files = new Set();
+  const visit = (key) => {
+    const chunk = manifest[key];
+    if (!chunk || chunk.isEntry || files.has(chunk.file)) return;
+    files.add(chunk.file);
+    (chunk.imports ?? []).forEach(visit);
+  };
+  visit(source);
+  return [...files].filter((f) => !html.includes(f)).map((f) => `<link rel="modulepreload" crossorigin href="/${f}" />`);
+}
+
 function renderPage(path) {
   const page = seo[path];
   if (!page) throw new Error(`prerender: no entry for ${path} in src/data/seoRoutes.json`);
@@ -236,6 +262,7 @@ function renderPage(path) {
     `<link rel="alternate" hreflang="fr" href="${frUrl}" />`,
     `<link rel="alternate" hreflang="en" href="${enUrl}" />`,
     `<link rel="alternate" hreflang="x-default" href="${frUrl}" />`,
+    ...preloads(path),
   ].join("\n    ");
   doc = doc.replace("</head>", `    ${alternates}\n  </head>`);
 
@@ -289,7 +316,7 @@ function renderPage(path) {
 
   // Static text for crawlers; React replaces the content of #root on mount.
   const body = [
-    `<main style="max-width:48rem;margin:0 auto;padding:6rem 1.5rem;font-family:sans-serif;line-height:1.6">`,
+    `<main data-static style="max-width:48rem;margin:0 auto;padding:6rem 1.5rem;font-family:sans-serif;line-height:1.6">`,
     `<h1>${esc(page.h1)}</h1>`,
     page.intro ? `<p>${esc(fill(page.intro))}</p>` : "",
     page.domains ? `<h2>${L.domains}</h2><ul>${page.domains.map((d) => `<li>${esc(d)}</li>`).join("")}</ul>` : "",
@@ -333,3 +360,6 @@ writeFileSync(
 );
 
 console.log(`prerender: wrote ${paths.length} pages → ${paths.join(", ")}`);
+
+// Only needed above: nothing to publish.
+rmSync(join(dist, ".vite"), { recursive: true, force: true });

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useCached } from "../../../lib/pageCache";
 import { useLanguage } from "../../../i18n";
 import { localize } from "../../../lib/i18nText";
 import { supabase } from "../../../lib/supabase";
@@ -24,7 +25,7 @@ export default function JournalTab() {
   const t = AUDIT_T[lang];
   const locale = adminLocale(lang);
   const { data } = useAdminContext();
-  const [rows, setRows] = useState<JournalRow[] | null>(null);
+  const [rows, setRows] = useCached<JournalRow[] | null>("audit:journal", null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -38,7 +39,7 @@ export default function JournalTab() {
         if (e) setError(e.message);
         else setRows((res as JournalRow[]) ?? []);
       });
-  }, []);
+  }, [setRows]);
 
   const actionLabel = (action: string) => t.journal.actions[action] ?? action.replace(/_/g, " ");
   const targetLabel = (r: JournalRow) => {

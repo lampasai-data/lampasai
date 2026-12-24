@@ -55,10 +55,10 @@ export interface UserAreaStrings {
   };
   insights: {
     title: string;
+    resultsTitle: string;
     coursesTitle: string;
     streak: (n: number) => string;
     answered: (n: number) => string;
-    scopeAll: string;
     tileStreak: string;
     tileStreakValue: (n: number) => string;
     tileAnswered: string;
@@ -208,10 +208,10 @@ export const USER_T: Record<Lang, UserAreaStrings> = {
     },
     insights: {
       title: "Ma préparation",
+      resultsTitle: "Mes résultats",
       coursesTitle: "Mes certifications",
       streak: (n) => (n > 0 ? `Série : ${n} jour${n > 1 ? "s" : ""} d'affilée` : "Pas de série en cours"),
       answered: (n) => `${n} question${n > 1 ? "s" : ""} répondue${n > 1 ? "s" : ""}`,
-      scopeAll: "Toutes",
       tileStreak: "Série en cours",
       tileStreakValue: (n) => `${n} jour${n > 1 ? "s" : ""}`,
       tileAnswered: "Questions répondues",
@@ -231,7 +231,7 @@ export const USER_T: Record<Lang, UserAreaStrings> = {
       domainsWeakest: "À renforcer",
       revise: "Réviser",
       nextStep: "Prochaine étape",
-      reviseNamed: (d) => `Réviser « ${d} »`,
+      reviseNamed: (d) => `Réviser « ${d} »`,
       takeExam: "Passer un examen blanc",
       answeredShort: (n) => `${n} rép.`,
     },
@@ -373,10 +373,10 @@ export const USER_T: Record<Lang, UserAreaStrings> = {
     },
     insights: {
       title: "My preparation",
+      resultsTitle: "My results",
       coursesTitle: "My certifications",
       streak: (n) => (n > 0 ? `Streak: ${n} day${n > 1 ? "s" : ""} in a row` : "No streak right now"),
       answered: (n) => `${n} question${n > 1 ? "s" : ""} answered`,
-      scopeAll: "All",
       tileStreak: "Current streak",
       tileStreakValue: (n) => `${n} day${n > 1 ? "s" : ""}`,
       tileAnswered: "Questions answered",

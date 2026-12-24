@@ -19,6 +19,9 @@ export const DOSSIER = join(RACINE, 'supabase', 'tests', 'securite');
 // secondes au lieu de faire patienter les requetes des utilisateurs derriere lui.
 const DELAI_VERROU = '3s';
 const DELAI_REQUETE = '60s';
+// Un test repond en moins de 10 s : au-dela, la CLI est bloquee.
+const DELAI_CLI = 25_000;
+const ESSAIS = 4;
 
 const outils = readFileSync(join(DOSSIER, '_outils.sql'), 'utf8');
 const bilan = readFileSync(join(DOSSIER, '_bilan.sql'), 'utf8');
@@ -37,15 +40,22 @@ export async function executer(nom, test) {
   const chemin = join(tmp, nom.replace(/[^\w.-]/g, '_'));
   writeFileSync(chemin, `BEGIN;\nSET LOCAL lock_timeout = '${DELAI_VERROU}';\nSET LOCAL statement_timeout = '${DELAI_REQUETE}';\n`
     + `${outils}\n-- ── ${nom} ──\n${test}\n${bilan}\n`);
-  let sortie;
-  try {
-    const r = await execFileAsync('supabase', ['db', 'query', '--linked', '--file', chemin],
-      { cwd: RACINE, encoding: 'utf8', timeout: 120_000, maxBuffer: 16 * 1024 * 1024 });
-    sortie = `${r.stdout}${r.stderr}`;
-  } catch (e) {
-    sortie = `${e.stdout ?? ''}${e.stderr ?? ''}`;
+  // La CLI reste parfois bloquee a la connexion, ou s'arrete sans reponse de la base : dans ce
+  // seul cas on recommence. Un echec de test ou une erreur SQL n'est jamais rejoue.
+  let resultat;
+  for (let essai = 1; essai <= ESSAIS; essai++) {
+    let sortie;
+    try {
+      const r = await execFileAsync('supabase', ['db', 'query', '--linked', '--file', chemin],
+        { cwd: RACINE, encoding: 'utf8', timeout: DELAI_CLI, killSignal: 'SIGKILL', maxBuffer: 16 * 1024 * 1024 });
+      sortie = `${r.stdout}${r.stderr}`;
+    } catch (e) {
+      sortie = `${e.stdout ?? ''}${e.stderr ?? ''}`;
+    }
+    resultat = analyser(sortie);
+    if (!resultat.sansReponse) break;
   }
-  return analyser(sortie);
+  return resultat;
 }
 
 function analyser(sortie) {
@@ -56,5 +66,5 @@ function analyser(sortie) {
   const ko = texte.match(/TEST_ECHEC\n([\s\S]*?)(\nCONTEXT:|"\}|$)/);
   if (ko) return { statut: 'echec', lignes: ko[1].trimEnd().split('\n') };
   const err = texte.match(/ERROR:[^\n]*/);
-  return { statut: 'erreur', message: err ? err[0] : texte.slice(0, 600), verrou: /lock timeout|deadlock detected/i.test(texte) };
+  return { statut: 'erreur', message: err ? err[0] : `pas de reponse de la base apres ${ESSAIS} essais : ${texte.slice(0, 600)}`, sansReponse: !err, verrou: /lock timeout|deadlock detected/i.test(texte) };
 }

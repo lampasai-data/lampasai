@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./fonts.css";
 
 @theme {
   --font-display: "Space Grotesk", system-ui, sans-serif;
@@ -109,19 +110,10 @@ body {
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
   background-color: #fbfaf7;
-  background-image:
-    radial-gradient(circle at 8% 0%, rgba(74, 136, 150, 0.08), transparent 40%),
-    radial-gradient(circle at 96% 12%, rgba(125, 78, 46, 0.07), transparent 40%),
-    radial-gradient(circle at 50% 100%, rgba(74, 136, 150, 0.05), transparent 45%);
-  background-attachment: fixed;
 }
 
 :root[data-theme="dark"] body {
   background-color: #12121b;
-  background-image:
-    radial-gradient(circle at 8% 0%, rgba(74, 136, 150, 0.14), transparent 40%),
-    radial-gradient(circle at 96% 12%, rgba(125, 78, 46, 0.12), transparent 40%),
-    radial-gradient(circle at 50% 100%, rgba(74, 136, 150, 0.08), transparent 45%);
 }
 
 :root[data-theme="dark"] .section-band {
@@ -158,16 +150,13 @@ body {
   }
 }
 
-/* Pas de mot orphelin ni de coupure hasardeuse dans les blocs. */
-h1,
-h2,
-h3,
-h4 {
+/* Pas de mot orphelin ni de coupure hasardeuse dans les blocs. Sauf .truncate :
+   text-wrap y annulerait le « une seule ligne ». */
+:is(h1, h2, h3, h4):not(.truncate) {
   text-wrap: balance;
 }
 
-p,
-li {
+:is(p, li):not(.truncate) {
   text-wrap: pretty;
   hyphens: none;
 }
@@ -231,18 +220,9 @@ li {
   gap: 0.625rem;
   margin-bottom: 0.875rem;
   font-family: var(--font-display);
-  font-size: 0.75rem;
+  font-size: 0.95rem;
   font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
   color: var(--color-teal-dark);
-}
-
-.eyebrow::before {
-  content: "";
-  width: 1.75rem;
-  height: 1px;
-  background-image: linear-gradient(90deg, var(--color-teal), rgba(74, 136, 150, 0));
 }
 
 /* Bloc de texte justifié — aligné à gauche en dessous de sm, où la mesure est
@@ -399,15 +379,19 @@ li {
   }
 }
 
-.glow-grid {
-  background-image:
-    radial-gradient(circle at 12% 10%, rgba(74, 136, 150, 0.16), transparent 45%),
-    radial-gradient(circle at 90% 0%, rgba(125, 78, 46, 0.14), transparent 45%);
-  background-color: transparent;
+/* Filled marks (numbers, badges, progress bars): one plain brand colour. */
+.brand-gradient {
+  background-color: #3a6b77;
+}
+:root[data-theme="dark"] .brand-gradient {
+  background-color: #41798a;
 }
 
-.brand-gradient {
-  background-image: linear-gradient(135deg, var(--color-teal) 0%, var(--color-brown) 100%);
+/* Buttons: the teal-to-brown gradient, in both themes. The teal is a touch
+   deeper than --color-teal so that white text stays readable (4.9:1). */
+:is(a, button, label).brand-gradient,
+:is(a, button) .brand-gradient.rounded-full[class*="px-"] {
+  background-image: linear-gradient(135deg, #3f7987 0%, #7d4e2e 100%);
 }
 
 .brand-gradient-text {
@@ -434,55 +418,6 @@ li {
   .reveal {
     opacity: 1;
     transform: none;
-    transition: none;
-  }
-}
-
-/* Graphe du bloc de stats : la courbe se trace quand la section apparaît. */
-.chart-line {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  transition: stroke-dashoffset 1.7s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
-}
-
-.chart-dot {
-  opacity: 0;
-  transition: opacity 0.8s ease-out 1.5s;
-}
-
-/* Barres : elles montent l'une après l'autre depuis la base. */
-.chart-bar {
-  transform-box: fill-box;
-  transform-origin: bottom;
-  transform: scaleY(0);
-  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 70ms + 100ms);
-}
-
-.is-visible .chart-bar {
-  transform: scaleY(1);
-}
-
-.is-visible .chart-line {
-  stroke-dashoffset: 0;
-}
-
-.is-visible .chart-dot {
-  opacity: 1;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .chart-line {
-    stroke-dashoffset: 0;
-    transition: none;
-  }
-
-  .chart-dot {
-    opacity: 1;
-    transition: none;
-  }
-
-  .chart-bar {
-    transform: scaleY(1);
     transition: none;
   }
 }
@@ -543,4 +478,64 @@ li {
 
 .float-slow {
   animation: float-slow 9s ease-in-out infinite;
+}
+
+/* Course viewer: each step fades in (src/pages/CourseViewer.tsx). */
+@keyframes course-step-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .course-step-in {
+    animation: none !important;
+  }
+}
+
+/* Thin, discreet scrollbars in the course viewer (outline panel and page). */
+.course-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(74, 136, 150, 0.35) transparent;
+}
+.course-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.course-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.course-scroll::-webkit-scrollbar-thumb {
+  background: rgba(74, 136, 150, 0.3);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+.course-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(74, 136, 150, 0.55);
+}
+/* Courses show the site background in light mode, and a plain one in dark mode. */
+:root[data-theme="dark"] .course-page {
+  background-color: var(--color-surface);
+}
+html:has(.course-page) {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(74, 136, 150, 0.35) transparent;
+}
+
+/* Horizontal strips that scroll without a visible scrollbar (course quiz). */
+.course-noscrollbar {
+  scrollbar-width: none;
+}
+.course-noscrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Page reached through the GitHub Pages redirect (public/boot.js): skip the home page's static text. */
+[data-redirected] [data-static] {
+  display: none;
 }

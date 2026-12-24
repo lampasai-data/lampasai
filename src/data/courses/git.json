@@ -1,0 +1,1446 @@
+{
+  "slug": "git",
+  "title": "Git",
+  "subtitle": "Versionner son code et travailler à plusieurs",
+  "level": "Débutant",
+  "duration": "3 h",
+  "chapters": [
+    {
+      "id": "pourquoi",
+      "title": "Pourquoi Git ?",
+      "steps": [
+        {
+          "id": "intro",
+          "layout": "cover",
+          "title": "Git : versionner son code et travailler à plusieurs",
+          "blocks": [
+            {
+              "p": "Git garde l'historique de ton projet, te permet de revenir en arrière et de travailler en équipe sur le même code sans vous marcher dessus."
+            },
+            {
+              "ul": [
+                "Comprendre ce qu'est un gestionnaire de versions",
+                "Installer et configurer Git",
+                "Les commandes du quotidien : `add`, `commit`, `push`, `pull`",
+                "Les branches, le merge et les conflits",
+                "Les bonnes pratiques et un TP complet"
+              ]
+            }
+          ],
+          "nav": "Présentation"
+        },
+        {
+          "id": "probleme",
+          "title": "Le problème : travailler à plusieurs sur les mêmes fichiers",
+          "blocks": [
+            {
+              "goals": [
+                "Comprendre ce qu'est un gestionnaire de versions",
+                "Distinguer VCS centralisé et décentralisé",
+                "Savoir d'où vient Git",
+                "Ne plus confondre Git et GitHub"
+              ]
+            },
+            {
+              "diagram": "team-file"
+            },
+            {
+              "p": "Sans outil, impossible de savoir rapidement :"
+            },
+            {
+              "ul": [
+                "Qui a modifié ce fichier ?",
+                "Qui a écrit cette ligne, et pourquoi ?",
+                "Quelle était la version précédente ?",
+                "À quoi ressemblait le projet le 12 juin ?"
+              ]
+            },
+            {
+              "callout": "Un gestionnaire de versions (VCS, *Version Control System*) répond à toutes ces questions.",
+              "tone": "tip"
+            }
+          ],
+          "nav": "Le problème"
+        },
+        {
+          "id": "vcs",
+          "title": "VCS centralisé ou décentralisé",
+          "blocks": [
+            {
+              "diagram": "vcs-outage"
+            },
+            {
+              "compare": [
+                {
+                  "title": "Centralisé (ex. SVN)",
+                  "tone": "warn",
+                  "items": [
+                    "Un serveur central contient l'historique",
+                    "Connexion requise pour presque tout",
+                    "Si le serveur tombe, tout le monde est bloqué",
+                    "Contrôle centralisé"
+                  ]
+                },
+                {
+                  "title": "Décentralisé (ex. Git)",
+                  "tone": "ok",
+                  "items": [
+                    "Chaque développeur a une copie complète de l'historique",
+                    "On travaille hors ligne",
+                    "Pas de point unique de panne",
+                    "Opérations rapides, car locales"
+                  ]
+                }
+              ]
+            },
+            {
+              "reveal": {
+                "q": "Avec un VCS centralisé, que se passe-t-il si le serveur tombe en panne la veille d'un rendu ?",
+                "a": "Plus personne ne peut enregistrer de version ni consulter l'historique, et une panne de disque peut tout faire perdre. Avec Git, chaque copie contient tout l'historique : on continue à travailler, et n'importe quelle copie peut servir de sauvegarde."
+              }
+            }
+          ],
+          "nav": "Centralisé ou décentralisé"
+        },
+        {
+          "id": "histoire",
+          "title": "Une brève histoire de Git",
+          "blocks": [
+            {
+              "timeline": [
+                {
+                  "when": "2002",
+                  "text": "Le noyau Linux, le cœur du système, utilise BitKeeper : un VCS décentralisé mais propriétaire, gratuit pour les projets libres."
+                },
+                {
+                  "when": "2005",
+                  "text": "L'éditeur de BitKeeper retire la version gratuite. Linus Torvalds crée Git en quelques semaines pour le remplacer."
+                },
+                {
+                  "when": "2008",
+                  "text": "Lancement de GitHub, qui popularise Git bien au-delà de Linux."
+                },
+                {
+                  "when": "2022",
+                  "text": "Près de 94 % des développeurs interrogés par Stack Overflow utilisent Git."
+                }
+              ]
+            }
+          ],
+          "nav": "Histoire de Git"
+        },
+        {
+          "id": "points-cles",
+          "title": "Git en trois idées",
+          "blocks": [
+            {
+              "cards": [
+                {
+                  "title": "Local",
+                  "text": "Presque toutes les opérations se font sur ta machine : rapide, et possible sans réseau."
+                },
+                {
+                  "title": "Intègre",
+                  "text": "Chaque version reçoit une empreinte unique calculée à partir de son contenu, une sorte de code-barres (on dit un *hash*). Toute modification, même d'un octet, est détectée."
+                },
+                {
+                  "title": "Prudent",
+                  "text": "Git ajoute de l'information sans en effacer : l'historique est conservé, même quand tu reviens en arrière."
+                }
+              ]
+            },
+            {
+              "callout": "Quelques commandes peuvent quand même détruire du travail, comme `git reset --hard` : on les verra plus loin.",
+              "tone": "warn"
+            }
+          ],
+          "nav": "Trois idées clés"
+        },
+        {
+          "id": "git-github",
+          "title": "Git n'est pas GitHub",
+          "blocks": [
+            {
+              "compare": [
+                {
+                  "title": "Git",
+                  "tone": "neutral",
+                  "items": [
+                    "Un logiciel installé sur ta machine",
+                    "Gère l'historique de ton projet",
+                    "Fonctionne sans Internet",
+                    "Libre et gratuit"
+                  ]
+                },
+                {
+                  "title": "GitHub, GitLab, Bitbucket",
+                  "tone": "neutral",
+                  "items": [
+                    "Des sites qui hébergent des dépôts Git en ligne",
+                    "Servent à partager et sauvegarder le code",
+                    "Ajoutent la collaboration : *pull requests* (demandes de merge que l'équipe relit avant de les accepter), revues, tickets",
+                    "Gratuits pour un usage de base"
+                  ]
+                }
+              ]
+            },
+            {
+              "diagram": "pull-request"
+            },
+            {
+              "p": "On peut utiliser Git sans GitHub, mais pas GitHub sans Git."
+            },
+            {
+              "takeaways": [
+                "Un VCS garde l'historique de ton projet et dit qui a changé quoi",
+                "Git est décentralisé : chaque copie contient tout l'historique",
+                "Git est l'outil, GitHub et GitLab sont des services d'hébergement"
+              ]
+            }
+          ],
+          "nav": "Git et GitHub"
+        },
+        {
+          "id": "quiz-pourquoi",
+          "kind": "quiz",
+          "title": "Quiz : Pourquoi Git ?",
+          "questions": [
+            {
+              "q": "Quel est le principal avantage d'un VCS décentralisé comme Git ?",
+              "options": [
+                "Il nécessite un serveur central toujours disponible",
+                "Il ne fonctionne qu'avec GitHub",
+                "Il empêche deux personnes de modifier le même fichier",
+                "Chaque développeur dispose d'une copie complète de l'historique"
+              ],
+              "answer": [
+                3
+              ],
+              "explanation": "Dans un VCS décentralisé, chaque copie contient tout l'historique : on peut travailler hors ligne et il n'y a pas de point unique de panne."
+            },
+            {
+              "q": "Quelle affirmation est correcte ?",
+              "options": [
+                "Git et GitHub sont le même logiciel",
+                "GitHub est un service en ligne qui héberge des dépôts Git",
+                "Git ne fonctionne pas sans connexion Internet",
+                "GitHub a créé Git en 2008"
+              ],
+              "answer": [
+                1
+              ],
+              "explanation": "Git est l'outil de versionnement, installé en local. GitHub est un service d'hébergement et de collaboration construit autour de Git."
+            },
+            {
+              "q": "Pourquoi Linus Torvalds a-t-il créé Git en 2005 ?",
+              "options": [
+                "Pour remplacer BitKeeper, devenu payant pour le projet Linux",
+                "Pour concurrencer GitHub",
+                "Parce que SVN n'existait pas encore",
+                "Pour gérer les sites web"
+              ],
+              "answer": [
+                0
+              ],
+              "explanation": "Le projet Linux utilisait BitKeeper gratuitement. Quand cette version gratuite a été retirée, Git a été créé pour le remplacer."
+            }
+          ],
+          "nav": "Quiz"
+        }
+      ]
+    },
+    {
+      "id": "installer",
+      "title": "Installer et configurer",
+      "steps": [
+        {
+          "id": "installation",
+          "title": "Installer Git",
+          "blocks": [
+            {
+              "goals": [
+                "Installer Git sur ton système",
+                "Vérifier que tout fonctionne",
+                "Configurer ton nom et ton email"
+              ]
+            },
+            {
+              "compare": [
+                {
+                  "title": "Windows",
+                  "tone": "neutral",
+                  "items": [
+                    "Télécharge l'installeur sur **git-scm.com**",
+                    "Garde les options par défaut",
+                    "Éditeur par défaut : choisis celui que tu connais (Bloc-notes ou VS Code) plutôt que Vim",
+                    "Nom de la branche par défaut : choisis **main**"
+                  ]
+                },
+                {
+                  "title": "macOS",
+                  "tone": "neutral",
+                  "items": [
+                    "Avec Homebrew, le gestionnaire de logiciels le plus courant sur Mac : `brew install git`",
+                    "Ou installe les outils Apple : `xcode-select --install`"
+                  ]
+                },
+                {
+                  "title": "Linux (Debian, Ubuntu)",
+                  "tone": "neutral",
+                  "items": [
+                    "`sudo apt update`",
+                    "`sudo apt install git`"
+                  ]
+                }
+              ]
+            }
+          ],
+          "nav": "Installer Git"
+        },
+        {
+          "id": "verifier",
+          "title": "Vérifier l'installation",
+          "blocks": [
+            {
+              "p": "Ouvre un terminal (sous Windows : **Git Bash**, installé en même temps que Git) et tape :"
+            },
+            {
+              "terminal": [
+                {
+                  "cmd": "git --version"
+                },
+                {
+                  "out": "git version 2.47.1"
+                }
+              ]
+            },
+            {
+              "p": "Si une version s'affiche, Git est prêt. Le numéro exact peut être différent chez toi."
+            },
+            {
+              "try": {
+                "task": "Affiche la version de Git installée sur ta machine.",
+                "answers": [
+                  "git --version",
+                  "git version"
+                ],
+                "hint": "C'est l'option `--version`.",
+                "explain": "Si un numéro de version s'affiche, Git est bien installé et accessible depuis le terminal."
+              }
+            }
+          ],
+          "nav": "Vérifier"
+        },
+        {
+          "id": "config",
+          "title": "Configurer son identité",
+          "blocks": [
+            {
+              "p": "Git signe chaque version avec ton nom et ton email. À faire une seule fois par machine :"
+            },
+            {
+              "terminal": [
+                {
+                  "cmd": "git config --global user.name \"Ton Nom\""
+                },
+                {
+                  "cmd": "git config --global user.email \"ton.email@example.com\""
+                },
+                {
+                  "cmd": "git config --global init.defaultBranch main"
+                }
+              ]
+            },
+            {
+              "try": {
+                "task": "Configure ton email pour tous tes projets, avec l'adresse `ada@example.com`.",
+                "answers": [
+                  "git config --global user.email \"ada@example.com\"",
+                  "git config --global user.email ada@example.com"
+                ],
+                "hint": "Même forme que pour le nom, avec `user.email`, sans oublier `--global`.",
+                "explain": "Cet email sera inscrit dans chacun de tes commits. Les guillemets sont facultatifs quand la valeur ne contient pas d'espace."
+              }
+            },
+            {
+              "ul": [
+                "`--global` : le réglage vaut pour tous tes projets",
+                "`init.defaultBranch main` : tes nouveaux dépôts démarrent sur une branche `main`, comme sur GitHub",
+                "`git config --list` affiche ta configuration"
+              ]
+            },
+            {
+              "callout": "Utilise le même email que sur GitHub : tes commits seront reliés à ton compte.",
+              "tone": "tip"
+            },
+            {
+              "takeaways": [
+                "`git --version` vérifie l'installation",
+                "`git config --global` règle ton nom et ton email une fois pour toutes",
+                "Choisis `main` comme branche par défaut"
+              ]
+            }
+          ],
+          "nav": "Configurer"
+        },
+        {
+          "id": "quiz-installer",
+          "kind": "quiz",
+          "title": "Quiz : Installer et configurer",
+          "questions": [
+            {
+              "q": "Quelle commande permet de vérifier que Git est bien installé ?",
+              "options": [
+                "`git check`",
+                "`git install`",
+                "`git --version`",
+                "`git status --all`"
+              ],
+              "answer": [
+                2
+              ],
+              "explanation": "`git --version` affiche la version installée. Si la commande est inconnue, Git n'est pas installé ou pas accessible depuis le terminal."
+            },
+            {
+              "q": "À quoi sert l'option `--global` dans `git config --global user.name \"Ton Nom\"` ?",
+              "options": [
+                "À publier le nom sur GitHub",
+                "À appliquer le réglage à tous les dépôts de l'utilisateur sur cette machine",
+                "À appliquer le réglage à tous les utilisateurs du monde",
+                "À créer un dépôt global"
+              ],
+              "answer": [
+                1
+              ],
+              "explanation": "Sans option, le réglage ne vaut que pour le dépôt courant. Avec `--global`, il vaut pour tous les dépôts de l'utilisateur sur la machine."
+            }
+          ],
+          "nav": "Quiz"
+        }
+      ]
+    },
+    {
+      "id": "bases",
+      "title": "Les commandes de base",
+      "steps": [
+        {
+          "id": "trois-zones",
+          "title": "Les trois zones de Git",
+          "blocks": [
+            {
+              "goals": [
+                "Comprendre les trois zones de Git",
+                "Maîtriser `init`, `status`, `add`, `commit` et `log`",
+                "Faire ton premier commit"
+              ]
+            },
+            {
+              "diagram": "three-areas"
+            },
+            {
+              "ul": [
+                "**Répertoire de travail** : tes fichiers, tels que tu les modifies",
+                "**Index** (ou *staging area*) : ce que tu prépares pour la prochaine version",
+                "**Dépôt** : l'historique des versions enregistrées (les commits)"
+              ]
+            },
+            {
+              "reveal": {
+                "q": "Pourquoi passer par l'index au lieu d'enregistrer directement tous les fichiers modifiés ?",
+                "a": "L'index te laisse choisir ce qui entre dans chaque commit. Si tu as corrigé un bug et commencé une nouvelle fonctionnalité, tu peux en faire deux commits séparés, plus faciles à relire et à annuler."
+              }
+            }
+          ],
+          "nav": "Les trois zones"
+        },
+        {
+          "id": "cinq-commandes",
+          "title": "Les 5 commandes à connaître",
+          "blocks": [
+            {
+              "cmds": [
+                {
+                  "cmd": "git init",
+                  "desc": "Crée un nouveau dépôt Git dans le dossier courant : Git commence à suivre ce dossier"
+                },
+                {
+                  "cmd": "git status",
+                  "desc": "Montre l'état des fichiers : modifiés, indexés, non suivis"
+                },
+                {
+                  "cmd": "git add <fichier>",
+                  "desc": "Ajoute un fichier à l'index. `git add .` ajoute tout le dossier"
+                },
+                {
+                  "cmd": "git commit -m \"message\"",
+                  "desc": "Enregistre une nouvelle version dans l'historique"
+                },
+                {
+                  "cmd": "git log",
+                  "desc": "Affiche l'historique des commits. `--oneline` pour une version courte"
+                }
+              ]
+            },
+            {
+              "try": {
+                "task": "Tu viens de créer le dossier `site`. Transforme-le en dépôt Git.",
+                "answers": [
+                  "git init"
+                ],
+                "hint": "La commande qui *initialise* un dépôt.",
+                "explain": "`git init` crée un dossier caché `.git` : c'est lui qui contient tout l'historique."
+              }
+            }
+          ],
+          "nav": "Les 5 commandes"
+        },
+        {
+          "id": "exemple-bases",
+          "title": "Exemple : ton premier commit",
+          "blocks": [
+            {
+              "terminal": [
+                {
+                  "cmd": "mkdir mon-projet && cd mon-projet"
+                },
+                {
+                  "cmd": "git init"
+                },
+                {
+                  "out": "Initialized empty Git repository in /home/toi/mon-projet/.git/"
+                },
+                {
+                  "cmd": "echo \"# Mon projet\" > README.md"
+                },
+                {
+                  "cmd": "git status"
+                },
+                {
+                  "out": "Untracked files:\n  README.md"
+                },
+                {
+                  "cmd": "git add README.md"
+                },
+                {
+                  "cmd": "git commit -m \"Ajoute le README\""
+                },
+                {
+                  "out": "[main (root-commit) 3f2a1c4] Ajoute le README\n 1 file changed, 1 insertion(+)"
+                },
+                {
+                  "cmd": "git log --oneline"
+                },
+                {
+                  "out": "3f2a1c4 (HEAD -> main) Ajoute le README"
+                }
+              ]
+            },
+            {
+              "p": "`3f2a1c4` est le début de l'empreinte du commit : c'est son identifiant unique."
+            },
+            {
+              "try": {
+                "task": "Ajoute le fichier `index.html` à l'index.",
+                "answers": [
+                  "git add index.html"
+                ],
+                "hint": "On ajoute un fichier précis avec `git add` suivi de son nom.",
+                "explain": "Le fichier est maintenant prêt à être enregistré. `git status` le montre dans « Changes to be committed »."
+              }
+            },
+            {
+              "try": {
+                "task": "Enregistre une version avec le message `Ajoute la page d'accueil`.",
+                "answers": [
+                  "git commit -m \"Ajoute la page d'accueil\"",
+                  "re:^git commit -m \"Ajoute la page d.accueil\"$"
+                ],
+                "hint": "`git commit`, l'option `-m`, puis le message entre guillemets.",
+                "explain": "Ton commit est créé, avec une empreinte unique, ton nom, la date et ce message."
+              }
+            },
+            {
+              "takeaways": [
+                "Le cycle de base : modifier → `git add` → `git commit`",
+                "`git status` en cas de doute",
+                "Chaque commit a une empreinte unique, visible avec `git log --oneline`"
+              ]
+            }
+          ],
+          "nav": "Premier commit"
+        },
+        {
+          "id": "quiz-bases",
+          "kind": "quiz",
+          "title": "Quiz : Les commandes de base",
+          "questions": [
+            {
+              "q": "Vous avez modifié deux fichiers. Que fait `git add .` ?",
+              "options": [
+                "Il enregistre une nouvelle version dans l'historique",
+                "Il envoie les fichiers sur GitHub",
+                "Il ajoute les modifications du dossier à l'index, pour le prochain commit",
+                "Il annule les modifications"
+              ],
+              "answer": [
+                2
+              ],
+              "explanation": "`git add` prépare les modifications dans l'index. C'est `git commit` qui crée ensuite la version dans l'historique."
+            },
+            {
+              "q": "Dans quel ordre lancer les commandes pour créer un premier commit dans un nouveau dossier ?",
+              "options": [
+                "`git commit` → `git add` → `git init`",
+                "`git add` → `git init` → `git commit`",
+                "`git init` → `git commit` → `git add`",
+                "`git init` → `git add` → `git commit`"
+              ],
+              "answer": [
+                3
+              ],
+              "explanation": "On crée d'abord le dépôt (`init`), on indexe les fichiers (`add`), puis on enregistre la version (`commit`)."
+            },
+            {
+              "q": "Quelle commande affiche l'état des fichiers (modifiés, indexés, non suivis) ?",
+              "options": [
+                "`git status`",
+                "`git log`",
+                "`git show`",
+                "`git diff --stat`"
+              ],
+              "answer": [
+                0
+              ],
+              "explanation": "`git status` est la commande à lancer en cas de doute : elle dit où en sont vos fichiers et souvent quoi faire ensuite."
+            }
+          ],
+          "nav": "Quiz"
+        }
+      ]
+    },
+    {
+      "id": "distant",
+      "title": "Le dépôt distant",
+      "steps": [
+        {
+          "id": "local-distant",
+          "title": "Ton dépôt local et le dépôt distant",
+          "blocks": [
+            {
+              "goals": [
+                "Relier ton dépôt à GitHub",
+                "Envoyer et récupérer des commits",
+                "Résoudre un push refusé"
+              ]
+            },
+            {
+              "diagram": "local-remote"
+            },
+            {
+              "ul": [
+                "**origin** : le nom donné par convention au dépôt distant (tu peux en choisir un autre)",
+                "**URL** : l'adresse du dépôt sur GitHub, GitLab…"
+              ]
+            }
+          ],
+          "nav": "Local et distant"
+        },
+        {
+          "id": "commandes-distant",
+          "title": "Les commandes du dépôt distant",
+          "blocks": [
+            {
+              "cmds": [
+                {
+                  "cmd": "git clone <URL>",
+                  "desc": "Copie un dépôt distant sur ta machine, avec tout son historique"
+                },
+                {
+                  "cmd": "git remote add origin <URL>",
+                  "desc": "Relie ton dépôt local à un dépôt en ligne nommé `origin`"
+                },
+                {
+                  "cmd": "git push origin main",
+                  "desc": "Envoie tes commits de la branche `main` vers `origin`"
+                },
+                {
+                  "cmd": "git pull origin main",
+                  "desc": "Récupère les nouveaux commits de `origin` et les merge dans ta branche"
+                },
+                {
+                  "cmd": "git pull --rebase origin main",
+                  "desc": "Récupère les commits distants et rejoue les tiens par-dessus, sans commit de merge"
+                }
+              ]
+            },
+            {
+              "callout": "Au premier envoi, `git push -u origin main` mémorise le lien entre ta branche et la branche distante. Ensuite, un simple `git push` ou `git pull` suffit.",
+              "tone": "tip"
+            },
+            {
+              "compare": [
+                {
+                  "title": "git pull",
+                  "tone": "neutral",
+                  "items": [
+                    "Récupère les commits distants",
+                    "Les merge avec les tiens",
+                    "Peut créer un commit de merge « Merge branch… »"
+                  ]
+                },
+                {
+                  "title": "git pull --rebase",
+                  "tone": "ok",
+                  "items": [
+                    "Récupère les commits distants",
+                    "Rejoue tes commits locaux par-dessus",
+                    "Historique en ligne droite, plus lisible"
+                  ]
+                }
+              ]
+            },
+            {
+              "callout": "Pour que `git pull` fasse toujours un rebase : `git config --global pull.rebase true`.",
+              "tone": "tip"
+            },
+            {
+              "try": {
+                "task": "Copie sur ta machine le dépôt `https://github.com/lampas-ai/demo.git`.",
+                "answers": [
+                  "git clone https://github.com/lampas-ai/demo.git"
+                ],
+                "hint": "La commande qui *clone* un dépôt, suivie de son URL.",
+                "explain": "Git crée un dossier `demo` avec tout le projet et son historique, et le relie déjà au dépôt distant sous le nom `origin`."
+              }
+            }
+          ],
+          "nav": "Les commandes"
+        },
+        {
+          "id": "exemple-github",
+          "title": "Exemple : publier un projet sur GitHub",
+          "blocks": [
+            {
+              "p": "Sur GitHub, crée un dépôt vide nommé `mon-projet`, puis dans ton terminal :"
+            },
+            {
+              "terminal": [
+                {
+                  "cmd": "git branch -M main"
+                },
+                {
+                  "cmd": "git remote add origin git@github.com:ton-compte/mon-projet.git"
+                },
+                {
+                  "cmd": "git push -u origin main"
+                }
+              ]
+            },
+            {
+              "ul": [
+                "`git branch -M main` renomme la branche courante en `main`",
+                "L'adresse `git@github.com:…` utilise SSH, une connexion sécurisée par une clé que tu ajoutes une fois dans ton compte GitHub. Teste-la avec `ssh -T git@github.com`",
+                "Pour débuter, l'adresse HTTPS proposée par GitHub est plus simple : Git te demande juste de te connecter"
+              ]
+            },
+            {
+              "try": {
+                "task": "Envoie ta branche `main` vers `origin` pour la première fois, en mémorisant le lien.",
+                "answers": [
+                  "git push -u origin main",
+                  "git push --set-upstream origin main"
+                ],
+                "hint": "`git push`, l'option `-u`, puis le dépôt distant et la branche.",
+                "explain": "Grâce à `-u`, les prochains envois se feront avec un simple `git push`."
+              }
+            }
+          ],
+          "nav": "Publier sur GitHub"
+        },
+        {
+          "id": "push-refuse",
+          "title": "Problème classique : le push est refusé",
+          "blocks": [
+            {
+              "terminal": [
+                {
+                  "cmd": "git push"
+                },
+                {
+                  "out": "! [rejected]  main -> main (fetch first)\nerror: failed to push some refs\nhint: Updates were rejected because the remote contains work that you do not have locally."
+                }
+              ]
+            },
+            {
+              "p": "Le dépôt distant contient des commits que tu n'as pas encore, par exemple ceux d'une collègue. Git refuse d'écraser son travail."
+            },
+            {
+              "diagram": "push-rejected"
+            },
+            {
+              "steps": [
+                "Récupère son travail et rejoue tes commits par-dessus → `git pull --rebase origin main`",
+                "Résous les conflits s'il y en a",
+                "Envoie à nouveau → `git push`"
+              ]
+            },
+            {
+              "takeaways": [
+                "`git clone` copie un dépôt, `git push` envoie, `git pull` récupère",
+                "`origin` est le nom habituel du dépôt distant",
+                "Un push refusé se règle avec `git pull --rebase`, jamais avec un `--force` à l'aveugle"
+              ]
+            }
+          ],
+          "nav": "Push refusé"
+        },
+        {
+          "id": "quiz-distant",
+          "kind": "quiz",
+          "title": "Quiz : Dépôt distant",
+          "questions": [
+            {
+              "q": "Que désigne `origin` dans `git push origin main` ?",
+              "options": [
+                "La première branche du projet",
+                "Le nom local donné au dépôt distant",
+                "Le tout premier commit",
+                "L'auteur du dépôt"
+              ],
+              "answer": [
+                1
+              ],
+              "explanation": "`origin` est le nom, par convention, du dépôt distant ajouté avec `git remote add` ou créé par `git clone`."
+            },
+            {
+              "q": "Votre `git push` est refusé car le dépôt distant contient des commits que vous n'avez pas. Que faites-vous ?",
+              "options": [
+                "`git pull --rebase origin main`, puis `git push`",
+                "`git push --force` sans réfléchir",
+                "`git init` pour recommencer",
+                "Supprimer le dépôt distant"
+              ],
+              "answer": [
+                0
+              ],
+              "explanation": "Il faut d'abord intégrer le travail distant. Un `--force` écraserait les commits de vos collègues."
+            },
+            {
+              "q": "Quelle est la différence entre `git pull` et `git pull --rebase` ?",
+              "options": [
+                "Aucune, ce sont deux noms pour la même commande",
+                "`--rebase` supprime vos commits locaux",
+                "`--rebase` envoie vos commits sur le dépôt distant",
+                "`--rebase` rejoue vos commits locaux après les commits distants, sans commit de merge"
+              ],
+              "answer": [
+                3
+              ],
+              "explanation": "Les deux récupèrent le travail distant. `git pull` le merge (parfois avec un commit de merge), `git pull --rebase` place vos commits après, pour un historique en ligne droite."
+            }
+          ],
+          "nav": "Quiz"
+        }
+      ]
+    },
+    {
+      "id": "branches",
+      "title": "Branches et merge",
+      "steps": [
+        {
+          "id": "vocabulaire",
+          "title": "Commits, HEAD, branches et tags",
+          "blocks": [
+            {
+              "goals": [
+                "Comprendre commits, branches, HEAD et tags",
+                "Créer une branche, la merger et la supprimer",
+                "Résoudre un conflit"
+              ]
+            },
+            {
+              "diagram": "commit-graph"
+            },
+            {
+              "ul": [
+                "Chaque **commit** pointe vers son parent : c'est ce qui forme l'historique",
+                "Une **branche** (`main`, `feature/login`…) est une étiquette qui avance à chaque commit",
+                "Un **merge** réunit le travail d'une branche dans une autre (en français, on parle de *fusion*)",
+                "**HEAD** indique où tu te trouves en ce moment",
+                "Un **tag** (`v1.0`) marque une version précise, par exemple une mise en production"
+              ]
+            }
+          ],
+          "nav": "Le vocabulaire"
+        },
+        {
+          "id": "commandes-branches",
+          "title": "Les commandes des branches",
+          "blocks": [
+            {
+              "cmds": [
+                {
+                  "cmd": "git branch",
+                  "desc": "Liste les branches. La branche courante est marquée d'un `*`"
+                },
+                {
+                  "cmd": "git switch -c feature/login",
+                  "desc": "Crée une branche et bascule dessus (ancienne syntaxe : `git checkout -b`)"
+                },
+                {
+                  "cmd": "git switch main",
+                  "desc": "Revient sur la branche `main`"
+                },
+                {
+                  "cmd": "git merge feature/login",
+                  "desc": "Merge `feature/login` dans la branche courante"
+                },
+                {
+                  "cmd": "git branch -d feature/login",
+                  "desc": "Supprime la branche une fois mergée"
+                }
+              ]
+            },
+            {
+              "try": {
+                "task": "Crée la branche `feature/menu` et bascule dessus, en une seule commande.",
+                "answers": [
+                  "git switch -c feature/menu",
+                  "git checkout -b feature/menu"
+                ],
+                "hint": "`git switch` avec l'option qui *crée* la branche.",
+                "explain": "Tu es maintenant sur `feature/menu`. `main` ne bouge pas tant que tu ne merges pas."
+              }
+            }
+          ],
+          "nav": "Les commandes"
+        },
+        {
+          "id": "exemple-branche",
+          "title": "Exemple : développer une fonctionnalité dans une branche",
+          "blocks": [
+            {
+              "terminal": [
+                {
+                  "cmd": "git switch -c feature/contact"
+                },
+                {
+                  "out": "Switched to a new branch 'feature/contact'"
+                },
+                {
+                  "cmd": "git add contact.html"
+                },
+                {
+                  "cmd": "git commit -m \"Ajoute la page contact\""
+                },
+                {
+                  "cmd": "git switch main"
+                },
+                {
+                  "cmd": "git merge feature/contact"
+                },
+                {
+                  "out": "Fast-forward\n contact.html | 12 ++++++++++++"
+                },
+                {
+                  "cmd": "git branch -d feature/contact"
+                }
+              ]
+            },
+            {
+              "diagram": "branch-story"
+            },
+            {
+              "p": "`main` reste stable pendant que tu travailles. Tu ne merges que quand la fonctionnalité est prête."
+            },
+            {
+              "try": {
+                "task": "Tu es sur `main`. Merge la branche `feature/menu`.",
+                "answers": [
+                  "git merge feature/menu"
+                ],
+                "hint": "La commande de merge, suivie du nom de la branche à intégrer.",
+                "explain": "Les commits de `feature/menu` font maintenant partie de `main`. Tu peux supprimer la branche avec `git branch -d feature/menu`."
+              }
+            },
+            {
+              "p": "« Fast-forward » : `main` n'avait pas bougé depuis la création de ta branche, Git a simplement avancé `main` jusqu'à ton dernier commit."
+            }
+          ],
+          "nav": "En pratique"
+        },
+        {
+          "id": "conflits",
+          "title": "Les conflits",
+          "blocks": [
+            {
+              "p": "Un conflit apparaît quand deux branches modifient **les mêmes lignes** d'un fichier. Git ne peut pas choisir à ta place, il marque la zone :"
+            },
+            {
+              "code": "<<<<<<< HEAD\n<h1>Bienvenue</h1>\n=======\n<h1>Bienvenue sur notre site</h1>\n>>>>>>> feature/accueil",
+              "title": "index.html"
+            },
+            {
+              "steps": [
+                "Ouvre le fichier et garde la bonne version (ou un mélange des deux)",
+                "Supprime les marqueurs `<<<<<<<`, `=======` et `>>>>>>>`",
+                "Enregistre le résultat → `git add index.html` → `git commit`"
+              ]
+            },
+            {
+              "p": "Un conflit peut aussi apparaître pendant un `git pull` ou un `git pull --rebase`. Pendant un rebase : corrige le fichier → `git add index.html` → `git rebase --continue`. Pour tout annuler et revenir à l'état d'avant : `git rebase --abort`."
+            },
+            {
+              "callout": "Un éditeur comme VS Code affiche les conflits avec des boutons « Accepter » : c'est plus confortable.",
+              "tone": "tip"
+            },
+            {
+              "takeaways": [
+                "Une branche par sujet, `main` reste stable",
+                "`git switch -c` crée une branche, `git merge` l'intègre à `main`",
+                "Un conflit se résout à la main, puis `git add` et `git commit`"
+              ]
+            }
+          ],
+          "nav": "Les conflits"
+        },
+        {
+          "id": "quiz-branches",
+          "kind": "quiz",
+          "title": "Quiz : Branches et merge",
+          "questions": [
+            {
+              "q": "Quelle commande crée une branche `feature/menu` et bascule dessus ?",
+              "options": [
+                "`git branch feature/menu`",
+                "`git merge feature/menu`",
+                "`git switch -c feature/menu`",
+                "`git switch feature/menu --delete`"
+              ],
+              "answer": [
+                2
+              ],
+              "explanation": "`git switch -c` crée la branche et bascule dessus. `git branch feature/menu` la crée sans changer de branche. L'ancienne syntaxe `git checkout -b feature/menu` fait la même chose."
+            },
+            {
+              "q": "Que désigne HEAD ?",
+              "options": [
+                "Le premier commit du projet",
+                "Le dépôt distant",
+                "La branche main, toujours",
+                "La position actuelle dans l'historique, en général la branche courante"
+              ],
+              "answer": [
+                3
+              ],
+              "explanation": "HEAD pointe vers l'endroit où l'on travaille : la branche courante, ou un commit précis si l'on s'y est placé directement."
+            },
+            {
+              "q": "Quand un conflit de merge se produit-il ?",
+              "options": [
+                "Dès que deux branches existent",
+                "Quand on crée un tag",
+                "Quand deux branches modifient les mêmes lignes d'un même fichier",
+                "À chaque git push"
+              ],
+              "answer": [
+                2
+              ],
+              "explanation": "Git merge seul les modifications sur des parties différentes. Il ne demande d'arbitrer que lorsque les mêmes lignes ont changé des deux côtés."
+            }
+          ],
+          "nav": "Quiz"
+        }
+      ]
+    },
+    {
+      "id": "avance",
+      "title": "Git avancé",
+      "steps": [
+        {
+          "id": "stash",
+          "title": "Mettre son travail de côté : git stash",
+          "blocks": [
+            {
+              "goals": [
+                "Mettre ton travail de côté",
+                "Choisir entre merge et rebase",
+                "Revenir en arrière sans rien casser",
+                "Marquer une version avec un tag"
+              ]
+            },
+            {
+              "p": "Tu es au milieu d'une modification et tu dois corriger un bug urgent sur `main` ? Mets ton travail en pause :"
+            },
+            {
+              "diagram": "stash-drawer"
+            },
+            {
+              "terminal": [
+                {
+                  "cmd": "git stash"
+                },
+                {
+                  "out": "Saved working directory and index state WIP on feature/contact"
+                },
+                {
+                  "cmd": "git switch main"
+                },
+                {
+                  "cmd": "# … tu corriges le bug, tu commites …"
+                },
+                {
+                  "cmd": "git switch feature/contact"
+                },
+                {
+                  "cmd": "git stash pop"
+                }
+              ]
+            },
+            {
+              "ul": [
+                "`git stash list` affiche les travaux mis de côté",
+                "`git stash pop` les réapplique et les retire de la liste",
+                "*WIP*, dans le message, veut dire *work in progress* : travail en cours"
+              ]
+            },
+            {
+              "try": {
+                "task": "Tu as mis ton travail de côté. Réapplique-le.",
+                "answers": [
+                  "git stash pop",
+                  "git stash apply"
+                ],
+                "hint": "Une sous-commande de `git stash` qui *ressort* le travail.",
+                "explain": "`pop` réapplique les modifications et les retire de la liste. `apply` les réapplique en les gardant dans la liste."
+              }
+            }
+          ],
+          "nav": "Mettre de côté"
+        },
+        {
+          "id": "rebase",
+          "title": "Merge ou rebase",
+          "blocks": [
+            {
+              "diagram": "merge-vs-rebase"
+            },
+            {
+              "compare": [
+                {
+                  "title": "git merge main",
+                  "tone": "neutral",
+                  "items": [
+                    "Crée un commit de merge",
+                    "Conserve l'historique tel qu'il s'est passé",
+                    "Sans risque sur une branche partagée"
+                  ]
+                },
+                {
+                  "title": "git rebase main",
+                  "tone": "neutral",
+                  "items": [
+                    "Rejoue tes commits par-dessus `main`",
+                    "Donne un historique linéaire, plus lisible",
+                    "Réécrit tes commits : ne l'utilise pas sur une branche déjà partagée"
+                  ]
+                }
+              ]
+            },
+            {
+              "p": "`git pull --rebase` applique la même idée avec le dépôt distant : tes commits passent après ceux de tes collègues."
+            },
+            {
+              "reveal": {
+                "q": "Ta collègue a déjà récupéré ta branche `feature/export`. Tu peux encore la rebaser ?",
+                "a": "Mieux vaut éviter : le rebase remplace tes commits par de nouveaux. Sa copie ne correspondrait plus à la tienne. Dans ce cas, utilise `git merge`."
+              }
+            }
+          ],
+          "nav": "Merge ou rebase"
+        },
+        {
+          "id": "revenir",
+          "title": "Revenir en arrière",
+          "blocks": [
+            {
+              "cmds": [
+                {
+                  "cmd": "git restore fichier.txt",
+                  "desc": "Annule les modifications non indexées d'un fichier"
+                },
+                {
+                  "cmd": "git switch --detach HEAD~2",
+                  "desc": "Consulte le projet tel qu'il était deux commits plus tôt (`HEAD~2` = deux commits avant HEAD). Tu n'es alors sur aucune branche. `git switch main` pour revenir"
+                },
+                {
+                  "cmd": "git revert HEAD",
+                  "desc": "Crée un nouveau commit qui annule le dernier. Sans risque, même sur une branche partagée"
+                },
+                {
+                  "cmd": "git reset --hard HEAD~1",
+                  "desc": "Supprime le dernier commit **et** toutes les modifications non enregistrées"
+                }
+              ]
+            },
+            {
+              "diagram": "revert-reset"
+            },
+            {
+              "try": {
+                "task": "Annule le dernier commit d'une branche partagée, sans réécrire l'historique.",
+                "answers": [
+                  "git revert HEAD"
+                ],
+                "hint": "La commande qui crée un commit *inverse*, appliquée au dernier commit (`HEAD`).",
+                "explain": "Un nouveau commit annule les changements du précédent. L'historique partagé reste intact pour tes collègues."
+              }
+            },
+            {
+              "callout": "`git reset --hard` efface ton travail non commité, sans corbeille. Sur une branche partagée, préfère `git revert`.",
+              "tone": "warn"
+            }
+          ],
+          "nav": "Revenir en arrière"
+        },
+        {
+          "id": "tags",
+          "title": "Marquer une version : les tags",
+          "blocks": [
+            {
+              "terminal": [
+                {
+                  "cmd": "git tag v1.0"
+                },
+                {
+                  "cmd": "git push origin v1.0"
+                },
+                {
+                  "cmd": "git tag"
+                },
+                {
+                  "out": "v1.0"
+                }
+              ]
+            },
+            {
+              "p": "Un tag sert de repère durable : la version livrée au client, la version présentée en soutenance…"
+            },
+            {
+              "takeaways": [
+                "`git stash` met de côté, `git stash pop` reprend",
+                "`git revert` annule sans danger, `git reset --hard` efface",
+                "Ne rebase pas une branche déjà partagée"
+              ]
+            }
+          ],
+          "nav": "Les tags"
+        },
+        {
+          "id": "quiz-avance",
+          "kind": "quiz",
+          "title": "Quiz : Git avancé",
+          "questions": [
+            {
+              "q": "Vous devez changer de branche mais votre travail n'est pas prêt à être commité. Quelle commande utilisez-vous ?",
+              "options": [
+                "`git stash`",
+                "`git reset --hard`",
+                "`git revert`",
+                "`git tag`"
+              ],
+              "answer": [
+                0
+              ],
+              "explanation": "`git stash` met les modifications de côté. `git stash pop` les réapplique plus tard."
+            },
+            {
+              "q": "Quelle commande annule le dernier commit d'une branche partagée sans réécrire l'historique ?",
+              "options": [
+                "`git reset --hard HEAD~1`",
+                "`git revert HEAD`",
+                "`git rebase main`",
+                "`git stash`"
+              ],
+              "answer": [
+                1
+              ],
+              "explanation": "`git revert` ajoute un commit inverse : l'historique partagé n'est pas modifié, donc personne n'est gêné."
+            },
+            {
+              "q": "Pourquoi éviter `git rebase` sur une branche déjà partagée ?",
+              "options": [
+                "Parce qu'il supprime la branche",
+                "Parce qu'il est plus lent que merge",
+                "Parce qu'il réécrit les commits, ce qui désynchronise les copies des collègues",
+                "Parce qu'il ne fonctionne pas avec GitHub"
+              ],
+              "answer": [
+                2
+              ],
+              "explanation": "Un rebase crée de nouveaux commits à la place des anciens. Ceux qui avaient récupéré les anciens se retrouvent avec un historique différent."
+            }
+          ],
+          "nav": "Quiz"
+        }
+      ]
+    },
+    {
+      "id": "pratique",
+      "title": "Bonnes pratiques et TP",
+      "steps": [
+        {
+          "id": "bonnes-pratiques",
+          "title": "Les bonnes pratiques",
+          "blocks": [
+            {
+              "goals": [
+                "Adopter les bonnes habitudes",
+                "Mettre tout en pratique dans un TP à deux"
+              ]
+            },
+            {
+              "cards": [
+                {
+                  "title": "Des commits atomiques",
+                  "text": "Un commit = une seule modification logique. Plus facile à relire et à annuler."
+                },
+                {
+                  "title": "Des messages clairs",
+                  "text": "Dis ce que fait le commit : « Corrige le calcul de la TVA », pas « modifs »."
+                },
+                {
+                  "title": "Une branche par sujet",
+                  "text": "`feature/…` pour une fonctionnalité, `fix/…` pour une correction. `main` reste stable."
+                },
+                {
+                  "title": "Un .gitignore",
+                  "text": "Exclus ce qui ne doit pas être versionné : `node_modules/`, `.env`, fichiers de données lourds."
+                }
+              ]
+            },
+            {
+              "p": "Pour aller plus loin : la convention *Conventional Commits* (`feat: …`, `fix: …`) et les workflows *GitHub Flow* ou *Git Flow*."
+            }
+          ],
+          "nav": "Bonnes pratiques"
+        },
+        {
+          "id": "tp",
+          "title": "TP 1/2 : ton projet et son double",
+          "nav": "TP, partie 1",
+          "blocks": [
+            {
+              "p": "Pas besoin de binôme pour ce TP. Deux dossiers sur ton ordinateur vont jouer le rôle de deux personnes : chacun est une copie complète du projet, reliée au même dépôt distant, exactement comme l'ordinateur d'une collègue."
+            },
+            {
+              "diagram": "two-folders"
+            },
+            {
+              "steps": [
+                "Crée ton projet et fais ton premier commit → `mkdir tp-git && cd tp-git` → `git init` → crée un `README.md` → `git add README.md` → `git commit -m \"Premier commit\"`",
+                "Sur GitHub, crée un dépôt **vide** (sans README) → `git remote add origin <URL>` → `git push -u origin main`",
+                "Remonte d'un dossier et clone le dépôt sous un autre nom → `cd ..` → `git clone <URL> tp-git-copie`"
+              ]
+            },
+            {
+              "callout": "Tu as maintenant deux dossiers qui gèrent le même projet. Avec une vraie équipe, c'est pareil : chacun a simplement son dossier sur son propre ordinateur.",
+              "tone": "tip"
+            }
+          ]
+        },
+        {
+          "id": "tp-2",
+          "title": "TP 2/2 : collaborer avec toi-même",
+          "nav": "TP, partie 2",
+          "blocks": [
+            {
+              "steps": [
+                "Dans `tp-git-copie`, crée une branche et ajoute un fichier → `git switch -c feature/contact` → crée `contact.md` → `git add contact.md` → `git commit`",
+                "Pousse la branche → `git push -u origin feature/contact`",
+                "Sur GitHub, ouvre une *pull request* de `feature/contact` vers `main` → relis-la → merge-la",
+                "Reviens dans `tp-git` et récupère le travail de ta « collègue » → `git pull`. Le fichier `contact.md` apparaît",
+                "Provoque un conflit → modifie la même ligne du `README.md` dans les deux dossiers → commite de chaque côté",
+                "Résous-le → `git push` depuis `tp-git-copie` → `git pull --rebase` dans `tp-git` → corrige le fichier → `git add README.md` → `git rebase --continue` → `git push`"
+              ]
+            },
+            {
+              "callout": "Perdu ? Lance `git status` : Git dit où tu en es et quoi faire ensuite. `git log --oneline --graph --all` dessine l'historique avec toutes les branches.",
+              "tone": "tip"
+            },
+            {
+              "reveal": {
+                "q": "Pourquoi `git pull` dans `tp-git` récupère-t-il le travail fait dans l'autre dossier ?",
+                "a": "Les deux dossiers ne se parlent pas directement : ils passent par le dépôt distant. `tp-git-copie` y a poussé ses commits, et `tp-git` les y récupère. C'est exactement ce qui se passe entre deux ordinateurs."
+              }
+            }
+          ]
+        },
+        {
+          "id": "resume",
+          "title": "En résumé",
+          "blocks": [
+            {
+              "takeaways": [
+                "Git historise ton projet : chaque commit est une version à laquelle tu peux revenir",
+                "Le cycle de base : modifier → `git add` → `git commit`",
+                "`git push` et `git pull` synchronisent ton dépôt avec le dépôt distant",
+                "Les branches permettent de travailler en parallèle, `git merge` les réunit",
+                "Deux familles de VCS : centralisé (SVN, la méthode historique) et décentralisé (Git, la méthode actuelle)"
+              ]
+            }
+          ],
+          "nav": "En résumé"
+        },
+        {
+          "id": "quiz-final",
+          "kind": "quiz",
+          "title": "Quiz final",
+          "questions": [
+            {
+              "q": "Quelle est la bonne définition d'un commit ?",
+              "options": [
+                "Une version enregistrée du projet dans l'historique, avec un message et un auteur",
+                "Une copie de sauvegarde envoyée sur GitHub",
+                "Une branche temporaire",
+                "Un fichier de configuration"
+              ],
+              "answer": [
+                0
+              ],
+              "explanation": "Un commit est une version du projet, identifiée par une empreinte, avec son auteur, sa date et son message."
+            },
+            {
+              "q": "Quels fichiers devraient en général figurer dans un `.gitignore` ?",
+              "options": [
+                "Le dossier `node_modules/`",
+                "Le fichier `README.md`",
+                "Le fichier `.env` contenant des mots de passe",
+                "Le code source principal"
+              ],
+              "answer": [
+                0,
+                2
+              ],
+              "explanation": "On exclut ce qui se régénère (dépendances) et ce qui est secret (identifiants). Le code et la documentation, eux, doivent être versionnés."
+            },
+            {
+              "q": "Vous voulez récupérer les modifications de vos collègues sur la branche `main` du dépôt distant. Quelle commande utilisez-vous ?",
+              "options": [
+                "`git push origin main`",
+                "`git pull origin main`",
+                "`git commit -m \"pull\"`",
+                "`git init`"
+              ],
+              "answer": [
+                1
+              ],
+              "explanation": "`git pull` récupère les commits distants et les intègre à votre branche. `git push` fait l'inverse."
+            }
+          ],
+          "nav": "Quiz final"
+        }
+      ]
+    }
+  ]
+}

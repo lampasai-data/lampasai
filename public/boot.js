@@ -27,5 +27,7 @@ try {
       "",
       window.location.pathname.slice(0, -1) + decoded + window.location.hash
     );
+    // The file served is the home page's: its static text isn't this page's, so it isn't shown.
+    document.documentElement.dataset.redirected = "";
   }
 })();

@@ -14,7 +14,7 @@ import { CERT_LOGOS } from "../data/certLogos";
 import { GOAL_RATIO } from "../lib/goals";
 import BackLink from "../components/BackLink";
 import AuthPanel from "../components/AuthPanel";
-import lampasLogo from "../assets/Logo_Lampas_AI_flavicon.png";
+import lampasLogo from "../assets/lampas-badge.webp";
 import Avatar from "../components/Avatar";
 import { accentOf } from "../lib/certAccent";
 import { USER_T } from "../userAreaI18n";
@@ -295,7 +295,7 @@ export default function CertificationLeaderboard() {
                 type="button"
                 onClick={() => setPeriod(p)}
                 className={`rounded-full px-4 py-1.5 text-xs font-semibold transition ${
-                  period === p ? "brand-gradient text-white shadow-sm" : "text-muted hover:text-ink"
+                  period === p ? "brand-gradient text-white" : "text-muted hover:text-ink"
                 }`}
               >
                 {p === "week" ? t.quiz.leaderboardWeek : t.quiz.leaderboardMonth}
