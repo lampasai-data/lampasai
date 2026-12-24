@@ -230,6 +230,8 @@ function preloads(path) {
     (chunk.imports ?? []).forEach(visit);
   };
   visit(source);
+  // The Academy opens on the courses, whose files it reads at once.
+  if (frOf(path) === "/formations") ["git", "linux", "power-bi"].forEach((c) => visit(`src/data/courses/${c}.json`));
   return [...files].filter((f) => !html.includes(f)).map((f) => `<link rel="modulepreload" crossorigin href="/${f}" />`);
 }
 

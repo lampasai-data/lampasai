@@ -28,6 +28,11 @@ export function localePath(path: string, lang: Lang): string {
   return lang === "en" ? (toEnPath(path) ?? path) : path;
 }
 
+/** The Academy page opens on the courses; this one opens its Certifications tab. */
+export function certificationsPath(lang: Lang): string {
+  return `${localePath("/formations", lang)}?onglet=certifications`;
+}
+
 // Keeps the language and the URL in step:
 // - opening an /en page switches the interface to English;
 // - flipping the FR/EN switch moves to the matching URL (/en prefix added or

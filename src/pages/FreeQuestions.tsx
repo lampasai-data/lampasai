@@ -3,7 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { loadQuestions } from "../lib/quizData";
 import { useLanguage, type Lang } from "../i18n";
 import { localize } from "../lib/i18nText";
-import { localePath } from "../lib/localePath";
+import { certificationsPath, localePath } from "../lib/localePath";
 import { EXAM_QUESTION_COUNTS } from "../data/certificationDomains";
 import { CERT_LOGOS } from "../data/certLogos";
 import BackLink from "../components/BackLink";
@@ -135,7 +135,7 @@ export default function FreeQuestions() {
   if (!cert) {
     return (
       <section className="mx-auto max-w-3xl px-6 pt-10 pb-24">
-        <BackLink to={localePath("/formations", lang)} label={t.back} />
+        <BackLink to={certificationsPath(lang)} label={t.back} />
         <p className="mt-8 text-muted">{t.notFound}</p>
       </section>
     );
@@ -154,7 +154,7 @@ export default function FreeQuestions() {
 
   return (
     <section className="mx-auto max-w-3xl px-6 pt-10 pb-24">
-      <BackLink to={localePath("/formations", lang)} label={t.back} />
+      <BackLink to={certificationsPath(lang)} label={t.back} />
       <div className="mt-6 flex items-center gap-3">
         {CERT_LOGOS[slug] && <img src={CERT_LOGOS[slug]} alt="" className="h-9 w-9 object-contain" />}
         <h1 className="font-display text-2xl font-semibold text-ink sm:text-3xl">{t.h1(cert.code)}</h1>

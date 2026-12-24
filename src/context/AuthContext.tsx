@@ -14,7 +14,7 @@ import { supabase, isSupabaseConfigured } from "../lib/supabase";
 import { mapAuthError, validatePassword, getAlreadyRegisteredMessage } from "../lib/authErrors";
 import { useLanguage } from "../i18n";
 import { classCodeFromPath, takePendingClass } from "../lib/classes";
-import { localePath } from "../lib/localePath";
+import { certificationsPath, localePath } from "../lib/localePath";
 
 const PENDING_UPGRADE_KEY = "lampasai_pending_upgrade_slug";
 export const HAS_LOGGED_IN_KEY = "lampasai_has_logged_in_before";
@@ -292,7 +292,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         // way, dismissing the modal without completing anything leaves them
         // somewhere useful instead of stuck looking at a "choose your mode"
         // dead end for a certification they still can't access.
-        navigate("/formations");
+        navigate(certificationsPath(lang));
         return;
       }
       // New student back from the confirmation e-mail: on to their class.

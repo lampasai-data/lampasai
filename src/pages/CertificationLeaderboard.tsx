@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../i18n";
+import { certificationsPath } from "../lib/localePath";
 import { formatNumber, localize } from "../lib/i18nText";
 import {
   listCertifications,
@@ -255,7 +256,7 @@ export default function CertificationLeaderboard() {
   if (!user) {
     return (
       <section className="mx-auto max-w-md px-6 pt-10 pb-24">
-        <BackLink to="/formations" label={backLabel} />
+        <BackLink to={certificationsPath(lang)} label={backLabel} />
         <h1 className="mt-6 font-display text-2xl font-semibold text-ink">{t.quiz.leaderboardTitle}</h1>
         <p className="mt-2 text-sm leading-relaxed text-muted">{t.quiz.leaderboardLoginRequired}</p>
         <div className="mt-6">
@@ -269,7 +270,7 @@ export default function CertificationLeaderboard() {
 
   return (
     <section className="mx-auto max-w-3xl px-6 pt-6 pb-24">
-      <BackLink to="/formations" label={backLabel} />
+      <BackLink to={certificationsPath(lang)} label={backLabel} />
 
       {/* Header: certification accent, title, period and goal. */}
       <div

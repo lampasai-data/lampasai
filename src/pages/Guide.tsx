@@ -1,7 +1,7 @@
 import { Fragment, type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useLanguage } from "../i18n";
-import { localePath } from "../lib/localePath";
+import { certificationsPath, localePath } from "../lib/localePath";
 import { EXAM_QUESTION_COUNTS } from "../data/certificationDomains";
 import guides from "../data/guides.json";
 import seo from "../data/seoRoutes.json";
@@ -98,7 +98,7 @@ export default function Guide() {
   if (!guide || !page) {
     return (
       <section className="mx-auto max-w-3xl px-6 pt-10 pb-24">
-        <BackLink to={localePath("/formations", lang)} label={t.back} />
+        <BackLink to={certificationsPath(lang)} label={t.back} />
         <p className="mt-8 text-muted">{t.notFound}</p>
       </section>
     );
@@ -107,7 +107,7 @@ export default function Guide() {
   const cert = GUIDE_CERT[slug];
   return (
     <article className="mx-auto max-w-4xl px-6 pt-10 pb-24">
-      <BackLink to={localePath("/formations", lang)} label={t.back} />
+      <BackLink to={certificationsPath(lang)} label={t.back} />
       <header className="mt-6 rounded-3xl border border-black/[0.06] bg-white px-6 py-6 sm:px-9 sm:py-7">
         <div className="flex items-center gap-3">
           {cert && CERT_LOGOS[cert] && (

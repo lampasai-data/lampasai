@@ -27,7 +27,6 @@ const T = {
   fr: {
     title: "Apprends les outils de la data",
     lead: "Tu lis, tu t'exerces, tu valides chaque notion par un quiz, puis tu termines par un TP.",
-    free: "Gratuit avec un compte.",
     start: "Commencer",
     resume: "Continuer",
     review: "Revoir",
@@ -39,7 +38,6 @@ const T = {
   en: {
     title: "Learn the tools of data",
     lead: "Read, practise, pass a quiz on each topic, then finish with a lab. Courses are in French.",
-    free: "Free with an account.",
     start: "Start",
     resume: "Continue",
     review: "Review",
@@ -133,7 +131,6 @@ export default function CourseCatalogue() {
       <h1 className="font-heading text-3xl text-ink md:text-4xl">{t.title}</h1>
       <p className="mt-2 max-w-2xl leading-relaxed text-muted">
         {t.lead}
-        {!user && ` ${t.free}`}
       </p>
       {!courses ? (
         <p className="mt-6 text-sm text-muted">{t.loading}</p>

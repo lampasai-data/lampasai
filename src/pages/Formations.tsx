@@ -36,13 +36,15 @@ const SM_COL_SPAN: Record<number, string> = { 2: "sm:col-span-2", 3: "sm:col-spa
 
 export default function Formations() {
   const [certs, setCerts] = useState<CertificationSummary[]>([]);
-  // The tab lives in the URL (?onglet=cours, ?onglet=tarifs), so a link can open
-  // it and a checkout return (?checkout=success) always lands on the dashboard.
+  // The tab lives in the URL (?onglet=certifications, ?onglet=tarifs) and the
+  // courses open by default. A checkout return (?checkout=...) always lands on
+  // the certifications: that is what was just paid for.
   const [params, setParams] = useSearchParams();
   const onglet = params.get("onglet");
-  const tab: Tab = onglet === "cours" ? "formations" : onglet === "tarifs" ? "pricing" : "certifications";
+  const tab: Tab =
+    onglet === "tarifs" ? "pricing" : onglet === "certifications" || params.has("checkout") ? "certifications" : "formations";
   function setTab(next: Tab) {
-    setParams(next === "formations" ? { onglet: "cours" } : next === "pricing" ? { onglet: "tarifs" } : {}, { replace: true });
+    setParams(next === "certifications" ? { onglet: "certifications" } : next === "pricing" ? { onglet: "tarifs" } : {}, { replace: true });
   }
   const [downloadingSlug, setDownloadingSlug] = useState<string | null>(null);
   const [pricingSlug, setPricingSlug] = useState<string>("power-bi");

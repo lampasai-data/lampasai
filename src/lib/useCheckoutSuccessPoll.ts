@@ -25,17 +25,23 @@ export function useCheckoutSuccessPoll(
     let attempts = 0;
     const interval = setInterval(async () => {
       attempts += 1;
+      const last = attempts >= POLL_ATTEMPTS;
+      if (last) clearInterval(interval);
       onTick(await getPurchasedCertificationIds(user.id));
-      if (attempts >= POLL_ATTEMPTS) clearInterval(interval);
+      if (!last) return;
+      // Only now: this effect depends on the parameter, so removing it earlier
+      // cancelled the polling before its first tick.
+      setSearchParams(
+        (prev) => {
+          const next = new URLSearchParams(prev);
+          next.delete("checkout");
+          // On the Academy page, stay on the certifications tab.
+          if (/\/formations\/?$/.test(window.location.pathname)) next.set("onglet", "certifications");
+          return next;
+        },
+        { replace: true }
+      );
     }, POLL_INTERVAL_MS);
-    setSearchParams(
-      (prev) => {
-        const next = new URLSearchParams(prev);
-        next.delete("checkout");
-        return next;
-      },
-      { replace: true }
-    );
     return () => clearInterval(interval);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, checkoutParam]);

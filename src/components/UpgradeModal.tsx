@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "motion/react";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../i18n";
+import { certificationsPath } from "../lib/localePath";
 import { localize } from "../lib/i18nText";
 import {
   createCheckoutSession,
@@ -157,7 +158,7 @@ export default function UpgradeModal() {
       // Give them a moment to read the confirmation first.
       setTimeout(() => {
         closeUpgradeModal();
-        navigate("/formations");
+        navigate(certificationsPath(lang));
       }, 1400);
     } catch (err) {
       setVoucherStatus("error");

@@ -17,6 +17,7 @@ import { useCheckoutSuccessPoll } from "../lib/useCheckoutSuccessPoll";
 import type { LocalizedText, Question } from "../data/types";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../i18n";
+import { certificationsPath } from "../lib/localePath";
 import { formatNumber, localize } from "../lib/i18nText";
 import { FREE_QUESTION_LIMIT } from "../lib/freeQuota";
 import { GOAL_RATIO, getOfficialPass } from "../lib/goals";
@@ -1196,7 +1197,7 @@ export default function CertificationQuiz() {
     return (
       <>
         <section className="mx-auto max-w-3xl px-6 pt-10 pb-24">
-          <BackLink to="/formations" label={backLabel} />
+          <BackLink to={certificationsPath(lang)} label={backLabel} />
           <div className="mt-6 flex items-center gap-3">
             <img src={CERT_LOGOS[slug] ?? lampasLogo} alt="" className="h-9 w-9 object-contain" />
             <h1 className="font-display text-2xl font-semibold text-ink">
@@ -1227,7 +1228,7 @@ export default function CertificationQuiz() {
 
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 px-4 backdrop-blur-sm"
-          onClick={() => navigate("/formations")}
+          onClick={() => navigate(certificationsPath(lang))}
         >
           <div
             onClick={(e) => e.stopPropagation()}
@@ -1239,7 +1240,7 @@ export default function CertificationQuiz() {
             >
               <button
                 type="button"
-                onClick={() => navigate("/formations")}
+                onClick={() => navigate(certificationsPath(lang))}
                 aria-label={backLabel}
                 className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full border border-black/10 bg-white text-ink shadow-sm transition hover:bg-black/[0.03]"
               >
@@ -1293,7 +1294,7 @@ export default function CertificationQuiz() {
     return (
       <>
         <section className="mx-auto max-w-3xl px-6 pt-10 pb-24">
-          <BackLink to="/formations" label={backLabel} />
+          <BackLink to={certificationsPath(lang)} label={backLabel} />
           <h1 className="mt-6 font-display text-2xl font-semibold text-ink">
             {t.quiz.modeSelectTitle}
           </h1>
@@ -1476,7 +1477,7 @@ export default function CertificationQuiz() {
             inside the p-10 padding it was inset twice over, and it cost the card
             a full row of height for a control that isn't part of the result. */}
         <div className="mb-4 text-left">
-          <BackLink to="/formations" label={backLabel} />
+          <BackLink to={certificationsPath(lang)} label={backLabel} />
         </div>
         {podiumRank !== null && (
           <div className="mb-4">
@@ -2068,7 +2069,7 @@ export default function CertificationQuiz() {
 
   return (
     <section className="mx-auto max-w-4xl px-6 pt-4 pb-24">
-      <BackLink to="/formations" label={backLabel} />
+      <BackLink to={certificationsPath(lang)} label={backLabel} />
 
       <div className="mt-4 flex w-full min-w-0 flex-wrap items-center justify-between gap-4 border-b border-black/[0.06] pb-3">
         <div className="flex min-w-0 items-center gap-2.5">
