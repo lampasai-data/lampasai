@@ -181,7 +181,7 @@ export const AUDIT_T: Record<Lang, AuditStrings> = {
           case "email_sent":
             return `${d.type === "promotion" ? "Promotion" : "Service"} · ${c.segment ?? d.segment} · ${num(d.sent)} envoyé(s) sur ${num(d.recipients)}${num(d.failed) ? `, ${num(d.failed)} échec(s)` : ""}`;
           case "email_test_sent":
-            return `Version ${d.language === "en" ? "anglaise" : "française"}, envoyé à toi`;
+            return `Version ${d.language === "en" ? "anglaise" : "française"}, envoyé à l'administrateur`;
           case "account_self_deleted":
             return `${num(d.answers)} réponse(s), ${num(d.exams)} examen(s)${d.had_paid_purchase ? ", avait un achat" : ""}`;
           case "accounts_deleted":
@@ -282,9 +282,9 @@ export const AUDIT_T: Record<Lang, AuditStrings> = {
           meaning:
             "Une table de la base n'a plus de sécurité par ligne (RLS) : toute personne qui connaît la clé publique du site pourrait la lire, voire la modifier.",
           steps: [
-            "Si ce n'est pas toi, réactive la protection tout de suite (alter table … enable row level security).",
-            "Regarde dans Supabase qui a touché à la base (Logs).",
-            "Si c'est une table de test que tu viens de créer, active la sécurité puis traite le signal.",
+            "Si le changement n'est pas voulu, réactiver la protection tout de suite (alter table … enable row level security).",
+            "Regarder dans Supabase qui a touché à la base (Logs).",
+            "Si c'est une table de test tout juste créée, activer la sécurité puis traiter le signal.",
           ],
           cause: { code: "RLS", reason: "Une protection de la base est coupée", tone: "danger" },
         },
@@ -293,9 +293,9 @@ export const AUDIT_T: Record<Lang, AuditStrings> = {
           meaning:
             "Un accès marqué payé n'a ni identifiant de vente Gumroad ni identifiant de paiement Stripe : il a peut-être été ajouté à la main dans la base.",
           steps: [
-            "Retrouve la personne dans Utilisateurs et compare avec les ventes de ton tableau Gumroad.",
-            "Ne retire aucun accès avant d'avoir vérifié : un client a pu vraiment payer.",
-            "Si c'est un accès offert volontairement, traite le signal avec une note.",
+            "Retrouver la personne dans Utilisateurs et comparer avec les ventes du tableau Gumroad.",
+            "Ne retirer aucun accès avant d'avoir vérifié : un client a pu vraiment payer.",
+            "Si c'est un accès offert volontairement, traiter le signal avec une note.",
           ],
           cause: { code: "Règle", reason: "Accès payant sans trace de paiement", tone: "danger" },
         },
@@ -304,9 +304,9 @@ export const AUDIT_T: Record<Lang, AuditStrings> = {
           meaning:
             "Un ping annonçait une vente, mais Gumroad ne la connaît pas quand on l'interroge : quelqu'un envoie peut-être de faux pings. Aucun accès n'a été accordé.",
           steps: [
-            "Ouvre Ventes Gumroad et regarde les événements en échec.",
-            "Si une vraie vente est concernée, lance le rattrapage pour la récupérer.",
-            "Sinon, c'est du bruit sans effet : rien n'est jamais accordé sur un ping non confirmé. Traite le signal.",
+            "Ouvrir Ventes Gumroad et regarder les événements en échec.",
+            "Si une vraie vente est concernée, lancer le rattrapage pour la récupérer.",
+            "Sinon, c'est du bruit sans effet : rien n'est jamais accordé sur un ping non confirmé. Traiter le signal.",
           ],
           cause: { code: "Gumroad", reason: "Vente annoncée mais introuvable chez Gumroad", tone: "amber" },
         },
@@ -314,8 +314,8 @@ export const AUDIT_T: Record<Lang, AuditStrings> = {
           title: "Rafale d'inscriptions",
           meaning: "Beaucoup de comptes ont été créés en une heure.",
           steps: [
-            "Regarde les derniers comptes dans Utilisateurs : adresses e-mail qui se ressemblent ?",
-            "Si ce sont de vraies inscriptions (une publication, un événement), traite le signal.",
+            "Regarder les derniers comptes dans Utilisateurs : adresses e-mail qui se ressemblent ?",
+            "Si ce sont de vraies inscriptions (une publication, un événement), traiter le signal.",
           ],
           cause: { code: "Inscr.", reason: "Beaucoup de comptes créés en peu de temps", tone: "amber" },
         },
@@ -323,9 +323,9 @@ export const AUDIT_T: Record<Lang, AuditStrings> = {
           title: "Voucher utilisé en rafale",
           meaning: "Un même voucher d'examen a été utilisé de nombreuses fois en une heure : le code a peut-être fuité.",
           steps: [
-            "Ouvre Vouchers examen et regarde le nombre d'utilisations restantes.",
-            "Si le code circule, il est limité par son nombre d'utilisations : ne génère pas de nouveau code multi-usage sans besoin.",
-            "Si c'est une classe ou un groupe voulu, traite le signal.",
+            "Ouvrir Vouchers examen et regarder le nombre d'utilisations restantes.",
+            "Si le code circule, il est limité par son nombre d'utilisations : ne pas générer de nouveau code multi-usage sans besoin.",
+            "Si c'est une classe ou un groupe voulu, traiter le signal.",
           ],
           cause: { code: "Voucher", reason: "Un code utilisé de nombreuses fois d'un coup", tone: "muted" },
         },
@@ -334,9 +334,9 @@ export const AUDIT_T: Record<Lang, AuditStrings> = {
           meaning:
             "Un résultat d'examen impossible à obtenir en vrai (trop de points, plus de bonnes réponses que de questions, trop d'examens en une journée) a été envoyé. Il n'a pas été compté au classement.",
           steps: [
-            "Retrouve la personne dans Utilisateurs et regarde son activité.",
-            "Plusieurs tentatives le même jour : c'est sûrement quelqu'un qui essaie de tricher au classement. Rien n'a été enregistré, traite le signal.",
-            "Une seule tentative après une mise à jour du barème : c'est peut-être un ancien onglet resté ouvert. Traite le signal avec une note.",
+            "Retrouver la personne dans Utilisateurs et regarder son activité.",
+            "Plusieurs tentatives le même jour : c'est sûrement quelqu'un qui essaie de tricher au classement. Rien n'a été enregistré, traiter le signal.",
+            "Une seule tentative après une mise à jour du barème : c'est peut-être un ancien onglet resté ouvert. Traiter le signal avec une note.",
           ],
           cause: { code: "Examen", reason: "Score impossible envoyé au classement", tone: "amber" },
         },
@@ -345,9 +345,9 @@ export const AUDIT_T: Record<Lang, AuditStrings> = {
           meaning:
             "Des règles d'accès, des fonctions, leurs droits d'exécution ou des tâches planifiées ont changé depuis le relevé précédent. C'est normal après une migration.",
           steps: [
-            "Lis la liste : correspond-elle à la migration que tu viens d'appliquer ?",
-            "Si oui, traite le signal avec le numéro de la migration.",
-            "Si tu n'as rien appliqué, c'est un changement non voulu : traite-le comme une alerte.",
+            "Lire la liste : correspond-elle à la dernière migration appliquée ?",
+            "Si oui, traiter le signal avec le numéro de la migration.",
+            "Si rien n'a été appliqué, c'est un changement non voulu, à traiter comme une alerte.",
           ],
           cause: { code: "Config", reason: "Règles ou fonctions changées : normal après migration", tone: "muted" },
         },

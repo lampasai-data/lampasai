@@ -25,18 +25,18 @@ const CATALOGUE = [
 
 const T = {
   fr: {
-    title: "Apprends les outils de la data",
-    lead: "Des cours clairs, des exercices, un quiz pour valider chaque notion et un TP pour finir.",
+    title: "Maîtriser les outils de la data",
+    lead: "Se former pas à pas, avec des exercices, un quiz pour valider chaque notion et un TP pour finir.",
     start: "Commencer",
     resume: "Continuer",
     review: "Revoir",
-    passed: "Cours réussi",
-    loading: "Chargement des cours…",
+    passed: "Formation réussie",
+    loading: "Chargement des formations…",
     yourClass: "Ma classe",
     open: "Ouvrir",
   },
   en: {
-    title: "Learn the tools of data",
+    title: "Master the tools of data",
     lead: "Read, practise, pass a quiz on each topic, then finish with a lab. Courses are in French.",
     start: "Start",
     resume: "Continue",

@@ -24,7 +24,7 @@ import GradeCopy from "./GradeCopy";
 const T = {
   fr: {
     title: "Examens",
-    hidden: "Tes étudiants ne voient un examen qu'une fois partagé.",
+    hidden: "Un examen n'est visible par la classe qu'une fois partagé.",
     share: "Partager avec la classe",
     duration: "Durée (minutes)",
     closes: "À faire avant le",
@@ -37,7 +37,7 @@ const T = {
     until: (d: string) => `ouvert jusqu'au ${d}`,
     closed: (d: string) => `terminé le ${d}`,
     closeNow: "Terminer maintenant",
-    confirmClose: "Terminer l'examen ? Les étudiants qui composent encore seront arrêtés immédiatement.",
+    confirmClose: "Terminer l'examen ? Les participants qui composent encore seront arrêtés immédiatement.",
     reopen: "Rouvrir",
     withdraw: "Retirer",
     notStarted: "Pas commencé",
@@ -47,8 +47,8 @@ const T = {
     edit: "Modifier",
     hidePoints: "Cacher les points",
     showPoints: "Afficher les points",
-    pointsHidden: "points cachés aux étudiants",
-    withPoints: "Afficher les points aux étudiants",
+    pointsHidden: "points cachés aux participants",
+    withPoints: "Afficher les points aux participants",
     done: "Rendue",
     grade: "Corriger",
     see: "Revoir",

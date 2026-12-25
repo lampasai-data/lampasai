@@ -18,7 +18,7 @@ const T = {
     join: "Rejoindre",
     signInTitle: "Rejoindre la classe",
     signInText: (code: string) => `Connexion ou création d'un compte pour rejoindre la classe (code ${code}). C'est gratuit.`,
-    signInPanel: "Le compte garde la progression dans les cours de la classe.",
+    signInPanel: "Le compte garde la progression dans les formations de la classe.",
     joining: "Inscription en cours…",
     invalidTitle: "Ce code ne fonctionne pas",
     invalidText: "À vérifier auprès du formateur : la classe est peut-être terminée.",

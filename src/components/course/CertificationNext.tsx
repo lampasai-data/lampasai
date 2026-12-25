@@ -20,14 +20,14 @@ const CERT_AFTER: Record<string, { slug: string; code: string }> = {
 const T = {
   fr: {
     title: (code: string) => `La suite : prépare la certification ${code}`,
-    text: "Les bases sont là. La certification de Microsoft les fait reconnaître, et va plus loin que ce cours.",
+    text: "Les bases sont là. La certification de Microsoft les fait reconnaître, et va plus loin que cette formation.",
     free: "Gratuit",
     freeTitle: "Se tester sur 10 questions",
     freeText: "Du même type qu'à l'examen, avec la réponse et l'explication.",
     freeCta: "Essayer gratuitement",
     paid: (price: string) => `${price} pour 3 mois`,
     paidTitle: "S'entraîner en conditions d'examen",
-    paidText: (n: number) => `${n} questions corrigées, essais illimités. Cet accès n'est pas compris dans le cours.`,
+    paidText: (n: number) => `${n} questions corrigées, essais illimités. Cet accès n'est pas compris dans la formation.`,
     paidCta: "Voir la préparation",
     ownedText: "L'accès à la préparation est déjà ouvert.",
     ownedCta: "Continuer ma préparation",

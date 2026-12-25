@@ -21,6 +21,7 @@ import { LAB_STEP, labForCourse, loadLab, type Lab } from "../lib/labs";
 import { myClasses } from "../lib/classes";
 import CourseResult from "../components/course/CourseResult";
 import lampasLogo from "../assets/lampas-badge.webp";
+import BackLink from "../components/BackLink";
 import ThemeSwitch from "../components/ThemeSwitch";
 import { useAuth } from "../context/AuthContext";
 import { schedulePush, syncCourseProgress } from "../lib/courseSync";
@@ -39,10 +40,11 @@ const T = {
     resize: "Faire glisser pour élargir ou réduire le sommaire",
     hideOutline: "Masquer le sommaire",
     next: "Suivant",
-    start: "Commencer le cours",
+    start: "Commencer la formation",
+    allCourses: "Toutes les formations",
     learn: "Au programme",
     part: "Partie",
-    partsTitle: "Le cours en deux temps",
+    partsTitle: "La formation en deux temps",
     partDone: "Validée",
     partLocked: "S'active quand la partie 1 est validée",
     startPart: (n: number) => `Commencer la partie ${n}`,
@@ -50,8 +52,8 @@ const T = {
     present: "Présenter",
     lab: "Pratico-pratique",
     exitPresent: "Quitter la présentation",
-    loading: "Chargement du cours…",
-    notFound: "Ce cours n'existe pas.",
+    loading: "Chargement de la formation…",
+    notFound: "Cette formation n'existe pas.",
     level: "Niveau",
     duration: "Durée",
     chapters: "notions",
@@ -66,6 +68,7 @@ const T = {
     hideOutline: "Hide the outline",
     next: "Next",
     start: "Start the course",
+    allCourses: "All courses",
     learn: "What you'll learn",
     part: "Part",
     partsTitle: "The course in two parts",
@@ -790,6 +793,11 @@ export default function CourseViewer() {
             }`}
           >
             <div className={presenting ? "[zoom:1.15]" : undefined}>
+            {welcome && !presenting && (
+              <div className="mb-4">
+                <BackLink to={localePath("/formations", lang)} label={t.allCourses} />
+              </div>
+            )}
             {finished ? (
               <CourseResult
                 course={course}

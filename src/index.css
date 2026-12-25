@@ -141,7 +141,7 @@ body {
 /* Titre pleine largeur : la taille s'adapte pour tenir sur une seule ligne
    à partir de lg ; en dessous, le titre se répartit sur des lignes équilibrées. */
 .heading-fit {
-  font-size: clamp(1.75rem, 3.6vw, 2.5rem);
+  font-size: clamp(1.75rem, 3.6vw, 2.25rem);
 }
 
 @media (min-width: 1024px) {

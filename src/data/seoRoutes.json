@@ -35,9 +35,9 @@
     },
     "/formations": {
       "title": "Formations data gratuites et quiz de certification Power BI, Snowflake | Lampas .ai",
-      "description": "Cours gratuits Git, Linux et Power BI, et entraînement aux certifications PL-300 et SnowPro Core COF-C03 : questions corrigées, 20 gratuites par certification, mode examen chronométré.",
-      "h1": "Cours data et entraînement aux certifications",
-      "intro": "Apprendre Git, Linux et Power BI avec des cours gratuits, puis choisir une certification et s'entraîner sur des questions au format de l'examen, avec une explication pour chaque réponse : {powerbi} questions pour Microsoft Power BI PL-300, {snowflake} questions pour Snowflake SnowPro Core COF-C03. 20 questions gratuites par certification, puis un mode examen chronométré.",
+      "description": "Formations gratuites Git, Linux et Power BI, et entraînement aux certifications PL-300 et SnowPro Core COF-C03 : questions corrigées, 20 gratuites par certification, mode examen chronométré.",
+      "h1": "Formations data et entraînement aux certifications",
+      "intro": "Apprendre Git, Linux et Power BI avec des formations gratuites, puis choisir une certification et s'entraîner sur des questions au format de l'examen, avec une explication pour chaque réponse : {powerbi} questions pour Microsoft Power BI PL-300, {snowflake} questions pour Snowflake SnowPro Core COF-C03. 20 questions gratuites par certification, puis un mode examen chronométré.",
       "links": [
         {
           "href": "/formations/power-bi",

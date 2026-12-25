@@ -31,7 +31,7 @@
           "layout": "cover",
           "blocks": [
             {
-              "p": "Savoir faire un graphique ne suffit pas. Un bon rapport répond à une question, et on le comprend en quelques secondes. Le cours commence par le storytelling, puis passe à la construction du rapport dans Power BI."
+              "p": "Savoir faire un graphique ne suffit pas. Un bon rapport répond à une question, et on le comprend en quelques secondes. La formation commence par le storytelling, puis passe à la construction du rapport dans Power BI."
             }
           ]
         },
@@ -89,7 +89,7 @@
               "diagram": "iceberg"
             },
             {
-              "p": "Si les données sont fausses, le plus beau rapport est faux aussi. C'est pour ça que ce cours passe par Power Query et par le modèle avant de revenir à la mise en forme."
+              "p": "Si les données sont fausses, le plus beau rapport est faux aussi. C'est pour ça que cette formation passe par Power Query et par le modèle avant de revenir à la mise en forme."
             }
           ]
         },
@@ -720,7 +720,7 @@
               "diagram": "pbi-window"
             },
             {
-              "callout": "Certaines captures du cours sont en anglais. Pour mettre ton Power BI en français : Fichier → Options et paramètres → Options → Paramètres régionaux → Langue de l'application.",
+              "callout": "Certaines captures de la formation sont en anglais. Pour mettre ton Power BI en français : Fichier → Options et paramètres → Options → Paramètres régionaux → Langue de l'application.",
               "tone": "tip"
             }
           ]
@@ -796,7 +796,7 @@
               "download": {
                 "href": "/cours/ventes-magasin.xlsx",
                 "label": "ventes-magasin.xlsx",
-                "desc": "Un magasin fictif, 2 343 lignes de vente, 6 feuilles. Il sert dans tout le cours et dans le TP."
+                "desc": "Un magasin fictif, 2 343 lignes de vente, 6 feuilles. Il sert dans toute la formation et dans le TP."
               }
             },
             {
@@ -1360,7 +1360,7 @@
                 "src": "/cours/power-bi/modele.webp",
                 "w": 1231,
                 "h": 460,
-                "alt": "Le modèle du cours dans la vue Modèle",
+                "alt": "Le modèle de la formation dans la vue Modèle",
                 "caption": "Le même modèle dans Power BI : `Achats` au centre, les dimensions autour."
               }
             },

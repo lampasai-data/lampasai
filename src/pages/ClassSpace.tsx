@@ -18,7 +18,7 @@ import BackLink from "../components/BackLink";
 
 const T = {
   fr: {
-    back: "Tous les cours",
+    back: "Toutes les formations",
     welcome: "Bienvenue dans la classe",
     yourClass: "Ma classe",
     loading: "Chargement…",
@@ -26,7 +26,7 @@ const T = {
     signIn: "Se connecter pour ouvrir la classe.",
     empty: "Rien n'est encore partagé ici. À revoir un peu plus tard.",
     exams: "Examens",
-    courses: "Cours",
+    courses: "Formations",
     labs: "Pratico-pratique",
     certs: "Préparation aux certifications",
     start: "Commencer",

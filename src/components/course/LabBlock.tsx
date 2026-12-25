@@ -17,7 +17,7 @@ const T = {
     check: "Vérifie",
     done: (n: number, t: number) => `${n} étape${n > 1 ? "s" : ""} sur ${t}`,
     finished: "Tout est fait, bravo.",
-    finishedText: "Toutes les notions du cours ont été mises en pratique.",
+    finishedText: "Toutes les notions de la formation ont été mises en pratique.",
     tick: "Étape terminée",
   },
   en: {

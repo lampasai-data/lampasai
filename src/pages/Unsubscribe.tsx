@@ -7,7 +7,7 @@ import { supabase } from "../lib/supabase";
 // link scanners that pre-open links cannot unsubscribe anyone by accident.
 const COPY = {
   fr: {
-    title: "Ne plus recevoir nos offres",
+    title: "Ne plus recevoir les offres",
     lead: "Confirmer l'arrêt des e-mails promotionnels de Lampas .ai. Les e-mails liés au compte (confirmation, rappels d'accès) continueront d'arriver.",
     button: "Me désinscrire",
     working: "Désinscription…",

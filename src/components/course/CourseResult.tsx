@@ -8,21 +8,21 @@ import { COURSE_PASS_RATIO, quizPassed, type Course, type QuizResults } from "..
 
 const T = {
   fr: {
-    passedBadge: "Cours réussi",
+    passedBadge: "Formation réussie",
     failedBadge: "Pas encore validé",
-    passedTitle: (title: string) => `Bravo, cours ${title} réussi`,
+    passedTitle: (title: string) => `Bravo, formation ${title} réussie`,
     failedTitle: "Encore un petit effort",
-    passedText: "Les notions essentielles sont maîtrisées. Le cours reste ouvert pour être revu à tout moment.",
+    passedText: "Les notions essentielles sont maîtrisées. La formation reste ouverte pour être revue à tout moment.",
     failedText: (pct: number) =>
-      `${pct} % de bonnes réponses sur l'ensemble des quiz. Il en faut 80 % pour valider le cours : reprends les notions ci-dessous.`,
+      `${pct} % de bonnes réponses sur l'ensemble des quiz. Il en faut 80 % pour valider la formation : les notions ci-dessous sont à reprendre.`,
     overall: "de bonnes réponses",
     detail: "Détail par notion",
     toReview: "À retravailler",
     review: "Revoir la notion",
     retake: "Refaire le quiz",
-    restart: "Revoir le cours",
+    restart: "Revoir la formation",
     labTitle: "Place à la pratique",
-    labText: "Le pratico-pratique reprend tout le cours, sur sa propre machine.",
+    labText: "Le pratico-pratique reprend toute la formation, sur sa propre machine.",
     labCta: "Faire le TP",
     back: "Retour aux formations",
   },

@@ -505,7 +505,7 @@ export const ADMIN_T: Record<Lang, AdminStrings> = {
       },
       prevMonth: "Mois précédent",
       nextMonth: "Mois suivant",
-      pickEnd: "Choisis le dernier jour de la période.",
+      pickEnd: "Choisir le dernier jour de la période.",
     },
     st: {
       title: "Tableau de bord",
@@ -748,7 +748,7 @@ export const ADMIN_T: Record<Lang, AdminStrings> = {
       warning:
         "Sont supprimés définitivement : le compte, ses réponses, ses examens et son accès voucher. Les scores de classement disparaissent avec lui. Impossible à annuler.",
       confirmWord: "SUPPRIMER",
-      typeToConfirm: (w) => `Pour confirmer, tape ${w}`,
+      typeToConfirm: (w) => `Pour confirmer, taper ${w}`,
       confirmButton: (n) => `Supprimer définitivement ${n} compte${n > 1 ? "s" : ""}`,
       deleting: "Suppression…",
       done: (n) => `${n} compte${n > 1 ? "s" : ""} supprimé${n > 1 ? "s" : ""}.`,
@@ -814,26 +814,26 @@ export const ADMIN_T: Record<Lang, AdminStrings> = {
     pricingLead:
       "Le prix affiché sur le site pour chaque certification : page de tarification, fenêtre d'achat et message d'accès. Les accès déjà achetés ne changent pas.",
     pricingGumroadNote:
-      "Ce que Gumroad facture, c'est le prix du produit dans ton dashboard Gumroad : change-le là-bas aussi, au même montant, sinon le site affichera un prix différent de celui payé.",
+      "Ce que Gumroad facture, c'est le prix du produit dans le dashboard Gumroad : il est à changer là-bas aussi, au même montant, sinon le site affichera un prix différent de celui payé.",
     pricingCurrent: "Prix actuel",
     pricingNew: "Nouveau prix (€)",
     pricingSave: "Enregistrer",
     pricingSaving: "Enregistrement...",
     pricingSaved: (cert, price) => `Prix de ${cert} enregistré : ${price}.`,
     pricingGumroadReminder: (cert, price) =>
-      `N'oublie pas de mettre aussi ${cert} à ${price} dans ton dashboard Gumroad.`,
+      `Penser à mettre aussi ${cert} à ${price} dans le dashboard Gumroad.`,
     pricingUnchanged: "Le prix est identique à l'actuel.",
-    pricingInvalid: "Saisis un montant valide, par exemple 4,99.",
+    pricingInvalid: "Saisir un montant valide, par exemple 4,99.",
     pricingRange: (min, max) => `Le prix doit être compris entre ${min} et ${max}.`,
     pricingConfirmTitle: "Confirmer le changement de prix",
     pricingConfirmBody: (cert, oldPrice, newPrice) =>
       `${cert} passera de ${oldPrice} à ${newPrice} sur tout le site, immédiatement.`,
     pricingBigChange: (pct) =>
-      `Attention : c'est une variation de ${pct} %. Vérifie qu'il ne s'agit pas d'une faute de frappe.`,
+      `Attention : c'est une variation de ${pct} %. À vérifier, pour écarter une faute de frappe.`,
     pricingConfirm: "Confirmer",
     pricingCancel: "Annuler",
     pricingStale:
-      "Ce prix a été modifié entre-temps (autre onglet ou autre session). Les prix ont été rechargés : vérifie puis réessaie.",
+      "Ce prix a été modifié entre-temps (autre onglet ou autre session). Les prix ont été rechargés : vérifier, puis réessayer.",
     pricingError: "Le prix n'a pas pu être enregistré. Merci de réessayer dans un instant.",
     pricingHistory: "Historique des changements",
     pricingHistoryNone: "Aucun changement de prix pour l'instant.",
@@ -845,7 +845,7 @@ export const ADMIN_T: Record<Lang, AdminStrings> = {
     pricingNeverChanged: "Jamais modifié",
     vouchersTitle: "Vouchers examen",
     vouchersLead:
-      "Génère un code qui débloque le mode examen (30 jours, sans export PDF) d'une certification, en usage unique ou partagé.",
+      "Générer un code qui débloque le mode examen (30 jours, sans export PDF) d'une certification, en usage unique ou partagé.",
     vouchersExpiry: "Expiration du code (optionnel)",
     vouchersMaxRedemptions: "Nombre d'utilisations",
     vouchersAccessDays: "Durée d'accès",
