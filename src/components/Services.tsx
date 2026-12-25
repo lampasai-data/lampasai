@@ -8,9 +8,9 @@ import Reveal from "./Reveal";
 const FREE_QUESTIONS = 20;
 
 const COURSES = [
+  { slug: "power-bi", name: "Power BI" },
   { slug: "git", name: "Git" },
   { slug: "linux", name: "Linux" },
-  { slug: "power-bi", name: "Power BI" },
 ];
 const CERTIFICATIONS = [
   { slug: "power-bi", tool: "Power BI", name: "Power BI PL-300" },
@@ -20,8 +20,8 @@ const CERTIFICATIONS = [
 /** A tool logo on a tile that stays white in the dark theme: Linux is mostly black. */
 function Logo({ tool }: { tool: string }) {
   return (
-    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#ffffff] p-2 ring-1 ring-black/[0.08]">
-      <img src={TOOL_LOGOS[tool]} alt="" width={32} height={32} loading="lazy" className="h-full w-full object-contain" />
+    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#ffffff] p-1.5 ring-1 ring-black/[0.08]">
+      <img src={TOOL_LOGOS[tool]} alt="" width={24} height={24} loading="lazy" className="h-full w-full object-contain" />
     </span>
   );
 }
@@ -30,33 +30,40 @@ function Logo({ tool }: { tool: string }) {
 function Catalogue() {
   const { t, lang } = useLanguage();
   const s = t.services;
-  const tile = "group rounded-2xl border border-black/[0.08] transition hover:border-teal/50 hover:bg-teal/[0.05]";
+  const tile = "group rounded-xl border border-black/[0.08] transition hover:border-teal/50 hover:bg-teal/[0.05]";
   return (
-    <div className="mx-auto w-full max-w-lg rounded-3xl border border-black/[0.07] bg-white p-5 shadow-sm sm:p-7">
-      <p className="font-heading text-2xl text-ink">{s.cardTitle}</p>
+    <div className="mx-auto w-full max-w-xl rounded-3xl border border-black/[0.07] bg-white p-5 shadow-sm sm:px-6">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+        <p className="font-heading text-2xl text-ink">{s.cardTitle}</p>
+        <Link
+          to={localePath("/formations", lang)}
+          className="brand-gradient rounded-full px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90"
+        >
+          {s.cardLink}
+        </Link>
+      </div>
 
-      <p className="mt-5 text-sm font-medium text-muted">{s.courses}</p>
-      <ul className="mt-2.5 grid grid-cols-3 gap-2.5">
+      <p className="mt-4 text-sm font-medium text-muted">{s.courses}</p>
+      <ul className="mt-2 grid grid-cols-3 gap-2">
         {COURSES.map((c) => (
           <li key={c.slug}>
-            <Link to={localePath(`/cours/${c.slug}`, lang)} className={`${tile} flex h-full flex-col items-center px-2 py-4 text-center`}>
+            <Link to={localePath(`/cours/${c.slug}`, lang)} className={`${tile} flex h-full flex-col items-center gap-x-2.5 gap-y-1.5 p-2.5 text-center sm:flex-row sm:text-left`}>
               <Logo tool={c.name} />
-              <span className="mt-3 font-display font-semibold text-ink">{c.name}</span>
-              <span className="mt-0.5 text-xs font-medium text-green-ink">{s.free}</span>
+              <span className="font-display text-[0.95rem] leading-tight font-semibold text-ink">{c.name}</span>
             </Link>
           </li>
         ))}
       </ul>
 
-      <p className="mt-6 text-sm font-medium text-muted">{s.certifications}</p>
-      <ul className="mt-2.5 space-y-2.5">
+      <p className="mt-4 text-sm font-medium text-muted">{s.certifications}</p>
+      <ul className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
         {CERTIFICATIONS.map((c) => (
           <li key={c.slug}>
-            <Link to={localePath(`/formations/${c.slug}`, lang)} className={`${tile} flex items-center gap-4 p-3`}>
+            <Link to={localePath(`/formations/${c.slug}`, lang)} className={`${tile} flex h-full items-center gap-2.5 p-2.5`}>
               <Logo tool={c.tool} />
               <span className="min-w-0">
-                <span className="block font-display font-semibold text-ink">{c.name}</span>
-                <span className="mt-0.5 block text-sm text-muted">
+                <span className="block font-display text-[0.95rem] leading-tight font-semibold text-ink">{c.name}</span>
+                <span className="block text-xs text-muted">
                   {EXAM_QUESTION_COUNTS[c.slug]} {s.questions}, {FREE_QUESTIONS} {s.freeQuestions}
                 </span>
               </span>
@@ -64,13 +71,6 @@ function Catalogue() {
           </li>
         ))}
       </ul>
-
-      <Link
-        to={localePath("/formations", lang)}
-        className="brand-gradient mt-6 block rounded-full px-6 py-3 text-center text-sm font-semibold text-white transition hover:opacity-90"
-      >
-        {s.cardLink}
-      </Link>
     </div>
   );
 }

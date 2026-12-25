@@ -2,7 +2,7 @@
   "slug": "linux",
   "title": "Linux",
   "subtitle": "Le terminal au service de la data",
-  "level": "Débutant",
+  "level": "Débutant à avancé",
   "duration": "3 h",
   "chapters": [
     {
@@ -16,7 +16,7 @@
           "title": "Linux : le terminal au service de la data",
           "blocks": [
             {
-              "p": "Savoir manier Linux et le terminal ne fera pas de toi un expert de la data. Mais ne pas savoir t'en servir peut vite te mettre en difficulté : serveurs, cloud, conteneurs et outils de données tournent presque tous sous Linux."
+              "p": "Savoir manier Linux et le terminal ne suffit pas pour devenir expert de la data. Mais ne pas savoir s'en servir peut vite mettre en difficulté : serveurs, cloud, conteneurs et outils de données tournent presque tous sous Linux."
             },
             {
               "ul": [
@@ -24,7 +24,8 @@
                 "Naviguer et manipuler des fichiers en ligne de commande",
                 "Gérer les permissions",
                 "Enchaîner des commandes pour analyser des données",
-                "Écrire tes premiers scripts Bash"
+                "Linux avancé : processus, alias et variable `PATH`",
+                "Écrire des scripts Bash : variables, conditions et boucles"
               ]
             }
           ]

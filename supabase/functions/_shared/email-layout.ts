@@ -127,11 +127,11 @@ export function emailFrameClose(): string {
 // `replyable`: the mail carries a reply-to address (campaigns), so the
 // "please do not reply" line would be wrong.
 export function emailFooter(lang: "fr" | "en" = "fr", replyable = false): string {
-  const contact = lang === "en" ? "Contact us" : "Nous contacter";
+  const contact = lang === "en" ? "Contact us" : "Contact";
   const automatic = replyable
     ? lang === "en"
       ? "You can reply to this e-mail directly."
-      : "Tu peux répondre directement à cet e-mail."
+      : "Il est possible de répondre directement à cet e-mail."
     : lang === "en"
       ? "Automatic e-mail, please do not reply."
       : "Email automatique, merci de ne pas y répondre.";

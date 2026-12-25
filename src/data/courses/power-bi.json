@@ -2,12 +2,12 @@
   "slug": "power-bi",
   "title": "Power BI",
   "subtitle": "Des données brutes au rapport qui raconte une histoire",
-  "level": "Débutant",
+  "level": "Débutant à avancé",
   "duration": "6 h",
   "parts": [
     {
       "id": "raconter",
-      "title": "Raconter avec ses données",
+      "title": "Le storytelling avec les données",
       "text": "Lire, critiquer et concevoir un bon visuel. Aucun logiciel à installer.",
       "duration": "2 h"
     },
@@ -21,23 +21,23 @@
   "chapters": [
     {
       "id": "storytelling",
-      "title": "Pourquoi raconter ses données ?",
+      "title": "Pourquoi le storytelling ?",
       "part": "raconter",
       "steps": [
         {
           "id": "intro",
           "nav": "Présentation",
-          "title": "Power BI : des données au récit",
+          "title": "Power BI : des données au storytelling",
           "layout": "cover",
           "blocks": [
             {
-              "p": "Savoir faire un graphique ne suffit pas. Un bon rapport répond à une question, et on le comprend en quelques secondes. Tu apprends d'abord à raconter avec des données, puis à construire le rapport dans Power BI."
+              "p": "Savoir faire un graphique ne suffit pas. Un bon rapport répond à une question, et on le comprend en quelques secondes. Le cours commence par le storytelling, puis passe à la construction du rapport dans Power BI."
             }
           ]
         },
         {
           "id": "dataviz",
-          "nav": "Dataviz et récit",
+          "nav": "Dataviz et storytelling",
           "title": "Dataviz ou storytelling ?",
           "blocks": [
             {
@@ -155,7 +155,7 @@
           "id": "quiz-storytelling",
           "nav": "Quiz",
           "kind": "quiz",
-          "title": "Quiz : Pourquoi raconter ses données ?",
+          "title": "Quiz : Pourquoi le storytelling ?",
           "questions": [
             {
               "q": "Qu'est-ce que le data storytelling ajoute à un graphique ?",
@@ -1798,7 +1798,7 @@
     },
     {
       "id": "mise-en-forme",
-      "title": "Mettre en forme et raconter",
+      "title": "Mise en forme et storytelling",
       "part": "construire",
       "steps": [
         {

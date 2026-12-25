@@ -12,14 +12,15 @@ import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../i18n";
 import { localize } from "../lib/i18nText";
 import Dashboard from "../components/Dashboard";
-import CoursesTab from "../components/CoursesTab";
+import CourseCatalogue from "../components/CourseCatalogue";
+import TrainingRequestForm from "../components/TrainingRequestForm";
 import ProfileHeader from "../components/ProfileHeader";
 import { CERTIFICATION_DOMAINS, EXAM_QUESTION_COUNTS } from "../data/certificationDomains";
 import { CERT_LOGOS } from "../data/certLogos";
 import { accentOf } from "../lib/certAccent";
 import { useCertPrices } from "../lib/certPrices";
 
-type Tab = "certifications" | "formations" | "pricing";
+type Tab = "certifications" | "formations" | "custom" | "pricing";
 
 function QuestionBankIcon({ className = "h-4 w-4" }: { className?: string }) {
   return (
@@ -35,23 +36,29 @@ function QuestionBankIcon({ className = "h-4 w-4" }: { className?: string }) {
 const SM_COL_SPAN: Record<number, string> = { 2: "sm:col-span-2", 3: "sm:col-span-3", 6: "sm:col-span-6" };
 
 export default function Formations() {
+  const { user, profile, openAuthModalForUpgrade } = useAuth();
   const [certs, setCerts] = useState<CertificationSummary[]>([]);
-  // The tab lives in the URL (?onglet=certifications, ?onglet=tarifs) and the
+  // The tab lives in the URL (?onglet=certifications, sur-mesure, tarifs) and the
   // courses open by default. A checkout return (?checkout=...) always lands on
   // the certifications: that is what was just paid for.
   const [params, setParams] = useSearchParams();
   const onglet = params.get("onglet");
   const tab: Tab =
-    onglet === "tarifs" ? "pricing" : onglet === "certifications" || params.has("checkout") ? "certifications" : "formations";
+    onglet === "tarifs"
+      ? "pricing"
+      : onglet === "certifications" || params.has("checkout")
+        ? "certifications"
+        : onglet === "sur-mesure" && !user
+          ? "custom"
+          : "formations";
   function setTab(next: Tab) {
-    setParams(next === "certifications" ? { onglet: "certifications" } : next === "pricing" ? { onglet: "tarifs" } : {}, { replace: true });
+    setParams(next === "certifications" ? { onglet: "certifications" } : next === "custom" ? { onglet: "sur-mesure" } : next === "pricing" ? { onglet: "tarifs" } : {}, { replace: true });
   }
   const [downloadingSlug, setDownloadingSlug] = useState<string | null>(null);
   const [pricingSlug, setPricingSlug] = useState<string>("power-bi");
   const [leaderboardPreviews, setLeaderboardPreviews] = useState<
     Record<string, LeaderboardPreview>
   >({});
-  const { user, profile, openAuthModal, openAuthModalForUpgrade } = useAuth();
   const { lang, t } = useLanguage();
   const prices = useCertPrices(lang);
 
@@ -97,17 +104,22 @@ export default function Formations() {
   const tabs = [
     { id: "formations" as const, label: t.formations.tabFormations },
     { id: "certifications" as const, label: t.formations.tabCertifications },
-    ...(!user ? [{ id: "pricing" as const, label: t.formations.tabPricing }] : []),
+    ...(!user
+      ? [
+          { id: "custom" as const, label: t.formations.tabCustom },
+          { id: "pricing" as const, label: t.formations.tabPricing },
+        ]
+      : []),
   ];
 
   const tabBar = (
-    <div className="flex items-center gap-8 border-b border-black/8">
+    <div className="flex items-center justify-between gap-3 border-b border-black/8 sm:justify-start sm:gap-8">
       {tabs.map((item) => (
         <button
           key={item.id}
           type="button"
           onClick={() => setTab(item.id)}
-          className={`relative pb-3 text-sm font-semibold transition ${
+          className={`relative pb-3 text-[0.8125rem] font-semibold whitespace-nowrap transition sm:text-sm ${
             tab === item.id ? "text-ink" : "text-muted hover:text-ink"
           }`}
         >
@@ -130,7 +142,7 @@ export default function Formations() {
       <section className="mx-auto max-w-6xl px-6 pt-6 pb-14">
         <ProfileHeader />
         <div className="mt-7">{tabBar}</div>
-        {tab === "formations" ? <CoursesTab /> : <div className="pt-6"><Dashboard certs={certs} /></div>}
+        {tab === "formations" ? <div className="pt-8"><CourseCatalogue /></div> : <div className="pt-6"><Dashboard certs={certs} /></div>}
       </section>
     );
   }
@@ -141,8 +153,8 @@ export default function Formations() {
 
       {/* Texte d'en-tête sans animation d'entrée : il doit être lisible dès
           l'arrivée sur la page, pas se déplier sous les yeux du visiteur.
-          L'onglet Formations a son propre titre. */}
-      {tab !== "formations" && (
+          Formations et Sur mesure ont leur propre titre. */}
+      {tab !== "formations" && tab !== "custom" && (
         <div className="pt-8">
           <h1 className="font-heading max-w-3xl text-3xl text-ink md:text-4xl">
             {t.formations.title}
@@ -167,7 +179,22 @@ export default function Formations() {
             exit={{ opacity: 0, x: -16 }}
             transition={{ duration: 0.25 }}
           >
-            <CoursesTab />
+            <div className="pt-8">
+              <CourseCatalogue />
+            </div>
+          </motion.div>
+        ) : tab === "custom" ? (
+          <motion.div
+            key="custom"
+            initial={{ opacity: 0, x: 16 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -16 }}
+            transition={{ duration: 0.25 }}
+            className="pt-8"
+          >
+            <h1 className="font-heading text-3xl text-ink md:text-4xl">{t.formations.requestTitle}</h1>
+            <p className="mt-2 mb-6 max-w-2xl leading-relaxed text-muted">{t.formations.requestLead}</p>
+            <TrainingRequestForm />
           </motion.div>
         ) : tab === "certifications" ? (
           <motion.div
@@ -182,37 +209,6 @@ export default function Formations() {
                 {t.formations.certifValue}
               </p>
             </div>
-
-            {!isPro && (
-              <div
-                className="mt-6 flex flex-col items-start justify-between gap-4 rounded-2xl border border-black/8 bg-surface px-6 py-4 sm:flex-row sm:items-center"
-              >
-                <div>
-                  <p className="font-display text-base font-medium text-ink">
-                    {t.formations.skipFreeTitle}
-                  </p>
-                  <p className="mt-1 text-sm leading-relaxed text-muted">
-                    {t.formations.skipFreeDesc}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={openAuthModal}
-                  className="brand-gradient inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold text-white transition hover:opacity-90 active:scale-95"
-                >
-                  <svg viewBox="0 0 24 24" fill="none" className="h-3.5 w-3.5" aria-hidden="true">
-                    <circle cx="12" cy="8" r="3.5" stroke="currentColor" strokeWidth="2" />
-                    <path
-                      d="M5 20c0-3.5 3.13-6 7-6s7 2.5 7 6"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                    />
-                  </svg>
-                  {t.formations.createAccountCta}
-                </button>
-              </div>
-            )}
 
             <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2">
               {certs.map((cert) => {

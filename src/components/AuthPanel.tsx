@@ -46,11 +46,14 @@ export default function AuthPanel({
   title,
   subtitle,
   afterFreeQuota = false,
+  forCourse = false,
 }: {
   title?: string;
   subtitle?: string;
   // Shown where the free questions just ran out: the sign-up text then says so.
   afterFreeQuota?: boolean;
+  // Opened from a course: the text speaks of the course, not of the exams.
+  forCourse?: boolean;
 }) {
   const {
     signInWithEmail,
@@ -158,17 +161,21 @@ export default function AuthPanel({
     mode === "signin" ? t.auth.titleSignin : mode === "forgot" ? t.auth.titleForgot : t.auth.titleSignup;
   const defaultSubtitle =
     mode === "signin"
-      ? t.auth.subtitleSignin
+      ? forCourse
+        ? t.auth.subtitleSigninCourse
+        : t.auth.subtitleSignin
       : mode === "forgot"
         ? t.auth.subtitleForgot
         : afterFreeQuota
           ? t.auth.subtitleSignupAfterFree
-          : t.auth.subtitleSignup;
+          : forCourse
+            ? t.auth.subtitleSignupCourse
+            : t.auth.subtitleSignup;
 
   return (
-    <div className="mx-auto max-w-md rounded-2xl border border-black/8 bg-white p-7 shadow-sm">
+    <div className="mx-auto max-w-md rounded-2xl border border-black/8 bg-white p-6 shadow-sm">
       <h3 className="pr-8 font-display text-lg font-medium text-ink">{title ?? defaultTitle}</h3>
-      <p className="mt-2 text-sm leading-relaxed text-muted">{subtitle ?? defaultSubtitle}</p>
+      <p className="mt-1 text-sm leading-relaxed text-muted">{subtitle ?? defaultSubtitle}</p>
 
       {mode !== "forgot" && (
         <>
@@ -176,13 +183,13 @@ export default function AuthPanel({
             type="button"
             onClick={handleGoogle}
             disabled={loadingGoogle}
-            className="mt-6 flex w-full items-center justify-center gap-2.5 rounded-full border border-black/10 bg-white px-5 py-3 text-sm font-medium text-ink transition hover:bg-black/[0.02] disabled:opacity-60"
+            className="mt-4 flex w-full items-center justify-center gap-2.5 rounded-full border border-black/10 bg-white px-5 py-2.5 text-sm font-medium text-ink transition hover:bg-black/[0.02] disabled:opacity-60"
           >
             <GoogleMark />
             {loadingGoogle ? t.auth.googleRedirecting : t.auth.continueWithGoogle}
           </button>
 
-          <div className="my-5 flex items-center gap-3 text-xs text-muted">
+          <div className="my-3.5 flex items-center gap-3 text-xs text-muted">
             <span className="h-px flex-1 bg-black/10" />
             {t.auth.orByEmail}
             <span className="h-px flex-1 bg-black/10" />
@@ -199,7 +206,7 @@ export default function AuthPanel({
           {t.auth.confirmationSentMessage}
         </p>
       ) : (
-        <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+        <form onSubmit={handleSubmit} className="flex flex-col gap-2.5">
           {mode === "signup" && (
             <div className="absolute -left-[9999px] h-0 w-0 overflow-hidden" aria-hidden="true">
               <label htmlFor="auth_company_website">Company website</label>
@@ -219,7 +226,7 @@ export default function AuthPanel({
               placeholder={t.auth.firstNamePlaceholder}
               value={firstName}
               onChange={(e) => setFirstName(e.target.value)}
-              className="rounded-xl border border-black/10 bg-white px-4 py-3 text-sm text-ink placeholder:text-muted/70 focus:border-teal focus:outline-none"
+              className="rounded-xl border border-black/10 bg-white px-4 py-2.5 text-sm text-ink placeholder:text-muted/70 focus:border-teal focus:outline-none"
             />
           )}
           <input
@@ -228,7 +235,7 @@ export default function AuthPanel({
             placeholder={t.auth.emailPlaceholder}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="rounded-xl border border-black/10 bg-white px-4 py-3 text-sm text-ink placeholder:text-muted/70 focus:border-teal focus:outline-none"
+            className="rounded-xl border border-black/10 bg-white px-4 py-2.5 text-sm text-ink placeholder:text-muted/70 focus:border-teal focus:outline-none"
           />
           {mode !== "forgot" && (
             <input
@@ -238,7 +245,7 @@ export default function AuthPanel({
               placeholder={t.auth.passwordPlaceholder}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="rounded-xl border border-black/10 bg-white px-4 py-3 text-sm text-ink placeholder:text-muted/70 focus:border-teal focus:outline-none"
+              className="rounded-xl border border-black/10 bg-white px-4 py-2.5 text-sm text-ink placeholder:text-muted/70 focus:border-teal focus:outline-none"
             />
           )}
           {mode === "signup" && <p className="-mt-1 px-1 text-xs text-muted">{t.auth.passwordHint}</p>}
@@ -265,7 +272,7 @@ export default function AuthPanel({
           <button
             type="submit"
             disabled={loadingEmail}
-            className="brand-gradient mt-1 rounded-full px-5 py-3 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-60"
+            className="brand-gradient mt-1 rounded-full px-5 py-2.5 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-60"
           >
             {loadingEmail
               ? t.auth.submitLoading

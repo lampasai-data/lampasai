@@ -2,10 +2,10 @@ import { createServiceClient } from "../_shared/gumroadMatch.ts";
 import { corsHeaders } from "../_shared/admin.ts";
 
 const ERROR_MESSAGES: Record<string, string> = {
-  not_found: "Ce voucher n'est pas utilisable : vérifie le code et réessaie.",
+  not_found: "Ce voucher n'est pas utilisable : code à vérifier avant de réessayer.",
   expired: "Ce code a expiré.",
   exhausted: "Ce code a atteint son nombre maximal d'utilisations.",
-  already_redeemed_by_user: "Tu as déjà utilisé ce code.",
+  already_redeemed_by_user: "Ce code a déjà été utilisé sur ce compte.",
   wrong_certification: "Ce voucher n'est pas utilisable pour cette certification.",
 };
 
@@ -50,7 +50,7 @@ Deno.serve(async (req) => {
     p_window: "1 hour",
   });
   if (!rateLimitError && (tries ?? 0) > 10) {
-    return new Response(JSON.stringify({ error: "Trop de tentatives. Réessaie dans une heure." }), {
+    return new Response(JSON.stringify({ error: "Trop de tentatives. Merci de réessayer dans une heure." }), {
       status: 429,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
@@ -74,7 +74,7 @@ Deno.serve(async (req) => {
   if (claimError) {
     // The database message stays in the server logs, never in the browser.
     console.error("claim_exam_voucher failed", claimError);
-    return new Response(JSON.stringify({ error: "Le code n'a pas pu être vérifié. Réessaie dans un instant." }), {
+    return new Response(JSON.stringify({ error: "Le code n'a pas pu être vérifié. Merci de réessayer dans un instant." }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });

@@ -71,7 +71,7 @@ const T = {
     scan: "Scanne pour rejoindre la classe",
     orGo: "ou va sur",
     close: "Fermer",
-    error: "L'opération a échoué. Réessaie.",
+    error: "L'opération a échoué. Merci de réessayer.",
     loading: "Chargement…",
   },
   en: {
@@ -446,7 +446,7 @@ function ClassDetail({
                 return (
                   <tr key={m.userId}>
                     <td className="px-4 py-3">
-                      <p className="font-medium text-ink">{m.firstName ?? "—"}</p>
+                      <p className="font-medium text-ink">{m.firstName ?? "-"}</p>
                       <p className="text-xs text-muted">{m.email}</p>
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap text-muted">

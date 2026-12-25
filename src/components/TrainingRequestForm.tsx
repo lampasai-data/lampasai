@@ -29,7 +29,7 @@ function ChoiceGroup({ name, label, options }: { name: string; label: string; op
   );
 }
 
-export default function TrainingRequestForm({ title, lead }: { title?: string; lead?: string }) {
+export default function TrainingRequestForm() {
   const [sent, setSent] = useState(false);
   const [tooFast, setTooFast] = useState(false);
   const [sending, setSending] = useState(false);
@@ -98,13 +98,6 @@ export default function TrainingRequestForm({ title, lead }: { title?: string; l
       onSubmit={handleSubmit}
       className="relative flex flex-col gap-4 rounded-2xl border border-black/8 bg-white p-7 shadow-sm"
     >
-      {title && (
-        <div className="mb-1">
-          <h3 className="font-display text-xl font-semibold text-ink">{title}</h3>
-          {lead && <p className="mt-2 text-sm leading-relaxed text-muted">{lead}</p>}
-        </div>
-      )}
-
       {/* Honeypot field: hidden from sighted users, invisible-but-focusable trap for bots. */}
       <div className="absolute -left-[9999px] h-0 w-0 overflow-hidden" aria-hidden="true">
         <label htmlFor="tr_company_website">Company website</label>

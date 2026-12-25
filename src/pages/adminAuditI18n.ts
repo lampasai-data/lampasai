@@ -232,7 +232,7 @@ export const AUDIT_T: Record<Lang, AuditStrings> = {
       deleteTitle: "Supprimer définitivement",
       deleteBody: (n) => `${n} ${frSignal(n)} ${n > 1 ? "seront supprimés" : "sera supprimé"} définitivement.`,
       deleteWarning: "Cette action est irréversible. Elle est inscrite dans le journal d'audit (nombre et types de signaux), mais le détail des signaux supprimés ne pourra plus être consulté.",
-      bulkFailed: "L'action a échoué. Réessaie dans un instant.",
+      bulkFailed: "L'action a échoué. Merci de réessayer dans un instant.",
       archivedNotice: (n) => `${n} ${frSignal(n)} ${n > 1 ? "retirés" : "retiré"} de l'historique.`,
       restoredNotice: (n) => `${n} ${frSignal(n)} ${n > 1 ? "remis" : "remis"} dans l'historique.`,
       deletedNotice: (n) => `${n} ${frSignal(n)} ${n > 1 ? "supprimés" : "supprimé"}.`,

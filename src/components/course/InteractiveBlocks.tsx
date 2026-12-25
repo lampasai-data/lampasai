@@ -126,7 +126,7 @@ export function TryIt({ exercise }: { exercise: TryExercise }) {
             <path d="m6 9 3 3-3 3M12 15h6" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </span>
-        <p className="text-sm font-semibold text-teal-dark">À toi de jouer</p>
+        <p className="text-sm font-semibold text-teal-dark">Exercice</p>
       </div>
       <div className="px-5 py-4">
         <p className="text-[1rem] leading-relaxed text-ink"><Rich text={exercise.task} /></p>

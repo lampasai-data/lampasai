@@ -24,6 +24,8 @@ interface Translations {
     subtitleSignin: string;
     subtitleForgot: string;
     subtitleSignup: string;
+    subtitleSigninCourse: string;
+    subtitleSignupCourse: string;
     subtitleSignupAfterFree: string;
     googleRedirecting: string;
     continueWithGoogle: string;
@@ -63,7 +65,6 @@ interface Translations {
     resetPasswordBack: string;
   };
   hero: {
-    eyebrow: string;
     title: [string, string];
     sub: string;
     ctaPrimary: string;
@@ -97,7 +98,6 @@ interface Translations {
     lead: string;
     cardTitle: string;
     courses: string;
-    free: string;
     certifications: string;
     questions: string;
     freeQuestions: string;
@@ -131,15 +131,13 @@ interface Translations {
     lead: string;
     tabCertifications: string;
     tabFormations: string;
+    tabCustom: string;
     tabPricing: string;
     trainFor: string;
     leaderboardTeaser: (points: number, ratioPercent: number) => string;
     accessQuiz: string;
     valueProp: string;
     certifValue: string;
-    skipFreeTitle: string;
-    skipFreeDesc: string;
-    createAccountCta: string;
     upgradeTitle: string;
     upgradeDesc: string;
     upgradeCta: string;
@@ -315,51 +313,53 @@ const translations: Record<Lang, Translations> = {
     },
     auth: {
       notConfigured: "Supabase n'est pas configuré.",
-      rateLimited: "Trop de tentatives. Réessaie dans un moment.",
+      rateLimited: "Trop de tentatives. Merci de réessayer dans un moment.",
       close: "Fermer",
       googleAccountNotFoundError:
-        "Aucun compte n'existe avec cette adresse Google. Crée ton compte ci-dessous.",
+        "Aucun compte n'existe avec cette adresse Google. L'inscription se fait ci-dessous.",
       titleSignin: "Bon retour !",
       titleForgot: "Mot de passe oublié ?",
-      titleSignup: "Crée ton compte pour continuer",
-      subtitleSignin: "Connecte-toi pour continuer ton entraînement.",
-      subtitleForgot: "On t'envoie un lien de réinitialisation par email.",
-      subtitleSignup: "Suis ta progression et débloque le mode examen.",
+      titleSignup: "Créer un compte pour continuer",
+      subtitleSignin: "Connexion pour continuer l'entraînement.",
+      subtitleForgot: "Un lien de réinitialisation arrive par email.",
+      subtitleSigninCourse: "Connexion pour reprendre le cours.",
+      subtitleSignupCourse: "Le compte garde la progression et les résultats aux quiz.",
+      subtitleSignup: "Pour suivre sa progression et débloquer le mode examen.",
       subtitleSignupAfterFree:
-        "Tu as terminé les questions gratuites. Connecte-toi pour poursuivre ton entraînement.",
+        "Questions gratuites terminées. Un compte permet de poursuivre l'entraînement.",
       googleRedirecting: "Redirection...",
       continueWithGoogle: "Continuer avec Google",
       orByEmail: "ou par email",
       resetSentMessage: "Un email avec un lien de réinitialisation vient d'être envoyé.",
-      confirmationSentMessage: "Vérifie ta boîte mail pour confirmer ton inscription.",
+      confirmationSentMessage: "Un lien de confirmation attend dans la boîte mail.",
       firstNamePlaceholder: "Prénom",
       emailPlaceholder: "Email",
       passwordPlaceholder: "Mot de passe",
       passwordHint: "8 caractères minimum, avec une majuscule, une minuscule et un chiffre.",
-      tooFastWarning: "Un instant... prends le temps de vérifier tes informations avant de valider.",
+      tooFastWarning: "Un instant... le temps de vérifier les informations avant de valider.",
       submitLoading: "...",
       submitSignin: "Se connecter",
-      submitSignup: "Créer mon compte",
+      submitSignup: "Créer un compte",
       submitForgot: "Envoyer le lien",
       forgotPasswordLink: "Mot de passe oublié ?",
       backToSignin: "Retour à la connexion",
       noAccountYet: "Pas encore de compte ?",
-      signUpLink: "Inscris-toi",
+      signUpLink: "Créer un compte",
       alreadyHaveAccount: "Déjà un compte ?",
-      signInLink: "Connecte-toi",
+      signInLink: "Se connecter",
       proUpsellBadge: "Mode Pro",
-      proUpsellTitle: "Tu as terminé tes 20 questions gratuites",
+      proUpsellTitle: "Les 20 questions gratuites sont terminées",
       proUpsellDesc: (certName: string) =>
-        `Passe en mode Pro pour continuer à t'entraîner sans limite sur la certification ${certName} pendant toute la durée de ta préparation.`,
+        `Le mode Pro donne un entraînement sans limite sur la certification ${certName} pendant toute la durée de la préparation.`,
       proUpsellCta: (price) => `Passer en mode Pro (${price} / 3 mois)`,
       emailCheckingStatus: "Vérification en cours…",
       emailConfirmedTitle: "Email confirmé",
-      emailConfirmedDesc: "Ton compte est validé et ta session est ouverte.",
+      emailConfirmedDesc: "Le compte est validé et la session est ouverte.",
       emailConfirmedCta: "Accéder à mon espace",
-      emailAlreadyUsedTitle: "Ton compte est déjà activé",
+      emailAlreadyUsedTitle: "Ce compte est déjà activé",
       emailAlreadyUsedDesc:
-        "Le lien de confirmation ne fonctionne qu'une seule fois, et il a déjà été ouvert. Tu n'as rien de plus à faire : connecte-toi avec ton email et ton mot de passe.",
-      resetPasswordTitle: "Choisis un nouveau mot de passe",
+        "Le lien de confirmation ne fonctionne qu'une seule fois, et il a déjà été ouvert. Rien de plus à faire : la connexion se fait avec l'email et le mot de passe.",
+      resetPasswordTitle: "Choisir un nouveau mot de passe",
       resetPasswordDone: "Mot de passe mis à jour.",
       resetPasswordContinue: "Continuer vers les formations",
       resetPasswordPlaceholder: "Nouveau mot de passe",
@@ -367,12 +367,11 @@ const translations: Record<Lang, Translations> = {
       resetPasswordBack: "Retour aux formations",
     },
     hero: {
-      eyebrow: "Data & Intelligence Artificielle",
       title: ["Vos données,", "propulsées par l'IA."],
       sub: "Lampas .ai accompagne les entreprises dans l'exploitation de leurs données grâce à des solutions d'intelligence artificielle sur-mesure, quantitatives et durables.",
       ctaPrimary: "Discutons de votre projet",
       ctaGhost: "En savoir plus",
-      toolsLabel: "La stack technique que nous maîtrisons",
+      toolsLabel: "Notre stack technique",
       pipelineTitle: "Votre pipeline de données",
       pipelineBadge: "En flux",
       pipelineSteps: ["Sources", "Modèles IA", "Décisions"],
@@ -380,7 +379,7 @@ const translations: Record<Lang, Translations> = {
     about: {
       tag: "Qui sommes-nous ?",
       title: "Un partenaire pour votre transformation digitale",
-      lead: "Lampas .ai est une startup dédiée à la conception de solutions personnalisées, quantitatives et durables pour booster la performance de nos partenaires. Nous exploitons vos données grâce à des algorithmes prédictifs et accompagnons votre transformation digitale, avec l'ambition de propulser la recherche en IA vers de nouveaux sommets.",
+      lead: "Lampas .ai se dédie à la conception de solutions personnalisées, quantitatives et durables pour booster la performance de nos partenaires. L'objectif : exploiter vos données grâce à des algorithmes prédictifs et accompagner votre transformation digitale, avec l'ambition de propulser la recherche en IA vers de nouveaux sommets.",
       cards: [
         { title: "KPIs & performance", desc: "Identifier et optimiser vos indicateurs de performance clés." },
         { title: "Digitalisation", desc: "Transformer vos processus internes grâce à la digitalisation." },
@@ -390,7 +389,7 @@ const translations: Record<Lang, Translations> = {
     },
     insights: {
       tag: "Insights",
-      title: "Ce que la donnée peut vous apprendre",
+      title: "Ce que révèlent vos données",
       lead: "Explorez comment des entreprises similaires à la vôtre exploitent leurs données, et restez informés de nos dernières analyses et actualités.",
       items: [
         { title: "Data Strategy", desc: "Poser les bases d'une stratégie data solide et alignée avec vos objectifs métier." },
@@ -401,7 +400,7 @@ const translations: Record<Lang, Translations> = {
     team: {
       tag: "Notre équipe",
       title: "Une équipe pluridisciplinaire, à vos côtés",
-      lead: "Travaillant de concert avec des partenaires technologiques, nous nous engageons à simplifier, accélérer et optimiser vos processus de données et d'entreprise. Pour donner un coup de pouce à votre projet, Lampas .ai réunit avec enthousiasme Analytics Engineers, AI Scientists, Data Engineers, Data Analysts et Développeurs, tous issus de formations prestigieuses. Notre ouverture à de nouveaux partenariats témoigne de notre quête constante d'innovation pour renforcer votre réussite.",
+      lead: "De concert avec des partenaires technologiques, Lampas .ai s'engage à simplifier, accélérer et optimiser vos processus de données et d'entreprise. Pour donner un coup de pouce à votre projet, l'équipe réunit avec enthousiasme Analytics Engineers, AI Scientists, Data Engineers, Data Analysts et Développeurs, tous issus de formations prestigieuses. Notre ouverture à de nouveaux partenariats témoigne de notre quête constante d'innovation pour renforcer votre réussite.",
       roles: ["Analytics Engineers", "AI Scientists", "Data Engineers", "Data Analysts", "Développeurs"],
     },
     services: {
@@ -409,17 +408,16 @@ const translations: Record<Lang, Translations> = {
       title: "La donnée, richesse du 21e siècle",
       lead: "Les données représentent la nouvelle richesse du 21e siècle. Cependant, à l'instar de l'or au 19e siècle, leur exploitation est complexe. Sans la flexibilité du cloud et la puissance expressive des logiciels modernes, il est difficile de tirer pleinement profit de la diversité, de la qualité variable, du volume et du rythme de mise à jour de vos données.",
       cardTitle: "Lampas .ai Academy",
-      courses: "Cours en ligne",
-      free: "Gratuit",
+      courses: "Formations disponibles",
       certifications: "Préparation aux certifications",
-      questions: "questions d'entraînement",
+      questions: "questions",
       freeQuestions: "gratuites",
       cardLink: "Découvrir l'Academy",
     },
     contact: {
       tag: "Contact",
       title: "Aspirez-vous à faire progresser votre projet ?",
-      lead: "Au moment de notre rencontre, nous examinerons vos objectifs pour élaborer la meilleure stratégie adaptée à votre projet.",
+      lead: "Dès la première rencontre, vos objectifs servent de base pour élaborer la stratégie la mieux adaptée à votre projet.",
       firstname: "Prénom*",
       lastname: "Nom*",
       email: "Email*",
@@ -429,8 +427,8 @@ const translations: Record<Lang, Translations> = {
       sent: "Message envoyé",
       tooFast: "Merci de patienter quelques secondes avant d'envoyer.",
       sending: "Envoi...",
-      sendError: "Le message n'a pas pu être envoyé. Réessaie dans un instant.",
-      rateLimited: "Trop de messages envoyés depuis ta connexion. Réessaie dans une heure.",
+      sendError: "Le message n'a pas pu être envoyé. Merci de réessayer dans un instant.",
+      rateLimited: "Trop de messages envoyés depuis cette connexion. Merci de réessayer dans une heure.",
     },
     footer: {
       tagline: "Des solutions sur-mesure pour exploiter tout le potentiel de vos données.",
@@ -441,23 +439,21 @@ const translations: Record<Lang, Translations> = {
     },
     formations: {
       title: "Certifications",
-      lead: "Prépare tes certifications data et arrive prêt le jour de l'examen.",
+      lead: "Préparer ses certifications data et arriver prêt le jour de l'examen.",
       tabCertifications: "Certifications",
       tabFormations: "Formations",
+      tabCustom: "Sur mesure",
       tabPricing: "Pricing",
       trainFor: "S'entraîner",
       leaderboardTeaser: (points: number, ratioPercent: number) =>
-        `Top score : ${points.toLocaleString("fr-FR")} pts, ${ratioPercent}% de réussite. À toi de faire mieux !`,
+        `Top score : ${points.toLocaleString("fr-FR")} pts, ${ratioPercent}% de réussite. Un score à battre !`,
       accessQuiz: "Accéder au quiz",
-      valueProp: "Nos questions vont droit à l'essentiel : ce qu'il faut pour réussir ta certification.",
-      certifValue: "Avoir une certification est une vraie plus-value sur ton CV : prends le temps de bien la préparer.",
-      skipFreeTitle: "Pas envie de passer par les questions gratuites ?",
-      skipFreeDesc: "Tu peux créer ton compte dès maintenant et passer directement en accès illimité, sans faire les 20 questions gratuites.",
-      createAccountCta: "Créer mon compte",
-      upgradeTitle: "Envie de t'entraîner sans limite ?",
-      upgradeDesc: "Passe en mode Pro pour accéder à toutes les questions de certification",
+      valueProp: "Des questions qui vont droit à l'essentiel : ce qu'il faut pour réussir la certification.",
+      certifValue: "Avoir une certification est une vraie plus-value sur un CV : autant bien la préparer.",
+      upgradeTitle: "Envie d'un entraînement sans limite ?",
+      upgradeDesc: "Passer en mode Pro pour accéder à toutes les questions de certification",
       upgradeCta: "Passer en illimité",
-      dashboardWelcome: "Ton espace d'entraînement",
+      dashboardWelcome: "Espace d'entraînement",
       dashboardGreeting: (name) => `Bienvenue ${name}`,
       dashboardGreetingMorning: (name) => `Bonjour ${name}`,
       dashboardGreetingAfternoon: (name) => `Bonne journée ${name}`,
@@ -466,34 +462,34 @@ const translations: Record<Lang, Translations> = {
       dashboardFullAccess: "Accès complet",
       dashboardPaidBadge: "Payé",
       dashboardAccessUntil: (date) => `Accès jusqu'au ${date}`,
-      dashboardRenewAccess: "Renouvelle ton accès",
+      dashboardRenewAccess: "Renouveler l'accès",
       dashboardProgress: (pct, correct, answered) =>
-        `${correct}/${answered} (${pct}%) à ta dernière session`,
+        `${correct}/${answered} (${pct}%) à la dernière session`,
       dashboardNotStarted: "Pas encore commencé",
       dashboardContinue: "Démarrer l'examen",
       dashboardMedal: (rank) =>
         `${rank}${rank === 1 ? "re" : "e"} place au classement ce mois-ci`,
       dashboardGoPro: "Passer en mode Pro",
       upgradeModalTitle: "Débloquer des certifications",
-      upgradeModalDesc: "Choisis une ou plusieurs certifications pour un accès illimité pendant 3 mois.",
-      upgradeModalDescSingle: "Choisis une certification pour un accès illimité pendant 3 mois.",
+      upgradeModalDesc: "Une ou plusieurs certifications au choix pour un accès illimité pendant 3 mois.",
+      upgradeModalDescSingle: "Une certification au choix pour un accès illimité pendant 3 mois.",
       upgradeModalDescForCert: (certName, price) =>
         `Débloque ${certName} pour un accès illimité pendant 3 mois (${price}).`,
-      upgradeModalEmpty: "Toutes tes certifications sont déjà débloquées.",
-      upgradeModalChecking: "Vérification de tes accès…",
-      upgradeModalLoadError: "Impossible de vérifier tes accès. Réessaie dans un instant.",
+      upgradeModalEmpty: "Toutes les certifications sont déjà débloquées.",
+      upgradeModalChecking: "Vérification des accès…",
+      upgradeModalLoadError: "Impossible de vérifier les accès. Merci de réessayer dans un instant.",
       upgradeModalTotal: "Total",
       upgradeModalSubmit: "Continuer vers le paiement",
       upgradeModalLoading: "Redirection vers le paiement...",
-      upgradeModalError: "Impossible de démarrer le paiement. Réessaie dans un instant.",
+      upgradeModalError: "Impossible de démarrer le paiement. Merci de réessayer dans un instant.",
       checkoutSuccessBanner: (months: number) =>
-        `Paiement confirmé, ton accès illimité est débloqué pour ${months} mois.`,
-      requestTitle: "Demande de formation sur-mesure",
-      requestLead: "Une formation Snowflake, dbt ou SQL pour toi ou ton équipe, adaptée à ton niveau. Nous te répondons sous 24h avec un devis.",
+        `Paiement confirmé, l'accès illimité est débloqué pour ${months} mois.`,
+      requestTitle: "Demande de formation sur mesure",
+      requestLead: "Une formation Snowflake, dbt ou SQL, seul ou en équipe, adaptée au niveau de chacun.",
       requestName: "Nom complet*",
       requestEmail: "Email*",
       requestTool: "Outil souhaité*",
-      requestToolHint: "Sélectionne un ou plusieurs outils.",
+      requestToolHint: "Un ou plusieurs outils au choix.",
       requestLevelLabel: "Niveau souhaité*",
       levelBeginner: "Débutant",
       levelIntermediate: "Intermédiaire",
@@ -503,11 +499,11 @@ const translations: Record<Lang, Translations> = {
       formatRemote: "Distanciel",
       requestMessagePlaceholder: "Objectifs, nombre de participants, dates souhaitées...",
       requestSubmit: "Demander un devis",
-      requestSent: "Demande envoyée. Nous te recontactons rapidement.",
+      requestSent: "Demande envoyée. Réponse très bientôt.",
       requestTooFast: "Merci de patienter quelques secondes avant d'envoyer.",
       requestSending: "Envoi...",
-      requestSendError: "La demande n'a pas pu être envoyée. Réessaie dans un instant.",
-      requestRateLimited: "Trop de demandes envoyées depuis ta connexion. Réessaie dans une heure.",
+      requestSendError: "La demande n'a pas pu être envoyée. Merci de réessayer dans un instant.",
+      requestRateLimited: "Trop de demandes envoyées depuis cette connexion. Merci de réessayer dans une heure.",
       offerBadge: "Accès illimité pendant 3 mois",
       offerPeriod: "par certification, pour 3 mois d'accès illimité",
       offerNote: "Paiement unique par certification, sans réengagement.",
@@ -518,7 +514,7 @@ const translations: Record<Lang, Translations> = {
       offerFeatures: [
         "Accès illimité à toutes les questions de la certification",
         "Mode examen chronométré, avec correction détaillée à la fin",
-        "Révision ciblée : entraîne-toi sur une rubrique en particulier",
+        "Révision ciblée : s'entraîner sur une rubrique en particulier",
         "Bilan par rubrique en fin de session, pour savoir quoi retravailler",
         "Export PDF (questions, corrections, explications) pour réviser hors ligne",
         "Tentatives illimitées pendant 3 mois",
@@ -526,7 +522,7 @@ const translations: Record<Lang, Translations> = {
       domainsLabel: "Nos questions couvrent les blocs réellement évalués à l'examen :",
       downloadPdf: "Télécharger en PDF",
       downloadingPdf: "Génération...",
-      pdfCountPrompt: "Combien de questions veux-tu exporter ?",
+      pdfCountPrompt: "Combien de questions exporter ?",
       pdfCountConfirm: "Télécharger",
       pdfCountCancel: "Annuler",
     },
@@ -555,13 +551,13 @@ const translations: Record<Lang, Translations> = {
       leaderboardTitle: "Leaderboard",
       leaderboardLoading: "Chargement…",
       leaderboardEmpty: "Personne n'a encore de session sur cette période. Sois le premier !",
-      leaderboardLoginRequired: "Connecte-toi pour voir le leaderboard.",
+      leaderboardLoginRequired: "Connexion requise pour voir le leaderboard.",
       leaderboardWeek: "Cette semaine",
       leaderboardMonth: "Ce mois",
       leaderboardGoal: (percent: number) => `Objectif : ${percent}%`,
       leaderboardSessions: (count: number) => `${count} session${count > 1 ? "s" : ""}`,
       leaderboardPointsUnit: "pts",
-      leaderboardYou: (firstName: string) => `${firstName} (toi)`,
+      leaderboardYou: (firstName: string) => `${firstName} (moi)`,
       leaderboardLastSession: (percent: number) => `Dernière session : ${percent}%`,
       leaderboardAvgRatio: (percent: number) => `Score moyen : ${percent}%`,
       leaderboardGoalReached: "Objectif atteint",
@@ -570,15 +566,15 @@ const translations: Record<Lang, Translations> = {
       leaderboardNext: "Suivant",
       leaderboardPageOf: (current: number, total: number) => `Page ${current} / ${total}`,
       explanationLabel: "Explication",
-      modeSelectTitle: "Choisis ton mode d'entraînement",
+      modeSelectTitle: "Mode d'entraînement",
       resumeRun: "Reprendre ma session",
       resumeRunHint: "Session en cours",
       modeTrainingTitle: "Mode gratuit",
-      modeTrainingDesc: "Avance à ton rythme, avec explications après chaque question.",
+      modeTrainingDesc: "Chacun à son rythme, avec explications après chaque question.",
       modeExamTitle: "Mode examen",
-      modeExamDesc: "Toutes les questions, en conditions d'examen : résultat réussi/échoué à la fin. Avance à ton rythme, puis lance le chrono quand tu le sens pour voir si tu tiens le temps imparti.",
-      modeExamDescShort: "Toutes les questions, en conditions d'examen : résultat réussi/échoué à la fin. Le chrono est optionnel : lance-le quand tu le sens.",
-      modeExamLocked: "Clique pour débloquer",
+      modeExamDesc: "Toutes les questions, en conditions d'examen : résultat réussi/échoué à la fin. Chacun à son rythme, avec un chrono à lancer au moment voulu pour vérifier le temps imparti.",
+      modeExamDescShort: "Toutes les questions, en conditions d'examen : résultat réussi/échoué à la fin. Le chrono est optionnel, à lancer au moment voulu.",
+      modeExamLocked: "Cliquer pour débloquer",
       modeExamSignIn: "Se connecter pour continuer",
       startExamTimer: "Démarrer le chrono",
       pauseExamTimer: "Mettre en pause le chrono",
@@ -592,9 +588,9 @@ const translations: Record<Lang, Translations> = {
       voucherSuccessFor: (certName: string) => `Code validé : ${certName} débloqué !`,
       voucherModalTitle: "Débloquer avec un code d'accès",
       voucherModalDescFor: (certName: string) =>
-        `Saisis ton code pour débloquer ${certName} en mode examen.`,
+        `Saisir le code pour débloquer ${certName} en mode examen.`,
       voucherModalDescGeneric:
-        "Choisis la certification concernée, puis saisis ton code pour débloquer le mode examen.",
+        "Choisir la certification concernée, puis saisir le code pour débloquer le mode examen.",
       voucherModalPayInstead: "Payer plutôt",
       questionCountLabel: "Nombre de questions",
       startTraining: "Commencer l'entraînement",
@@ -606,15 +602,15 @@ const translations: Record<Lang, Translations> = {
       trainingFail: "Échec",
       goalReached: "Objectif atteint",
       goalNotReached: "Objectif non atteint",
-      dragHint: "Fais glisser pour réordonner",
+      dragHint: "Faire glisser pour réordonner",
       validateOrder: "Valider mon classement",
-      matchHint: "Fais glisser chaque élément vers la bonne cible",
-      hotspotHint: "Choisis la bonne option dans chaque liste",
+      matchHint: "Faire glisser chaque élément vers la bonne cible",
+      hotspotHint: "Choisir la bonne option dans chaque liste",
       dropHere: "Déposer ici",
       removeMatch: "Retirer et remettre dans la liste",
       choosePlaceholder: "Choisir…",
-      quotaCongrats: "Bravo, de très bons résultats ! Tu es sur la bonne voie pour réussir ta certification.",
-      quotaEncourage: "C'est un bon début, encore un peu d'entraînement et tu vas y arriver - ne lâche rien !",
+      quotaCongrats: "Bravo, de très bons résultats ! La certification est en bonne voie.",
+      quotaEncourage: "C'est un bon début, encore un peu d'entraînement et ce sera gagné. Ne lâche rien !",
       quotaUnlockHint: "Débloque l'accès illimité et arrive serein le jour J.",
       reviewTitle: "Revoir les questions",
       reviewErrorsOnly: "Voir mes erreurs",
@@ -650,6 +646,8 @@ const translations: Record<Lang, Translations> = {
       titleSignup: "Create your account to continue",
       subtitleSignin: "Sign in to continue your training.",
       subtitleForgot: "We'll send you a reset link by email.",
+      subtitleSigninCourse: "Sign in to pick up your course.",
+      subtitleSignupCourse: "Your account keeps your progress and quiz results.",
       subtitleSignup: "Track your progress and unlock exam mode.",
       subtitleSignupAfterFree: "You've finished the free questions. Sign in to keep training.",
       googleRedirecting: "Redirecting...",
@@ -692,7 +690,6 @@ const translations: Record<Lang, Translations> = {
       resetPasswordBack: "Back to training",
     },
     hero: {
-      eyebrow: "Data & Artificial Intelligence",
       title: ["Your data,", "powered by AI."],
       sub: "Lampas .ai helps organizations unlock the value of their data through tailor-made, quantitative and sustainable artificial intelligence solutions.",
       ctaPrimary: "Let's talk about your project",
@@ -705,7 +702,7 @@ const translations: Record<Lang, Translations> = {
     about: {
       tag: "About us",
       title: "A partner for your digital transformation",
-      lead: "Lampas .ai is a startup dedicated to designing personalized, quantitative and sustainable solutions to boost the performance of our partners. We leverage your data through predictive algorithms and support your digital transformation, with the ambition of propelling AI research to new heights.",
+      lead: "Lampas .ai is dedicated to designing personalized, quantitative and sustainable solutions to boost the performance of our partners. We leverage your data through predictive algorithms and support your digital transformation, with the ambition of propelling AI research to new heights.",
       cards: [
         { title: "KPIs & performance", desc: "Identify and optimize your key performance indicators." },
         { title: "Digitalization", desc: "Transform your internal processes through digitalization." },
@@ -734,10 +731,9 @@ const translations: Record<Lang, Translations> = {
       title: "Data, the wealth of the 21st century",
       lead: "Data represents the new wealth of the 21st century. However, like gold in the 19th century, harnessing it is complex. Without the flexibility of the cloud and the expressive power of modern software, it is difficult to fully benefit from the diversity, variable quality, volume and update pace of your data.",
       cardTitle: "Lampas .ai Academy",
-      courses: "Online courses",
-      free: "Free",
+      courses: "Available courses",
       certifications: "Certification practice",
-      questions: "practice questions",
+      questions: "questions",
       freeQuestions: "free",
       cardLink: "Explore the Academy",
     },
@@ -769,6 +765,7 @@ const translations: Record<Lang, Translations> = {
       lead: "Prepare your data certifications and be ready on exam day.",
       tabCertifications: "Certifications",
       tabFormations: "Courses",
+      tabCustom: "Tailor-made",
       tabPricing: "Pricing",
       trainFor: "Practice",
       leaderboardTeaser: (points: number, ratioPercent: number) =>
@@ -776,9 +773,6 @@ const translations: Record<Lang, Translations> = {
       accessQuiz: "Go to quiz",
       valueProp: "Our questions go straight to the point: just what you need to pass your certification.",
       certifValue: "Having a certification is a real asset on your resume: take the time to prepare it properly.",
-      skipFreeTitle: "Don't want to go through the free questions?",
-      skipFreeDesc: "You can create your account right away and go straight to unlimited access, without doing the 20 free questions.",
-      createAccountCta: "Create my account",
       upgradeTitle: "Want to practice without limits?",
       upgradeDesc: "Switch to Pro to access every certification question",
       upgradeCta: "Go unlimited",
@@ -814,7 +808,7 @@ const translations: Record<Lang, Translations> = {
       checkoutSuccessBanner: (months: number) =>
         `Payment confirmed, your unlimited access is unlocked for ${months} month${months > 1 ? "s" : ""}.`,
       requestTitle: "Request tailor-made training",
-      requestLead: "Snowflake, dbt or SQL training for you or your team, tailored to your level. We reply within 24h with a quote.",
+      requestLead: "Snowflake, dbt or SQL training for you or your team, tailored to your level.",
       requestName: "Full name*",
       requestEmail: "Email*",
       requestTool: "Tool*",

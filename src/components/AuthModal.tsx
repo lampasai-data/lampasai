@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "motion/react";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../i18n";
@@ -7,6 +8,7 @@ import AuthPanel from "./AuthPanel";
 export default function AuthModal() {
   const { authModalOpen, closeAuthModal } = useAuth();
   const { t } = useLanguage();
+  const onCourse = /^(\/en)?\/cours\//.test(useLocation().pathname);
 
   useEffect(() => {
     if (!authModalOpen) return;
@@ -43,7 +45,7 @@ export default function AuthModal() {
             >
               ✕
             </button>
-            <AuthPanel />
+            <AuthPanel forCourse={onCourse} />
           </motion.div>
         </motion.div>
       )}

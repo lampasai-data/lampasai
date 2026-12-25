@@ -234,7 +234,7 @@ export default function CertificationLeaderboard() {
           const start = startOfIsoWeek(now);
           const end = new Date(start);
           end.setDate(end.getDate() + 6);
-          return `${start.toLocaleDateString(locale, DAY_LABEL_OPTIONS)} – ${end.toLocaleDateString(
+          return `${start.toLocaleDateString(locale, DAY_LABEL_OPTIONS)} - ${end.toLocaleDateString(
             locale,
             DAY_LABEL_OPTIONS
           )}`;

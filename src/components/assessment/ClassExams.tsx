@@ -53,7 +53,7 @@ const T = {
     grade: "Corriger",
     see: "Revoir",
     noMembers: "La classe n'a pas encore de membre.",
-    error: "L'opération a échoué. Réessaie.",
+    error: "L'opération a échoué. Merci de réessayer.",
     refresh: "Actualiser",
   },
   en: {

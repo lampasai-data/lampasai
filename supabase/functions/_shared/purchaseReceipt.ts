@@ -26,9 +26,9 @@ const escapeHtml = (s: string) =>
 
 const COPY = {
   fr: {
-    subject: (cert: string) => `Confirmation de ton achat : ${cert}`,
+    subject: (cert: string) => `Confirmation d'achat : ${cert}`,
     intro: (cert: string) =>
-      `Merci pour ton achat ! Ton accès illimité à <strong>${cert}</strong> est ouvert. Voici le récapitulatif.`,
+      `Merci pour cet achat ! L'accès illimité à <strong>${cert}</strong> est ouvert. Voici le récapitulatif.`,
     rows: {
       cert: "Certification",
       access: "Accès",
@@ -38,8 +38,8 @@ const COPY = {
       until: "Accès jusqu'au",
     },
     gumroad:
-      "Le paiement a été traité par Gumroad, qui t'envoie séparément le reçu officiel de ta transaction. Ce message confirme uniquement l'ouverture de ton accès sur Lampas .ai.",
-    button: "Commencer à m'entraîner",
+      "Le paiement a été traité par Gumroad, qui envoie séparément le reçu officiel de la transaction. Ce message confirme uniquement l'ouverture de l'accès sur Lampas .ai.",
+    button: "Commencer l'entraînement",
   },
   en: {
     subject: (cert: string) => `Your purchase confirmation: ${cert}`,
@@ -104,7 +104,7 @@ ${row(c.rows.until, escapeHtml(fields.until))}
 </table>
 <p style="margin:0 0 22px;font-size:12px;line-height:1.6;color:#9CA3AF;">${c.gumroad}</p>
 <table cellpadding="0" cellspacing="0" role="presentation"><tr><td style="border-radius:999px;background-color:#4A8896;">
-  <a href="${SITE_URL}/formations" style="display:inline-block;padding:12px 28px;color:#ffffff;text-decoration:none;font-size:14px;font-weight:600;">${c.button}</a>
+  <a href="${SITE_URL}/formations?onglet=certifications" style="display:inline-block;padding:12px 28px;color:#ffffff;text-decoration:none;font-size:14px;font-weight:600;">${c.button}</a>
 </td></tr></table>`;
 
   return emailPage(`

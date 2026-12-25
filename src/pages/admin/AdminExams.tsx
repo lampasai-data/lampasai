@@ -80,7 +80,7 @@ const T = {
     unsaved: "Modifications non enregistrées",
     leave: "Quitter sans enregistrer tes modifications ?",
     preview: "Aperçu imprimable",
-    error: "L'opération a échoué. Réessaie.",
+    error: "L'opération a échoué. Merci de réessayer.",
     needTitle: "Donne un titre à l'examen.",
     needText: (n: string) => `La question ${n} n'a pas d'énoncé.`,
     needAnswer: (n: string) => `Question ${n} : il faut au moins deux réponses remplies, et la bonne cochée.`,

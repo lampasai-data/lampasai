@@ -102,9 +102,9 @@ function buildHtml(content: Content, lang: Lang, r: Recipient, unsubscribeUrl: s
     ? `<p style="margin:22px 0 0;font-size:12px;color:#9CA3AF;">${
         lang === "en"
           ? "You are receiving this e-mail because you have a Lampas .ai account."
-          : "Tu reçois cet e-mail car tu as un compte Lampas .ai."
+          : "Cet e-mail est envoyé aux titulaires d'un compte Lampas .ai."
       }<br>
-  <a href="${unsubscribeUrl}" style="color:#9CA3AF;">${lang === "en" ? "Stop receiving our offers" : "Ne plus recevoir nos offres"}</a></p>`
+  <a href="${unsubscribeUrl}" style="color:#9CA3AF;">${lang === "en" ? "Stop receiving our offers" : "Ne plus recevoir les offres"}</a></p>`
     : "";
 
   return emailPage(`

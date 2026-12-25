@@ -2,7 +2,7 @@
   "slug": "git",
   "title": "Git",
   "subtitle": "Versionner son code et travailler à plusieurs",
-  "level": "Débutant",
+  "level": "Débutant à avancé",
   "duration": "3 h",
   "chapters": [
     {
@@ -15,7 +15,7 @@
           "title": "Git : versionner son code et travailler à plusieurs",
           "blocks": [
             {
-              "p": "Git garde l'historique de ton projet, te permet de revenir en arrière et de travailler en équipe sur le même code sans vous marcher dessus."
+              "p": "Git garde l'historique d'un projet, permet de revenir en arrière et de travailler en équipe sur le même code sans se marcher dessus."
             },
             {
               "ul": [
@@ -23,6 +23,7 @@
                 "Installer et configurer Git",
                 "Les commandes du quotidien : `add`, `commit`, `push`, `pull`",
                 "Les branches, le merge et les conflits",
+                "Git avancé : `stash`, `rebase`, `revert`, `reset` et les tags",
                 "Les bonnes pratiques et un TP complet"
               ]
             }

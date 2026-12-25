@@ -8,12 +8,12 @@ import { supabase } from "../lib/supabase";
 const COPY = {
   fr: {
     title: "Ne plus recevoir nos offres",
-    lead: "Confirme que tu ne veux plus recevoir les e-mails promotionnels de Lampas .ai. Les e-mails liés à ton compte (confirmation, rappels d'accès) continueront de t'être envoyés.",
+    lead: "Confirmer l'arrêt des e-mails promotionnels de Lampas .ai. Les e-mails liés au compte (confirmation, rappels d'accès) continueront d'arriver.",
     button: "Me désinscrire",
     working: "Désinscription…",
-    done: "C'est fait : tu ne recevras plus nos offres.",
+    done: "C'est fait : plus aucune offre ne sera envoyée.",
     invalid: "Ce lien de désinscription est invalide ou incomplet.",
-    failed: "La désinscription n'a pas pu être enregistrée. Réessaie plus tard.",
+    failed: "La désinscription n'a pas pu être enregistrée. Merci de réessayer plus tard.",
   },
   en: {
     title: "Stop receiving our offers",

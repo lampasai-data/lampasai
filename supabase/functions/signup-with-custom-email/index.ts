@@ -35,10 +35,10 @@ type Lang = "fr" | "en";
 // when the site explicitly says the visitor is using it in English.
 const CONFIRM_COPY: Record<Lang, { subject: string; intro: string; button: string; ignore: string }> = {
   fr: {
-    subject: "Confirme ton adresse email - Lampas .ai",
-    intro: "Merci d'avoir rejoint Lampas .ai. Confirme ton adresse email pour activer ton compte et commencer à t'entraîner.",
-    button: "Confirmer mon compte",
-    ignore: "Si tu n'es pas à l'origine de cette inscription, ignore simplement cet email.",
+    subject: "Adresse email à confirmer - Lampas .ai",
+    intro: "Merci d'avoir rejoint Lampas .ai. Il reste à confirmer l'adresse email pour activer le compte et commencer l'entraînement.",
+    button: "Confirmer le compte",
+    ignore: "En cas d'inscription non demandée, cet email peut simplement être ignoré.",
   },
   en: {
     subject: "Confirm your email address - Lampas .ai",

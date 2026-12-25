@@ -168,14 +168,10 @@ export default function Hero() {
     <header id="home" className="relative overflow-hidden">
       <div className="relative z-10 mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-6 py-12 md:py-16 lg:grid-cols-[1.1fr_0.9fr] lg:gap-10">
         <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
-          <span className="mb-5 rounded-full border border-teal/25 bg-teal/[0.07] px-4 py-1.5 text-xs font-medium tracking-wide text-teal-dark">
-            {t.hero.eyebrow}
-          </span>
-
           <h1 className="font-heading text-4xl leading-[1.05] text-ink md:text-5xl">
             {t.hero.title[0]}
             <br />
-            <span className="text-teal-dark">{t.hero.title[1]}</span>
+            <span className="brand-gradient-text">{t.hero.title[1]}</span>
           </h1>
 
           <p className="mt-5 max-w-xl text-base leading-relaxed text-muted md:text-lg">

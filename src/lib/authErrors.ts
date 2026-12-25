@@ -5,7 +5,7 @@ export type AuthLang = "fr" | "en";
 export function getAlreadyRegisteredMessage(lang: AuthLang): string {
   return lang === "en"
     ? "An account already exists with this email. Try signing in."
-    : "Un compte existe déjà avec cet email. Essaie de te connecter.";
+    : "Un compte existe déjà avec cet email. Il suffit de se connecter.";
 }
 
 // Same rendering treatment as getAlreadyRegisteredMessage (clickable "Se
@@ -28,7 +28,7 @@ export function mapAuthError(message: string, lang: AuthLang = "fr"): string {
   if (lower.includes("email not confirmed")) {
     return lang === "en"
       ? "Confirm your email before signing in (check your inbox)."
-      : "Confirme ton email avant de te connecter (vérifie ta boîte mail).";
+      : "Email à confirmer avant la connexion (le lien est dans la boîte mail).";
   }
   if (lower.includes("password should be at least")) {
     return lang === "en" ? "Password is too short." : "Le mot de passe est trop court.";
@@ -36,12 +36,12 @@ export function mapAuthError(message: string, lang: AuthLang = "fr"): string {
   if (lower.includes("rate limit")) {
     return lang === "en"
       ? "Too many attempts, try again in a few minutes."
-      : "Trop de tentatives, réessaie dans quelques minutes.";
+      : "Trop de tentatives, merci de réessayer dans quelques minutes.";
   }
 
   return lang === "en"
     ? "Something went wrong. Try again in a moment."
-    : "Une erreur est survenue. Réessaie dans un instant.";
+    : "Une erreur est survenue. Merci de réessayer dans un instant.";
 }
 
 export function validatePassword(password: string, lang: AuthLang = "fr"): string | null {
@@ -49,13 +49,13 @@ export function validatePassword(password: string, lang: AuthLang = "fr"): strin
     return lang === "en" ? "8 characters minimum." : "8 caractères minimum.";
   }
   if (!/[a-z]/.test(password)) {
-    return lang === "en" ? "Add at least one lowercase letter." : "Ajoute au moins une minuscule.";
+    return lang === "en" ? "Add at least one lowercase letter." : "Il faut au moins une minuscule.";
   }
   if (!/[A-Z]/.test(password)) {
-    return lang === "en" ? "Add at least one uppercase letter." : "Ajoute au moins une majuscule.";
+    return lang === "en" ? "Add at least one uppercase letter." : "Il faut au moins une majuscule.";
   }
   if (!/[0-9]/.test(password)) {
-    return lang === "en" ? "Add at least one digit." : "Ajoute au moins un chiffre.";
+    return lang === "en" ? "Add at least one digit." : "Il faut au moins un chiffre.";
   }
   return null;
 }

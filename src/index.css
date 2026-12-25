@@ -152,8 +152,18 @@ body {
 
 /* Pas de mot orphelin ni de coupure hasardeuse dans les blocs. Sauf .truncate :
    text-wrap y annulerait le « une seule ligne ». */
-:is(h1, h2, h3, h4):not(.truncate) {
+:is(h1, h2, h3, h4):not(.truncate, .heading-one-line) {
   text-wrap: balance;
+}
+
+/* A title that must hold on one line, phones aside. */
+.heading-one-line {
+  text-wrap: balance;
+}
+@media (min-width: 768px) {
+  .heading-one-line {
+    text-wrap: nowrap;
+  }
 }
 
 :is(p, li):not(.truncate) {
@@ -225,7 +235,7 @@ body {
   color: var(--color-teal-dark);
 }
 
-/* Bloc de texte justifié — aligné à gauche en dessous de sm, où la mesure est
+/* Bloc de texte justifié - aligné à gauche en dessous de sm, où la mesure est
    trop courte pour justifier sans créer de lézardes. */
 .text-block {
   text-align: justify;
@@ -401,6 +411,11 @@ body {
   color: transparent;
 }
 
+/* In a title on the dark theme: lighter ends, the brown would sink into the page. */
+:root[data-theme="dark"] h1 .brand-gradient-text {
+  background-image: linear-gradient(135deg, var(--color-teal-dark) 0%, var(--color-brown-ink) 100%);
+}
+
 /* Motion: scroll-reveal */
 .reveal {
   opacity: 0;
@@ -538,4 +553,74 @@ html:has(.course-page) {
 /* Page reached through the GitHub Pages redirect (public/boot.js): skip the home page's static text. */
 [data-redirected] [data-static] {
   display: none;
+}
+
+/* Drawn headers of the course cards (CourseArt.tsx). */
+.course-art {
+  --art-bg: #faf9f5;
+  --art-band: #eeede6;
+  --art-bar: #e9e7df;
+  --art-text: #2b2c3d;
+  --art-strong: #14142b;
+  --art-soft: #5b5b70;
+  --art-line: #14142b1f;
+  --art-teal: #3a8496;
+  --art-teal-ink: #2f6470;
+  --art-orange: #e0532a;
+  --art-orange-ink: #b23c17;
+  --art-sand: #b9773a;
+  --art-prompt: #2f7d1f;
+  --art-path: #2f62a8;
+  --art-btn: #c3c1b8;
+  --art-fn: #2459b8;
+  --art-ref: #6b34a3;
+  --art-x: #77788c;
+  --art-ok: #1d8a3d;
+  --art-chart: #118dff;
+}
+:root[data-theme="dark"] .course-art {
+  --art-bg: #151624;
+  --art-band: #232538;
+  --art-bar: #2b2c3d;
+  --art-text: #e6e7f0;
+  --art-strong: #ffffff;
+  --art-soft: #b9bbd0;
+  --art-line: #ffffff1a;
+  --art-teal: #6fc3d1;
+  --art-teal-ink: #9adbe6;
+  --art-orange: #f0653a;
+  --art-orange-ink: #ff9a78;
+  --art-sand: #d9a066;
+  --art-prompt: #8ae234;
+  --art-path: #7aa6da;
+  --art-btn: #565873;
+  --art-fn: #6cb6ff;
+  --art-ref: #cfa8ff;
+  --art-x: #8d8fa8;
+  --art-ok: #5fcf80;
+  --art-chart: #2f9bff;
+}
+
+/* Text cursor. Windows' own one inverts with what is under it and can come out
+   white on a light page: ours is black in the light theme, white in the dark
+   one, with a thin outline. Never on what is clicked or dragged, nor while the
+   cursor is hidden (presentation mode). */
+@layer base {
+  :root {
+    --text-cursor: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2224%22 height=%2224%22 fill=%22none%22 stroke-linecap=%22round%22%3E%3Cpath d=%22M8 4.5q3.2 0 4 1.7q.8-1.7 4-1.7M12 6.2v11.6M8 19.5q3.2 0 4-1.7q.8 1.7 4 1.7%22 stroke=%22%23ffffff%22 stroke-width=%223.6%22/%3E%3Cpath d=%22M8 4.5q3.2 0 4 1.7q.8-1.7 4-1.7M12 6.2v11.6M8 19.5q3.2 0 4-1.7q.8 1.7 4 1.7%22 stroke=%22%23111111%22 stroke-width=%221.6%22/%3E%3C/svg%3E") 12 12, text;
+  }
+  :root[data-theme="dark"] {
+    --text-cursor: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2224%22 height=%2224%22 fill=%22none%22 stroke-linecap=%22round%22%3E%3Cpath d=%22M8 4.5q3.2 0 4 1.7q.8-1.7 4-1.7M12 6.2v11.6M8 19.5q3.2 0 4-1.7q.8 1.7 4 1.7%22 stroke=%22%23111111%22 stroke-width=%223.6%22/%3E%3Cpath d=%22M8 4.5q3.2 0 4 1.7q.8-1.7 4-1.7M12 6.2v11.6M8 19.5q3.2 0 4-1.7q.8 1.7 4 1.7%22 stroke=%22%23ffffff%22 stroke-width=%221.6%22/%3E%3C/svg%3E") 12 12, text;
+  }
+  :is(p, h1, h2, h3, h4, h5, h6, span:not(:empty, :has(svg, img)), li:not(:has(a, button, label)), dt, dd, td, blockquote, pre, figcaption):not(
+      :is(a, button, label, summary, [role="button"], [draggable="true"], [class*="cursor-"]) *
+    ),
+  textarea,
+  input:is([type="text"], [type="email"], [type="password"], [type="search"], [type="number"], [type="tel"], [type="url"], :not([type])) {
+    cursor: var(--text-cursor);
+  }
+  /* Links and buttons inside a text keep their own cursor. */
+  :is(p, h1, h2, h3, h4, li, dd, td) :is(button, label, summary) {
+    cursor: pointer;
+  }
 }

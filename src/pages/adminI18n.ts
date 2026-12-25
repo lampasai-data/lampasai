@@ -804,7 +804,7 @@ export const ADMIN_T: Record<Lang, AdminStrings> = {
     vouchersDeleteNone:
       "Aucun voucher sélectionné n'est supprimable : seuls ceux qui sont utilisés jusqu'à épuisement ou expirés peuvent l'être.",
     vouchersDeleted: (n) => `${n} voucher${n > 1 ? "s" : ""} supprimé${n > 1 ? "s" : ""}.`,
-    vouchersDeleteError: "La suppression a échoué. Réessaie dans un instant.",
+    vouchersDeleteError: "La suppression a échoué. Merci de réessayer dans un instant.",
     vouchersDeleteConfirm: "Supprimer",
     vouchersDeleteCancel: "Annuler",
     vouchersDeleting: "Suppression...",
@@ -834,7 +834,7 @@ export const ADMIN_T: Record<Lang, AdminStrings> = {
     pricingCancel: "Annuler",
     pricingStale:
       "Ce prix a été modifié entre-temps (autre onglet ou autre session). Les prix ont été rechargés : vérifie puis réessaie.",
-    pricingError: "Le prix n'a pas pu être enregistré. Réessaie dans un instant.",
+    pricingError: "Le prix n'a pas pu être enregistré. Merci de réessayer dans un instant.",
     pricingHistory: "Historique des changements",
     pricingHistoryNone: "Aucun changement de prix pour l'instant.",
     pricingColDate: "Date",

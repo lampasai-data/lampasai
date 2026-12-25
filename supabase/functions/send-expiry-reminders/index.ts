@@ -44,8 +44,8 @@ const MILESTONES: Milestone[] = [
     column: "reminder_7d_sent_at",
     copy: {
       fr: {
-        subject: "Ton accès {cert} expire dans 7 jours",
-        body: "Ton accès illimité à <strong>{cert}</strong> expire le <strong>{date}</strong> (dans 7 jours). Renouvelle-le pour continuer à t'entraîner sans interruption.",
+        subject: "L'accès {cert} expire dans 7 jours",
+        body: "L'accès illimité à <strong>{cert}</strong> expire le <strong>{date}</strong> (dans 7 jours). Un renouvellement permet de continuer l'entraînement sans interruption.",
       },
       en: {
         subject: "Your {cert} access expires in 7 days",
@@ -58,8 +58,8 @@ const MILESTONES: Milestone[] = [
     column: "reminder_1d_sent_at",
     copy: {
       fr: {
-        subject: "Dernier jour : ton accès {cert} expire demain",
-        body: "Ton accès illimité à <strong>{cert}</strong> expire <strong>demain, le {date}</strong>. C'est le moment de renouveler si tu veux continuer à t'entraîner en mode examen.",
+        subject: "Dernier jour : l'accès {cert} expire demain",
+        body: "L'accès illimité à <strong>{cert}</strong> expire <strong>demain, le {date}</strong>. C'est le moment de le renouveler pour continuer l'entraînement en mode examen.",
       },
       en: {
         subject: "Last day: your {cert} access expires tomorrow",
@@ -69,7 +69,7 @@ const MILESTONES: Milestone[] = [
   },
 ];
 
-const BUTTON: Record<Lang, string> = { fr: "Renouveler mon accès", en: "Renew my access" };
+const BUTTON: Record<Lang, string> = { fr: "Renouveler l'accès", en: "Renew my access" };
 
 function formatDate(date: Date, lang: Lang): string {
   if (lang === "fr") return formatFrenchDate(date);
@@ -189,7 +189,7 @@ Deno.serve(async (req) => {
       const html = renderEmailHtml(
         profile.firstName,
         copy.body.replace("{cert}", cert.name).replace("{date}", expiresDate),
-        `${SITE_URL}/formations`,
+        `${SITE_URL}/formations?onglet=certifications`,
         lang
       );
 

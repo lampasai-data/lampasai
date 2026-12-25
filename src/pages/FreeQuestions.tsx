@@ -35,7 +35,7 @@ const T = {
     answer: "Réponse",
     explanation: "Explication",
     loading: "Chargement des questions…",
-    error: "Impossible de charger les questions pour le moment. Réessaie dans un instant.",
+    error: "Impossible de charger les questions pour le moment. Merci de réessayer dans un instant.",
     notFound: "Cette certification n'existe pas.",
     other: (code: string) => `Questions ${code}`,
     zone: (i: number) => `Zone ${i}`,

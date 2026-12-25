@@ -9,6 +9,15 @@ import UserMenu from "./UserMenu";
 import { USER_T } from "../userAreaI18n";
 import ThemeSwitch from "./ThemeSwitch";
 
+function PersonIcon({ className }: { className: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={className} aria-hidden="true">
+      <circle cx="12" cy="8" r="3.5" />
+      <path d="M5 20c0-3.5 3.13-6 7-6s7 2.5 7 6" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 export default function Nav() {
   const [open, setOpen] = useState(false);
   const { lang, setLang, t } = useLanguage();
@@ -102,8 +111,9 @@ export default function Nav() {
             <button
               type="button"
               onClick={openAuthModal}
-              className="brand-gradient rounded-full px-4 py-1.5 text-sm text-white transition hover:opacity-90"
+              className="brand-gradient inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold whitespace-nowrap text-white transition hover:opacity-90 active:scale-95"
             >
+              <PersonIcon className="h-3.5 w-3.5" />
               {t.nav.login}
             </button>
           )}
@@ -199,8 +209,9 @@ export default function Nav() {
                   setOpen(false);
                   openAuthModal();
                 }}
-                className="brand-gradient mt-2 block w-full rounded-full px-4 py-3 text-center font-medium text-white"
+                className="brand-gradient mt-2 flex w-full items-center justify-center gap-2 rounded-full px-4 py-3 font-medium text-white"
               >
+                <PersonIcon className="h-4 w-4" />
                 {t.nav.login}
               </button>
             )}

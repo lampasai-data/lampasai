@@ -22,7 +22,6 @@ import { myClasses } from "../lib/classes";
 import CourseResult from "../components/course/CourseResult";
 import lampasLogo from "../assets/lampas-badge.webp";
 import ThemeSwitch from "../components/ThemeSwitch";
-import AuthPanel from "../components/AuthPanel";
 import { useAuth } from "../context/AuthContext";
 import { schedulePush, syncCourseProgress } from "../lib/courseSync";
 
@@ -41,17 +40,13 @@ const T = {
     hideOutline: "Masquer le sommaire",
     next: "Suivant",
     start: "Commencer le cours",
-    learn: "Ce que tu vas apprendre",
+    learn: "Au programme",
     part: "Partie",
     partsTitle: "Le cours en deux temps",
     partDone: "Validée",
-    partLocked: "S'ouvre quand la partie 1 est validée",
+    partLocked: "S'active quand la partie 1 est validée",
     startPart: (n: number) => `Commencer la partie ${n}`,
     partPassed: (n: number) => `Partie ${n} validée`,
-    freeWithAccount: "Gratuit, avec un compte",
-    accountTitle: "Crée ton compte pour suivre le cours",
-    accountText: "Le cours est gratuit. Ton compte garde ta progression et tes résultats aux quiz, sur tous tes appareils.",
-    accountPanel: "C'est gratuit et ça prend moins d'une minute.",
     present: "Présenter",
     lab: "Pratico-pratique",
     exitPresent: "Quitter la présentation",
@@ -75,13 +70,9 @@ const T = {
     part: "Part",
     partsTitle: "The course in two parts",
     partDone: "Passed",
-    partLocked: "Opens once part 1 is passed",
+    partLocked: "Unlocks once part 1 is passed",
     startPart: (n: number) => `Start part ${n}`,
     partPassed: (n: number) => `Part ${n} passed`,
-    freeWithAccount: "Free, with an account",
-    accountTitle: "Create your account to follow the course",
-    accountText: "The course is free. Your account keeps your progress and quiz results, on all your devices.",
-    accountPanel: "It's free and takes less than a minute.",
     present: "Present",
     lab: "Hands-on lab",
     exitPresent: "Leave the presentation",
@@ -104,10 +95,13 @@ export default function CourseViewer() {
   const { lang } = useLanguage();
   const t = T[lang];
   const [course, setCourse] = useState<Course | null | undefined>(undefined);
-  // Courses are free with an account: the presentation page is open to all,
-  // the rest asks to sign in. Progress then follows the account.
-  const { user, ready: authReady, openAuthModal } = useAuth();
+  // Courses need an account. Signed out, whatever step the link asks for, only
+  // the presentation page shows; starting the course opens the sign-in window.
+  // The step stays in the URL and opens once signed in. Progress then follows
+  // the account.
+  const { user, ready: authReady, openAuthModal, closeAuthModal } = useAuth();
   const userId = user?.id;
+  const guest = authReady && !user;
   const [params, setParams] = useSearchParams();
   const [outlineOpen, setOutlineOpen] = useState(false);
   const [presenting, setPresenting] = useState(false);
@@ -237,8 +231,8 @@ export default function CourseViewer() {
   }, [userId]);
   const labOpen = lab !== null && ((steps.length > 0 && blockAt >= steps.length) || Boolean(givenLabs?.includes(lab.slug)));
   const wantsLab = requested === LAB_STEP;
-  const inLab = wantsLab && !finished;
-  const index = Math.max(0, steps.findIndex((s) => s.step.id === requested));
+  const inLab = wantsLab && !finished && !guest;
+  const index = guest ? 0 : Math.max(0, steps.findIndex((s) => s.step.id === requested));
   const current = steps[index];
 
   // No step in the URL (or the presentation page): resume where the reader stopped,
@@ -259,18 +253,21 @@ export default function CourseViewer() {
   // Past the presentation page, signed out, or an account slow to answer: open with what this browser knows.
   useEffect(() => {
     if (!course || settled) return;
-    if (index > 0) {
+    if (index > 0 || guest) {
       setSettled(true);
       return;
     }
     if (resumeStep(steps, readProgress(course.slug))) return;
-    if (authReady && !userId) {
-      setSettled(true);
-      return;
-    }
     const timer = window.setTimeout(() => setSettled(true), 8000);
     return () => window.clearTimeout(timer);
-  }, [course, steps, index, settled, authReady, userId]);
+  }, [course, steps, index, settled, guest]);
+
+  // Leaving the course closes the sign-in window opened from it.
+  useEffect(() => {
+    if (!course || !guest) return;
+    return closeAuthModal;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [course, guest]);
 
   // Signed in: merge the account's progress with this browser's, once per course.
   const synced = useRef<string | null>(null);
@@ -317,6 +314,16 @@ export default function CourseViewer() {
   const go = useCallback(
     (i: number) => {
       if (i < 0) return;
+      if (guest) {
+        if (i <= 0) return;
+        // Signed in, the course starts right there (or where the account left off).
+        if (requested !== LAB_STEP && steps.findIndex((s) => s.step.id === requested) <= 0) {
+          landed.current = steps[i].step.id;
+          setParams({ etape: steps[i].step.id }, { replace: true });
+        }
+        openAuthModal();
+        return;
+      }
       if (i > blockAt) {
         const quiz = steps[blockAt];
         setNotice(t.locked(quiz.step.nav && quiz.step.nav !== "Quiz" ? quiz.step.nav : quiz.step.title));
@@ -332,7 +339,8 @@ export default function CourseViewer() {
       setOutlineOpen(false);
       setParams({ etape: steps[i].step.id });
     },
-    [steps, setParams, blockAt, params, t]
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [steps, setParams, blockAt, params, requested, t, guest]
   );
 
   const openLab = useCallback(() => {
@@ -484,7 +492,7 @@ export default function CourseViewer() {
   const [openParts, setOpenParts] = useState<string[]>([]);
   useEffect(() => setOpenParts(partId ? [partId] : []), [partId]);
 
-  if (course === undefined || (course && current && index === 0 && !inLab && !settled)) return <p className="px-6 py-24 text-center text-muted">{t.loading}</p>;
+  if (course === undefined || !authReady || (course && current && index === 0 && !inLab && !settled)) return <p className="px-6 py-24 text-center text-muted">{t.loading}</p>;
   if (course === null || !current)
     return (
       <div className="px-6 py-24 text-center">
@@ -502,7 +510,6 @@ export default function CourseViewer() {
   const progress = Math.round((position / count) * 100);
   const step = current.step;
   const isCover = !inLab && step.kind !== "quiz" && step.layout === "cover";
-  const needsAccount = authReady && !user && !isCover && !finished;
   // The course's home page: only its card is in focus. The outline, the first
   // slide and the controls wait behind it, blurred, until the course starts.
   const welcome = isCover && index === 0 && !finished;
@@ -825,12 +832,11 @@ export default function CourseViewer() {
                   <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3">
                     <button
                       type="button"
-                      onClick={() => (user ? go(index + 1) : openAuthModal())}
+                      onClick={() => go(index + 1)}
                       className="brand-gradient rounded-full px-6 py-3 text-sm font-semibold text-white transition hover:opacity-90"
                     >
                       {partCover ? t.startPart(partCover.n) : t.start}
                     </button>
-                    {authReady && !user && <p className="text-sm text-muted">{t.freeWithAccount}</p>}
                   </div>
                 </div>
                 {parts.length > 0 && !partCover ? (
@@ -844,7 +850,7 @@ export default function CourseViewer() {
                             <button
                               type="button"
                               disabled={locked}
-                              onClick={() => (user ? go(p.n === 1 ? index + 1 : p.first) : openAuthModal())}
+                              onClick={() => go(p.n === 1 ? index + 1 : p.first)}
                               className={`flex w-full gap-4 rounded-2xl border border-black/[0.07] bg-white/80 p-5 text-left shadow-sm transition ${locked ? "cursor-default" : "hover:border-teal/50"}`}
                             >
                               <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full font-display text-base font-semibold ${locked ? "bg-black/[0.06] text-ink/70" : "brand-gradient text-white"}`}>{p.n}</span>
@@ -878,15 +884,6 @@ export default function CourseViewer() {
                     </ul>
                   </div>
                 )}
-              </section>
-            ) : needsAccount ? (
-              <section className="mx-auto grid max-w-3xl gap-8 rounded-3xl border border-black/[0.06] bg-white px-6 py-10 shadow-sm sm:px-10 md:grid-cols-[1fr_1.1fr] md:items-center">
-                <div>
-                  <p className="text-sm font-medium text-teal-dark">{course.title}</p>
-                  <h1 className="mt-2 font-display text-2xl font-semibold leading-tight text-ink">{t.accountTitle}</h1>
-                  <p className="mt-3 leading-relaxed text-ink/80">{t.accountText}</p>
-                </div>
-                <AuthPanel subtitle={t.accountPanel} />
               </section>
             ) : inLab ? (
               lab && <LabBlock lab={lab} userId={userId} lang={lang} />

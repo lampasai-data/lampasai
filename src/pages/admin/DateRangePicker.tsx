@@ -58,7 +58,7 @@ export default function DateRangePicker({
   const fmtShort = (d: Date) => d.toLocaleDateString(locale, { day: "numeric", month: "short" });
   const label =
     value.preset === "custom"
-      ? `${fmtShort(value.from)} – ${fmtShort(value.to)}`
+      ? `${fmtShort(value.from)} - ${fmtShort(value.to)}`
       : a.dr.presets[value.preset];
 
   // The range being drawn: the pending first click + hovered day, else the applied range.

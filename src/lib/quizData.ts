@@ -257,7 +257,7 @@ export async function redeemExamVoucher(
 
   const { data: sessionData } = await supabase.auth.getSession();
   const accessToken = sessionData.session?.access_token;
-  if (!accessToken) throw new Error("Vous devez être connecté.");
+  if (!accessToken) throw new Error("Connexion requise.");
 
   const { data, error } = await supabase.functions.invoke("redeem-exam-voucher", {
     body: { code, certificationId },
@@ -271,7 +271,7 @@ export async function redeemExamVoucher(
     // (e.g. "Ce voucher n'est pas utilisable...") - that body only lives on
     // error.context, the raw fetch Response, and has to be parsed out
     // manually.
-    let message = data?.error ?? "Ce voucher n'est pas utilisable. Réessaie ou vérifie le code.";
+    let message = data?.error ?? "Ce voucher n'est pas utilisable. Merci de réessayer ou vérifie le code.";
     if (!data?.error && error && "context" in error && error.context instanceof Response) {
       try {
         const body = await error.context.json();

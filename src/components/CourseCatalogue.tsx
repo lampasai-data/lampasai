@@ -18,21 +18,21 @@ import CourseArt from "./CourseArt";
 // is new, started or passed, from this browser and, signed in, the account.
 
 const CATALOGUE = [
+  { slug: "power-bi", logo: powerBiLogo },
   { slug: "git", logo: gitLogo },
   { slug: "linux", logo: linuxLogo },
-  { slug: "power-bi", logo: powerBiLogo },
 ];
 
 const T = {
   fr: {
     title: "Apprends les outils de la data",
-    lead: "Tu lis, tu t'exerces, tu valides chaque notion par un quiz, puis tu termines par un TP.",
+    lead: "Des cours clairs, des exercices, un quiz pour valider chaque notion et un TP pour finir.",
     start: "Commencer",
     resume: "Continuer",
     review: "Revoir",
     passed: "Cours réussi",
     loading: "Chargement des cours…",
-    yourClass: "Ta classe",
+    yourClass: "Ma classe",
     open: "Ouvrir",
   },
   en: {
@@ -157,16 +157,6 @@ export default function CourseCatalogue() {
                       )}
                     </div>
                     <p className="mt-4 leading-relaxed text-ink/80">{course.subtitle}</p>
-                    {course.parts && (
-                      <ol className="mt-4 flex flex-col gap-2">
-                        {course.parts.map((p, n) => (
-                          <li key={p.id} className="flex items-center gap-3 text-[0.95rem] font-medium text-ink">
-                            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-teal/12 text-xs font-semibold text-teal-dark">{n + 1}</span>
-                            {p.title}
-                          </li>
-                        ))}
-                      </ol>
-                    )}
                     <span className="mt-auto pt-6">
                       <span className="brand-gradient inline-flex rounded-full px-6 py-2.5 text-sm font-semibold text-white transition group-hover:opacity-90">
                         {cta}

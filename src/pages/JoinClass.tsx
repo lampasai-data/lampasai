@@ -13,17 +13,17 @@ import AuthPanel from "../components/AuthPanel";
 const T = {
   fr: {
     title: "Rejoindre une classe",
-    lead: "Entre le code donné par ton enseignant, ou scanne le QR code projeté en cours.",
+    lead: "Saisir le code donné par le formateur, ou scanner le QR code projeté en cours.",
     codeLabel: "Code de la classe",
     join: "Rejoindre",
-    signInTitle: "Rejoins ta classe",
-    signInText: (code: string) => `Connecte-toi ou crée ton compte pour rejoindre la classe (code ${code}). C'est gratuit.`,
-    signInPanel: "Ton compte garde ta progression dans les cours de la classe.",
+    signInTitle: "Rejoindre la classe",
+    signInText: (code: string) => `Connexion ou création d'un compte pour rejoindre la classe (code ${code}). C'est gratuit.`,
+    signInPanel: "Le compte garde la progression dans les cours de la classe.",
     joining: "Inscription en cours…",
     invalidTitle: "Ce code ne fonctionne pas",
-    invalidText: "Vérifie-le auprès de ton enseignant : la classe est peut-être terminée.",
+    invalidText: "À vérifier auprès du formateur : la classe est peut-être terminée.",
     retry: "Essayer un autre code",
-    error: "Une erreur est survenue. Réessaie dans un instant.",
+    error: "Une erreur est survenue. Merci de réessayer dans un instant.",
   },
   en: {
     title: "Join a class",
