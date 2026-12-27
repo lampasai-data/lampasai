@@ -125,12 +125,10 @@ export default function Profile() {
           disabled={photoBusy}
           aria-label={profile?.avatar_url ? t.changePhoto : t.addPhoto}
           title={profile?.avatar_url ? t.changePhoto : t.addPhoto}
-          className="group brand-gradient relative shrink-0 rounded-full p-[1.5px] disabled:opacity-60"
+          className="group avatar-ring shrink-0 disabled:opacity-60"
         >
-          <span className="block rounded-full bg-white">
-            <Avatar src={profile?.avatar_url} firstName={profile?.first_name} email={user.email} size={88} />
-          </span>
-          <span className="absolute right-0 bottom-0 flex h-8 w-8 items-center justify-center rounded-full border border-black/10 bg-white text-teal-dark shadow-sm transition group-hover:bg-teal group-hover:text-[#ffffff]">
+          <Avatar src={profile?.avatar_url} firstName={profile?.first_name} email={user.email} size={88} />
+          <span className="absolute right-0 bottom-0 z-10 flex h-8 w-8 items-center justify-center rounded-full border border-black/10 bg-white text-teal-dark shadow-sm transition group-hover:bg-teal group-hover:text-[#ffffff]">
             <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4" aria-hidden="true">
               <path d="M4 8h3l1.5-2h7L17 8h3v11H4V8z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
               <circle cx="12" cy="13" r="3" stroke="currentColor" strokeWidth="2" />

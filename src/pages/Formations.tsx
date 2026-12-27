@@ -36,7 +36,9 @@ function QuestionBankIcon({ className = "h-4 w-4" }: { className?: string }) {
 const SM_COL_SPAN: Record<number, string> = { 2: "sm:col-span-2", 3: "sm:col-span-3", 6: "sm:col-span-6" };
 
 export default function Formations() {
-  const { user, profile, openAuthModalForUpgrade } = useAuth();
+  const { identity, profile, openAuthModalForUpgrade } = useAuth();
+  // The signed-in layout, switched together with the top bar.
+  const signedIn = identity !== null;
   const [certs, setCerts] = useState<CertificationSummary[]>([]);
   // The tab lives in the URL (?onglet=formations, certifications, sur-mesure, tarifs) and the
   // courses open by default. A checkout return (?checkout=...) always lands on
@@ -48,7 +50,7 @@ export default function Formations() {
       ? "pricing"
       : onglet === "certifications" || params.has("checkout")
         ? "certifications"
-        : onglet === "sur-mesure" && !user
+        : onglet === "sur-mesure" && !signedIn
           ? "custom"
           : "formations";
   function setTab(next: Tab) {
@@ -69,7 +71,7 @@ export default function Formations() {
   // Anonymized teaser for logged-out visitors only - Dashboard (shown to
   // logged-in users instead of this page) has its own full leaderboard link.
   useEffect(() => {
-    if (user || certs.length === 0) return;
+    if (signedIn || certs.length === 0) return;
     let cancelled = false;
     Promise.all(
       certs.map(async (cert) => {
@@ -85,7 +87,7 @@ export default function Formations() {
     return () => {
       cancelled = true;
     };
-  }, [certs, user]);
+  }, [certs, signedIn]);
 
   const isPro = profile?.plan === "pro";
 
@@ -104,7 +106,7 @@ export default function Formations() {
   const tabs = [
     { id: "formations" as const, label: t.formations.tabFormations },
     { id: "certifications" as const, label: t.formations.tabCertifications },
-    ...(!user
+    ...(!signedIn
       ? [
           { id: "custom" as const, label: t.formations.tabCustom },
           { id: "pricing" as const, label: t.formations.tabPricing },
@@ -126,7 +128,8 @@ export default function Formations() {
           {item.label}
           {tab === item.id && (
             <motion.span
-              layoutId="formations-tab-underline"
+              // One per layout: the line slides between tabs, not from one layout to the other.
+              layoutId={signedIn ? "tab-underline-member" : "tab-underline-guest"}
               transition={{ type: "spring", duration: 0.5, bounce: 0.2 }}
               className="absolute inset-x-0 -bottom-px h-0.5 rounded-full bg-teal"
             />
@@ -137,7 +140,7 @@ export default function Formations() {
   );
 
   // Signed in: the person's profile on top, then their courses and certifications.
-  if (user) {
+  if (signedIn) {
     return (
       <section className="mx-auto max-w-6xl px-6 pt-6 pb-14">
         <ProfileHeader />

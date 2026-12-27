@@ -404,6 +404,29 @@ body {
   background-image: linear-gradient(135deg, #3f7987 0%, #7d4e2e 100%);
 }
 
+/* Gradient ring around a profile picture. Drawn as one shape over the edge of
+   the picture, so its thickness is the same all the way round at any zoom. */
+.avatar-ring {
+  position: relative;
+  display: flex;
+  padding: 2px;
+  border-radius: 9999px;
+}
+.avatar-ring::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(135deg, #3f7987 0%, #7d4e2e 100%);
+  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+  mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+}
+/* Lighter ends on the dark theme: the brown side would sink into the page. */
+:root[data-theme="dark"] .avatar-ring::after {
+  background: linear-gradient(135deg, var(--color-teal-dark) 0%, var(--color-brown-ink) 100%);
+}
+
 .brand-gradient-text {
   background-image: linear-gradient(135deg, var(--color-teal) 0%, var(--color-brown) 100%);
   background-clip: text;

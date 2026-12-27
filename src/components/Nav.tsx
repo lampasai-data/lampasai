@@ -22,9 +22,12 @@ function PersonIcon({ className }: { className: string }) {
 export default function Nav() {
   const [open, setOpen] = useState(false);
   const { lang, t } = useLanguage();
-  const { user, ready, isAdmin, signOut, openAuthModal } = useAuth();
+  const { user, identity, isAdmin, signOut, openAuthModal, authModalOpen } = useAuth();
   // Signed in, language and theme are set in the profile (Preferences).
-  const showSwitches = ready && !user;
+  // Signed in but name and picture still on their way: the sign-in button stays
+  // behind the open dialog, otherwise (back from Google) a blank pill waits.
+  const waiting = !identity && Boolean(user) && !authModalOpen;
+  const showSwitches = !identity && !waiting;
 
   const { pathname } = useLocation();
   const onHome = pathname === "/" || pathname === "/en";
@@ -108,8 +111,10 @@ export default function Nav() {
         </div>
 
         <div className="ml-6 hidden items-center gap-4 xl:flex">
-          {user ? (
+          {identity ? (
             <UserMenu />
+          ) : waiting ? (
+            <span className="h-[38px] w-32 animate-pulse rounded-full border border-black/8 bg-black/[0.05]" aria-hidden="true" />
           ) : (
             <button
               type="button"

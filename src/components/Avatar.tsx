@@ -35,7 +35,7 @@ export default function Avatar({
         referrerPolicy="no-referrer"
         onError={() => setBroken(true)}
         style={style}
-        className="shrink-0 rounded-full object-cover"
+        className="shrink-0 rounded-full bg-black/[0.06] object-cover"
       />
     );
   }

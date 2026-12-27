@@ -9,6 +9,7 @@ import {
 } from "react";
 import type { Session, User } from "@supabase/supabase-js";
 import { useNavigate } from "react-router-dom";
+import { preloadImage, rememberedIdentity, rememberIdentity, type Identity } from "../lib/identity";
 import { clearPageCache } from "../lib/pageCache";
 import { supabase, isSupabaseConfigured } from "../lib/supabase";
 import { mapAuthError, validatePassword, getAlreadyRegisteredMessage } from "../lib/authErrors";
@@ -55,6 +56,12 @@ interface AuthState {
   isAdmin: boolean;
   user: User | null;
   profile: Profile | null;
+  /**
+   * Who to show as signed in (name, picture). Known from the first render on a
+   * page load, and set in one go after a sign-in, once the picture is ready.
+   * For display only: `user` stays the truth for everything else.
+   */
+  identity: Identity | null;
   /** Re-reads the profile (after the person changed their name or picture). */
   reloadProfile: () => Promise<void>;
   passwordRecovery: boolean;
@@ -92,6 +99,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [identity, setIdentityState] = useState<Identity | null>(() => (isSupabaseConfigured ? rememberedIdentity() : null));
+  function setIdentity(next: Identity | null) {
+    rememberIdentity(next);
+    setIdentityState(next);
+  }
+  // Signed in from the dialog: it closes when the bar is ready to show who it is.
+  const [closeDialogWhenShown, setCloseDialogWhenShown] = useState(false);
   const [passwordRecovery, setPasswordRecovery] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [upgradeModalOpen, setUpgradeModalOpen] = useState(false);
@@ -174,6 +188,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!admin.error) setIsAdmin(admin.data === true);
       else if (!sameUser) setIsAdmin(false);
       loadedUserIdRef.current = userId;
+      const shown = { id: userId, firstName: prof.data?.first_name ?? null, avatarUrl: prof.data?.avatar_url ?? null };
+      if (prof.data || rememberedIdentity()?.id !== userId) {
+        void preloadImage(shown.avatarUrl).then(() => {
+          if (currentUserIdRef.current === userId) setIdentity(shown);
+        });
+      }
     } finally {
       // Settled either way: a failed lookup means "no Pro plan known", not
       // "hold every dependent screen forever".
@@ -206,6 +226,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // wait on `ready` before deciding locked vs unlocked, so leaving it
       // false would freeze them on a loading state.
       currentUserIdRef.current = data.session?.user.id ?? null;
+      if (rememberedIdentity()?.id !== data.session?.user.id) setIdentity(null);
       setSession(data.session);
       setReady(true);
       if (data.session) loadProfile(data.session.user.id);
@@ -221,6 +242,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (samePerson && event !== "USER_UPDATED" && event !== "PASSWORD_RECOVERY") return;
         // Someone else, or nobody: forget what the screens remembered.
         if ((newSession?.user.id ?? null) !== currentUserIdRef.current) clearPageCache();
+        if (rememberedIdentity()?.id !== newSession?.user.id) setIdentity(null);
         currentUserIdRef.current = newSession?.user.id ?? null;
         setSession(newSession);
         if (newSession) loadProfile(newSession.user.id, samePerson);
@@ -265,7 +287,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // branch once it's confirmed the account wasn't actually a fresh orphan.
     function completeLogin() {
       clearGoogleFallback();
-      setAuthModalOpen(false);
+      setCloseDialogWhenShown(true);
       // Remembered so the auth panel can default to "sign in" instead of
       // "sign up" for a browser that has already logged in before.
       localStorage.setItem(HAS_LOGGED_IN_KEY, "1");
@@ -283,6 +305,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const pending = sessionStorage.getItem(PENDING_UPGRADE_KEY);
       if (pending) {
         sessionStorage.removeItem(PENDING_UPGRADE_KEY);
+        // The next dialog takes over at once.
+        setCloseDialogWhenShown(false);
+        setAuthModalOpen(false);
         setUpgradeModalPreselect(pending);
         setUpgradeModalOpenVoucher(false);
         setUpgradeModalOpen(true);
@@ -370,6 +395,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     completeLogin();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session]);
+
+  // Bar and page switch to the signed-in state together, behind the dialog,
+  // which then closes on a finished screen. A slow or failed profile lookup
+  // never holds it for more than 4 seconds.
+  const userId = session?.user.id;
+  const shownId = identity?.id;
+  useEffect(() => {
+    if (!userId) return;
+    if (shownId === userId) {
+      if (closeDialogWhenShown) {
+        setAuthModalOpen(false);
+        setCloseDialogWhenShown(false);
+      }
+      return;
+    }
+    const timer = setTimeout(() => setIdentityState({ id: userId, firstName: null, avatarUrl: null }), 4000);
+    return () => clearTimeout(timer);
+  }, [userId, shownId, closeDialogWhenShown]);
 
   function openAuthModal() {
     setAuthModalOpen(true);
@@ -494,6 +537,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         isAdmin,
         user: session?.user ?? null,
         profile,
+        // Until the session is read, trust what this browser remembers.
+        identity: !ready || identity?.id === session?.user.id ? identity : null,
         reloadProfile: async () => {
           if (session?.user) await loadProfile(session.user.id, true);
         },

@@ -144,7 +144,8 @@ export default function AuthPanel({
       mode === "signin"
         ? await signInWithEmail(email, password)
         : await signUpWithEmail(email, password, firstName);
-    setLoadingEmail(false);
+    // Signed in: the button stays busy until the panel goes away.
+    if (err || mode === "signup") setLoadingEmail(false);
     if (err) setError(err);
     else if (mode === "signup") setSentConfirmation(true);
   }

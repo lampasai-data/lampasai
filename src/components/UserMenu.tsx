@@ -10,7 +10,7 @@ import Avatar from "./Avatar";
 // chevron, so it reads as a menu. It holds the profile page, the admin area
 // (admin only) and the sign-out.
 export default function UserMenu() {
-  const { user, profile, isAdmin, signOut } = useAuth();
+  const { user, identity, isAdmin, signOut } = useAuth();
   const { lang, t } = useLanguage();
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
@@ -30,7 +30,8 @@ export default function UserMenu() {
     };
   }, [open]);
 
-  if (!user) return null;
+  if (!identity) return null;
+  const { firstName, avatarUrl } = identity;
   const item =
     "flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm text-ink transition hover:bg-black/[0.04]";
 
@@ -43,9 +44,9 @@ export default function UserMenu() {
         aria-expanded={open}
         className="flex items-center gap-2 rounded-full border border-black/10 py-1 pr-2.5 pl-1 transition hover:border-teal/40 hover:bg-teal/5"
       >
-        <Avatar src={profile?.avatar_url} firstName={profile?.first_name} email={user.email} size={28} />
-        {profile?.first_name && (
-          <span className="max-w-[8rem] truncate text-sm font-medium text-ink">{profile.first_name}</span>
+        <Avatar src={avatarUrl} firstName={firstName} email={user?.email} size={28} />
+        {firstName && (
+          <span className="max-w-[8rem] truncate text-sm font-medium text-ink">{firstName}</span>
         )}
         <svg
           viewBox="0 0 24 24"
@@ -63,8 +64,8 @@ export default function UserMenu() {
           className="absolute right-0 z-50 mt-2 w-60 rounded-xl border border-black/10 bg-white p-1.5 shadow-xl"
         >
           <div className="border-b border-black/8 px-3 pt-2 pb-2.5">
-            <p className="truncate text-sm font-semibold text-ink">{profile?.first_name ?? user.email}</p>
-            {profile?.first_name && <p className="truncate text-xs text-muted">{user.email}</p>}
+            <p className="truncate text-sm font-semibold text-ink">{firstName ?? user?.email}</p>
+            {firstName && <p className="truncate text-xs text-muted">{user?.email}</p>}
           </div>
           <div className="pt-1.5">
             <Link to="/profil" role="menuitem" onClick={() => setOpen(false)} className={item}>

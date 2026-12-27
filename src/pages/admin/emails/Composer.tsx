@@ -5,6 +5,7 @@ import { loadList, loadListIds, personLabel, usePeople, type Person } from "../.
 import { supabase } from "../../../lib/supabase";
 import { ADMIN_T, adminLocale } from "../../adminI18n";
 import { EMAIL_T, SEGMENT_IDS, type SegmentId } from "../../adminEmailsI18n";
+import DateTimePicker from "../../../components/DateTimePicker";
 import Tooltip from "../../../components/Tooltip";
 import FilterSelect from "../FilterSelect";
 import { clearDraft, loadDraft, saveDraft } from "./draft";
@@ -48,7 +49,7 @@ export interface ComposerDraft {
 }
 const EMPTY = { fr: { subject: "", message: "", cta: "" }, en: { subject: "", message: "", cta: "" } };
 
-/** A date in the format of <input type="datetime-local">, in local time. */
+/** A date as the date field holds it ("2026-12-28T09:00"), in local time. */
 const localInput = (d: Date) => new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
 
 const fromCampaign = (c: EmailCampaign, from: string): ComposerDraft => ({
@@ -527,14 +528,7 @@ export default function Composer({
               ))}
             </div>
             {when !== "" && (
-              <input
-                type="datetime-local"
-                aria-label={c.whenLater}
-                value={when}
-                min={localInput(new Date())}
-                onChange={(e) => e.target.value && setWhen(e.target.value)}
-                className="rounded-lg border border-black/12 bg-white px-3 py-2 text-sm text-ink"
-              />
+              <DateTimePicker value={when} onChange={setWhen} lang={lang} label={c.whenLater} />
             )}
           </div>
           {when !== "" && <p className={`mt-1 text-xs ${whenPast ? "text-danger-ink" : "text-muted"}`}>{whenPast ? c.whenPast : c.whenHint}</p>}
