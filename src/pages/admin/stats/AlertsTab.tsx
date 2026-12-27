@@ -19,18 +19,18 @@ export function AlertCard({ alert }: { alert: AdminAlert }) {
   const { lang } = useLanguage();
   const item = ADMIN_T[lang].al.items[alert.code];
   return (
-    <div className={`flex items-center gap-4 rounded-xl border border-l-4 border-black/8 bg-white px-4 py-3 ${BORDER[alert.priority]}`}>
+    <div className={`flex flex-wrap items-center gap-x-4 gap-y-2.5 rounded-xl sm:flex-nowrap border border-l-4 border-black/8 bg-white px-4 py-3 ${BORDER[alert.priority]}`}>
       <span className={`flex h-9 min-w-9 items-center justify-center rounded-lg px-2 text-sm font-extrabold tabular-nums ${COUNT[alert.priority]}`}>
         {alert.count}
       </span>
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 flex-1 max-sm:basis-[calc(100%-3.25rem)] max-sm:grow-0">
         <p className="text-sm font-semibold text-ink">{item.title(alert.count)}</p>
         <p className="text-xs text-muted">{item.detail}</p>
       </div>
       <Link
         to={alert.to}
         state={alert.segment ? { segment: alert.segment } : undefined}
-        className="shrink-0 rounded-full border border-teal/40 px-3.5 py-1.5 text-xs font-semibold text-teal-dark transition hover:bg-teal/5"
+        className="max-sm:ml-[3.25rem] shrink-0 rounded-full border border-teal/40 px-3.5 py-1.5 text-xs font-semibold text-teal-dark transition hover:bg-teal/5"
       >
         {item.action}
       </Link>

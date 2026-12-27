@@ -2,7 +2,8 @@ import { useCallback, useEffect, useState } from "react";
 import { useCached } from "../../../lib/pageCache";
 import { useLanguage } from "../../../i18n";
 import { supabase } from "../../../lib/supabase";
-import { adminLocale } from "../../adminI18n";
+import { loadList } from "../../../lib/adminData";
+import { ADMIN_T, adminLocale } from "../../adminI18n";
 import { AUDIT_T, SIGNAL_TYPES, type Severity, type SignalType } from "../../adminAuditI18n";
 import Badge, { type BadgeTone } from "../Badge";
 import { Kpi } from "../charts";
@@ -34,7 +35,7 @@ export default function SecurityTab() {
   const [bulkNote, setBulkNote] = useState("");
   const [bulkBusy, setBulkBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
-  const [signals, setSignals] = useCached<Signal[] | null>("audit:signals", null);
+  const [version, setVersion] = useState(0);
   const [openCounts, setOpenCounts] = useCached<Record<Severity, number>>("audit:counts", { alert: 0, to_check: 0, to_watch: 0 });
   const [lastScan, setLastScan] = useCached<string | null>("audit:scan", null);
   const [error, setError] = useState<string | null>(null);
@@ -45,28 +46,20 @@ export default function SecurityTab() {
   const load = useCallback(async () => {
     if (!supabase) return;
     setError(null);
-    const [list, open, state] = await Promise.all([
-      supabase
-        .from("security_signals")
-        .select("id, detected_at, type, severity, details, handled_at, handled_by, note, archived_at")
-        .order("detected_at", { ascending: false })
-        .limit(1000),
-      supabase.from("security_signals").select("severity").is("handled_at", null),
+    const [open, state] = await Promise.all([
+      // The table reads its own rows: only the counts per level are needed here.
+      loadList("signals", { view: "open" }, { facets: ["severity"], limit: 1 }).catch(() => null),
       supabase.from("security_state").select("value").eq("key", "last_scan").maybeSingle(),
     ]);
-    const failed = list.error ?? open.error ?? state.error;
-    if (failed) {
-      setError(failed.message);
-      setSignals([]);
+    if (!open || state.error) {
+      setError(state.error?.message ?? ADMIN_T[lang].dt.loadError);
       return;
     }
-    const all = (list.data as Signal[]) ?? [];
-    setSignals(all);
     const counts: Record<Severity, number> = { alert: 0, to_check: 0, to_watch: 0 };
-    for (const s of (open.data as { severity: Severity }[]) ?? []) counts[s.severity]++;
+    for (const { v, n } of open.facets.severity ?? []) counts[v as Severity] = n;
     setOpenCounts(counts);
     setLastScan((state.data?.value as { at?: string } | null)?.at ?? null);
-  }, [setSignals, setOpenCounts, setLastScan]);
+  }, [lang, setOpenCounts, setLastScan]);
 
   useEffect(() => {
     load();
@@ -84,7 +77,7 @@ export default function SecurityTab() {
     }
     const r = data as { opened: number; closed: number };
     setScanMessage(t.scanResult(r.opened, r.closed));
-    load();
+    reload();
   }
 
   const copy = (type: string) => (SIGNAL_TYPES.includes(type as SignalType) ? t.signals[type as SignalType] : null);
@@ -92,9 +85,10 @@ export default function SecurityTab() {
   const summaryOf = (s: Signal) => t.summary(s.type, s.details ?? {}, locale);
   const stale = lastScan !== null && Date.now() - new Date(lastScan).getTime() > STALE_AFTER_MS;
 
-  const rows = (signals ?? []).filter((s) =>
-    view === "open" ? !s.handled_at : view === "history" ? Boolean(s.handled_at) && !s.archived_at : Boolean(s.archived_at)
-  );
+  const reload = () => {
+    setVersion((v) => v + 1);
+    load();
+  };
 
   function changeView(next: "open" | "history" | "archived") {
     setView(next);
@@ -117,20 +111,23 @@ export default function SecurityTab() {
     }
     setNotice(done(Number(data ?? 0)));
     setPicking(new Set());
-    load();
+    reload();
   }
   const pickedIds = [...picking];
 
   const columns: Column<Signal>[] = [
     {
       key: "level",
+      field: "severity",
       label: t.colLevel,
       filter: "options",
       value: (s) => t.severity[s.severity],
+      labelOf: (v) => t.severity[v as Severity],
       render: (s) => <Badge tone={SEVERITY_TONE[s.severity]}>{t.severity[s.severity]}</Badge>,
     },
     {
       key: "date",
+      field: "detected_at",
       label: t.colDetected,
       value: (s) => s.detected_at,
       filter: "date",
@@ -138,8 +135,11 @@ export default function SecurityTab() {
     },
     {
       key: "signal",
+      field: "type",
       label: t.colSignal,
       value: (s) => `${titleOf(s)} ${summaryOf(s)}`,
+      labelOf: (v) => copy(v)?.title ?? v,
+      also: ["details"],
       render: (s) => (
         <div>
           <p className="font-medium text-ink">{titleOf(s)}</p>
@@ -149,9 +149,11 @@ export default function SecurityTab() {
     },
     {
       key: "cause",
+      field: "type",
       label: t.colCause,
       filter: "options",
       value: (s) => copy(s.type)?.cause.code ?? "-",
+      labelOf: (v) => copy(v)?.cause.code ?? "-",
       render: (s) => {
         const c = copy(s.type)?.cause;
         return c ? (
@@ -168,6 +170,7 @@ export default function SecurityTab() {
       ? ([
           {
             key: "handled",
+            field: "handled_at",
             label: t.colHandled,
             value: (s) => s.handled_at ?? "",
             filter: "date",
@@ -314,9 +317,6 @@ export default function SecurityTab() {
           </button>
         </div>
       )}
-      {signals === null ? (
-        <p className="mt-6 text-sm text-muted">{AUDIT_T[lang].loading}</p>
-      ) : (
         <DataTable
           key={view}
           selected={picking}
@@ -324,13 +324,12 @@ export default function SecurityTab() {
             setNotice(null);
             setPicking(next);
           }}
-          rows={rows}
+          source={{ list: "signals", args: { view }, version }}
           columns={columns}
           rowKey={(s) => s.id}
           emptyText={view === "open" ? t.emptyOpen : view === "history" ? t.emptyHistory : t.emptyArchived}
           initialSort={{ key: "date", dir: "desc" }}
         />
-      )}
 
       {bulk && (
         <div
@@ -396,7 +395,7 @@ export default function SecurityTab() {
           onClose={() => setCurrent(null)}
           onHandled={() => {
             setCurrent(null);
-            load();
+            reload();
           }}
         />
       )}

@@ -2,7 +2,8 @@
   "slug": "tp-power-bi",
   "course": "power-bi",
   "title": "Pratico-pratique Power BI",
-  "intro": "Tu travailles pour un magasin fictif. La direction se pose une question : les ventes montent, alors pourquoi le profit ne suit pas ? Construis le rapport qui répond. Coche chaque étape quand elle marche.",
+  "mission": "Quel rayon perd de l'argent, et pourquoi ?",
+  "intro": "Tu travailles pour le magasin Wonjo. Les ventes montent, mais la direction se pose une question. Construis le rapport qui y répond.",
   "file": {
     "href": "/cours/ventes-magasin.xlsx",
     "label": "ventes-magasin.xlsx",
@@ -11,154 +12,366 @@
   "exercises": [
     {
       "title": "Préparer les données",
+      "short": "Préparer",
+      "art": "clean",
       "goal": "Tout se passe dans Power Query.",
       "tasks": [
         {
           "id": "p1",
           "text": "Importe les six feuilles du fichier et ouvre-les dans Power Query.",
-          "solution": "Accueil > Obtenir les données > Classeur Excel\nCocher les 6 tables > Transformer les données"
+          "answer": [
+            {
+              "steps": [
+                "Ouvre le fichier : [[Accueil > Obtenir les données > Classeur Excel]]",
+                "Coche les six feuilles",
+                "Clique sur **Transformer les données**"
+              ]
+            }
+          ]
         },
         {
           "id": "p2",
           "text": "Donne le type Date aux colonnes `Date de commande` et `Date d'expédition`.",
-          "solution": "Icône de type > Utilisation des paramètres régionaux\nType : Date\nParamètres régionaux : Anglais (États-Unis)",
           "hint": "Les dates sont au format américain : mois, puis jour.",
+          "answer": [
+            {
+              "steps": [
+                "Clique sur l'icône de type de la colonne : [[Icône de type > Utilisation des paramètres régionaux]]",
+                "Type de données : **Date**",
+                "Paramètres régionaux : **Anglais (États-Unis)**",
+                "Fais de même pour la deuxième colonne"
+              ]
+            }
+          ],
           "note": "Si Power BI a déjà converti ces colonnes et affiche des erreurs, supprime d'abord l'étape « Type modifié », puis recommence."
         },
         {
           "id": "p3",
           "text": "Ajoute une colonne `Délai` : le nombre de jours entre la commande et l'expédition.",
-          "solution": "Ajouter une colonne > Colonne personnalisée\n\nDuration.Days([#\"Date d'expédition\"] - [Date de commande])",
           "hint": "Pense à `Duration.Days`.",
+          "answer": [
+            {
+              "steps": [
+                "Ouvre la fenêtre : [[Ajouter une colonne > Colonne personnalisée]]",
+                "Nomme la colonne `Délai`, puis écris la formule"
+              ]
+            },
+            {
+              "code": "Duration.Days([#\"Date d'expédition\"] - [Date de commande])",
+              "title": "Power Query"
+            }
+          ],
           "note": "Donne ensuite à cette colonne le type Nombre entier."
         },
         {
           "id": "p4",
           "text": "Ajoute une colonne `Respect d'envoi` : « Dans les temps » jusqu'à 2 jours, « En retard » jusqu'à 4 jours, « Hors délai » au-delà.",
-          "solution": "Ajouter une colonne > Colonne conditionnelle\n\nSi Délai est inférieur ou égal à 2 alors Dans les temps\nSinon si Délai est inférieur ou égal à 4 alors En retard\nSinon Hors délai"
+          "answer": [
+            {
+              "steps": [
+                "Ouvre la fenêtre : [[Ajouter une colonne > Colonne conditionnelle]]",
+                "Si `Délai` est inférieur ou égal à 2, alors **Dans les temps**",
+                "Sinon si `Délai` est inférieur ou égal à 4, alors **En retard**",
+                "Sinon **Hors délai**"
+              ]
+            }
+          ]
         },
         {
           "id": "p5",
           "text": "Vérifie les en-têtes et les types des autres tables, puis charge le tout.",
-          "solution": "Accueil > Utiliser la première ligne pour les en-têtes (si besoin)\nAccueil > Fermer et appliquer"
+          "answer": [
+            {
+              "steps": [
+                "Si les en-têtes manquent : [[Accueil > Utiliser la première ligne pour les en-têtes]]",
+                "Charge les tables : [[Accueil > Fermer et appliquer]]"
+              ]
+            }
+          ]
         }
       ],
-      "check": "que la table `Achats` compte 2 343 lignes, et qu'aucune colonne ne montre d'erreur (Affichage → Qualité de la colonne, avec l'analyse sur tout le jeu de données)."
+      "check": "que la table `Achats` compte 10 000 lignes, et qu'aucune colonne ne montre d'erreur (Affichage → Qualité de la colonne, avec l'analyse sur tout le jeu de données)."
     },
     {
       "title": "Construire le modèle",
+      "short": "Relier",
+      "art": "link",
       "goal": "Passe dans la vue Modèle.",
       "tasks": [
         {
           "id": "p6",
           "text": "Relie `Clients`, `Produits` et `Géographie` à la table `Achats`.",
-          "solution": "Clients[ID client]  1 --- *  Achats[ID client]\nProduits[ID produit]  1 --- *  Achats[ID produit]\nGéographie[ID_Ville]  1 --- *  Achats[ID_Ville]",
-          "hint": "Glisse la clé d'une table sur la même clé de l'autre. Certaines relations existent peut-être déjà : vérifie-les."
+          "hint": "Glisse une clé sur la même clé de l'autre table, si le lien n'existe pas déjà.",
+          "answer": [
+            {
+              "ul": [
+                "`Clients[ID client]` vers `Achats[ID client]`",
+                "`Produits[ID produit]` vers `Achats[ID produit]`",
+                "`Géographie[ID_Ville]` vers `Achats[ID_Ville]`"
+              ]
+            },
+            {
+              "p": "Chaque relation est de type **un à plusieurs**, avec `Achats` du côté plusieurs."
+            }
+          ]
         },
         {
           "id": "p7",
           "text": "Relie `Retours` à `Achats`, et `Directions régionales` à `Géographie`.",
-          "solution": "Retours[ID commande]  1 --- *  Achats[ID commande]\nDirections régionales[Zone géographique]  1 --- *  Géographie[Zone géographique]"
+          "answer": [
+            {
+              "ul": [
+                "`Retours[ID commande]` vers `Achats[ID commande]`",
+                "`Directions régionales[Zone géographique]` vers `Géographie[Zone géographique]`"
+              ]
+            }
+          ]
         },
         {
           "id": "p8",
-          "text": "Crée une table `Calendrier` de 2023 à 2025 et relie-la à la date de commande.",
-          "solution": "Calendrier =\nADDCOLUMNS (\n    CALENDAR ( DATE ( 2023, 1, 1 ), DATE ( 2025, 12, 31 ) ),\n    \"Année\", YEAR ( [Date] ),\n    \"Mois n°\", MONTH ( [Date] ),\n    \"Mois\", FORMAT ( [Date], \"MMMM\" )\n)\n\nCalendrier[Date]  1 --- *  Achats[Date de commande]",
+          "text": "Crée une table `Calendrier` de 2013 à 2016 et relie-la à la date de commande.",
           "hint": "Modélisation → Nouvelle table.",
+          "answer": [
+            {
+              "code": "Calendrier =\nADDCOLUMNS (\n    CALENDAR ( DATE ( 2013, 1, 1 ), DATE ( 2016, 12, 31 ) ),\n    \"Année\", YEAR ( [Date] ),\n    \"Mois n°\", MONTH ( [Date] ),\n    \"Mois\", FORMAT ( [Date], \"MMMM\" )\n)",
+              "title": "DAX"
+            },
+            {
+              "p": "Relie ensuite `Calendrier[Date]` à `Achats[Date de commande]`."
+            }
+          ],
           "note": "Marque-la comme table de dates, et trie `Mois` par `Mois n°`."
         },
         {
           "id": "p9",
           "text": "Crée une hiérarchie géographique et une hiérarchie produit.",
-          "solution": "Zone géographique > Pays > Région > Ville\nCatégorie > Sous-catégorie > Nom du produit"
+          "answer": [
+            {
+              "ul": [
+                "[[Zone géographique > Pays > Région > Ville]]",
+                "[[Catégorie > Sous-catégorie > Nom du produit]]"
+              ]
+            }
+          ]
         }
       ],
       "check": "que toutes tes relations sont de type un à plusieurs, en sens simple, et qu'aucune table n'est isolée."
     },
     {
       "title": "Écrire les mesures",
-      "goal": "Range-les dans la table `Achats` et donne à chacune le bon format.",
+      "short": "Calculer",
+      "art": "compute",
+      "goal": "Regroupe-les dans une table à part et donne à chacune le bon format.",
       "tasks": [
+        {
+          "id": "p22",
+          "text": "Crée une table `_Mesures` pour ranger tes mesures.",
+          "answer": [
+            {
+              "steps": [
+                "Crée une table vide : [[Accueil > Entrer des données]]",
+                "Nomme-la `_Mesures`, puis clique sur **Charger**",
+                "Crée chaque mesure dedans : [[Clic droit sur `_Mesures` > Nouvelle mesure]]",
+                "Après ta première mesure, masque la colonne vide `Colonne1`"
+              ]
+            }
+          ],
+          "note": "Toutes tes mesures sont au même endroit, faciles à retrouver."
+        },
         {
           "id": "p10",
           "text": "Crée `Total ventes`, `Profit total` et `Taux de marge`.",
-          "solution": "Total ventes = SUM ( Achats[Montant des ventes] )\n\nProfit total = SUM ( Achats[Profit] )\n\nTaux de marge = DIVIDE ( [Profit total], [Total ventes] )"
+          "answer": [
+            {
+              "code": "Total ventes = SUM ( Achats[Montant des ventes] )\n\nProfit total = SUM ( Achats[Profit] )\n\nTaux de marge = DIVIDE ( [Profit total], [Total ventes] )",
+              "title": "DAX"
+            }
+          ]
         },
         {
           "id": "p11",
           "text": "Crée `Nb commandes` et `Nb clients` (ceux qui ont commandé).",
-          "solution": "Nb commandes = DISTINCTCOUNT ( Achats[ID commande] )\n\nNb clients = DISTINCTCOUNT ( Achats[ID client] )",
-          "hint": "Une commande et un client apparaissent sur plusieurs lignes."
+          "hint": "Une commande et un client apparaissent sur plusieurs lignes.",
+          "answer": [
+            {
+              "code": "Nb commandes = DISTINCTCOUNT ( Achats[ID commande] )\n\nNb clients = DISTINCTCOUNT ( Achats[ID client] )",
+              "title": "DAX"
+            }
+          ]
         },
         {
           "id": "p12",
           "text": "Crée `Remise moyenne` et `Délai moyen`.",
-          "solution": "Remise moyenne = AVERAGE ( Achats[Remise] )\n\nDélai moyen = AVERAGE ( Achats[Délai] )",
-          "note": "Le délai moyen est calculé par ligne de vente : tu dois trouver environ 3,2 jours."
+          "answer": [
+            {
+              "code": "Remise moyenne = AVERAGE ( Achats[Remise] )\n\nDélai moyen = AVERAGE ( Achats[Délai] )",
+              "title": "DAX"
+            }
+          ],
+          "note": "Le délai moyen est calculé par ligne de vente : tu dois trouver environ 4 jours."
         },
         {
           "id": "p13",
           "text": "Crée `Ventes N-1` et `Évolution`.",
-          "solution": "Ventes N-1 = CALCULATE ( [Total ventes], SAMEPERIODLASTYEAR ( Calendrier[Date] ) )\n\nÉvolution = DIVIDE ( [Total ventes] - [Ventes N-1], [Ventes N-1] )",
-          "note": "Pour l'année 2025, l'évolution est d'environ +19,5 %."
+          "answer": [
+            {
+              "code": "Ventes N-1 = CALCULATE ( [Total ventes], SAMEPERIODLASTYEAR ( Calendrier[Date] ) )\n\nÉvolution = DIVIDE ( [Total ventes] - [Ventes N-1], [Ventes N-1] )",
+              "title": "DAX"
+            }
+          ],
+          "note": "Pour l'année 2016, l'évolution est d'environ +36,8 %."
         }
       ],
-      "check": "tes totaux. Sans aucun filtre, tu dois trouver 992 175 € de ventes, 89 914 € de profit, 972 commandes, 178 clients et un taux de marge de 9,1 %."
+      "check": "tes totaux, sans aucun filtre.",
+      "figures": [
+        [
+          "2 938 089 €",
+          "Ventes"
+        ],
+        [
+          "372 830 €",
+          "Profit"
+        ],
+        [
+          "12,7 %",
+          "Taux de marge"
+        ],
+        [
+          "4 593",
+          "Commandes"
+        ],
+        [
+          "795",
+          "Clients"
+        ]
+      ]
     },
     {
       "title": "Trouver l'histoire",
+      "short": "Explorer",
+      "art": "search",
       "goal": "Explore avant de mettre en forme : la réponse à la question de la direction est dans les données.",
       "tasks": [
         {
           "id": "p14",
           "text": "Affiche les ventes et le profit par sous-catégorie, dans deux graphiques à barres triés. Que remarques-tu ?",
-          "solution": "Axe Y : Sous-catégorie\nAxe X : Total ventes, puis Profit total\n\nLes tables sont 2e en ventes (233 623 €)\net dernières en profit (-38 841 €).",
-          "hint": "Compare le classement des deux graphiques."
+          "hint": "Compare le classement des deux graphiques.",
+          "answer": [
+            {
+              "steps": [
+                "Premier graphique : `Sous-catégorie` dans l'axe Y, `Total ventes` dans l'axe X",
+                "Deuxième graphique : `Profit total` à la place de `Total ventes`"
+              ]
+            },
+            {
+              "diagram": "profit-losses"
+            },
+            {
+              "p": "Les tables sont 10e sur 17 en ventes (105 381 €), et la seule sous-catégorie en perte (-20 998 €)."
+            }
+          ]
         },
         {
           "id": "p15",
           "text": "Cherche la cause : pour les tables, affiche le profit selon la remise.",
-          "solution": "Filtre : Sous-catégorie = Tables\nTable : Remise (Ne pas résumer), Profit total\n\n0 %    2 918 €\n10 %   -2 652 €\n20 %   -10 516 €\n30 %   -12 833 €\n40 %   -15 758 €",
           "hint": "Mets `Remise` en « Ne pas résumer ».",
-          "note": "Sans remise, les tables gagnent un peu d'argent. Dès 10 %, elles en perdent."
+          "answer": [
+            {
+              "steps": [
+                "Dans le volet Filtres, garde seulement **Tables** pour `Sous-catégorie`",
+                "Mets `Remise` dans une table, en **Ne pas résumer**",
+                "Ajoute `Profit total`"
+              ]
+            },
+            {
+              "diagram": "table-discounts"
+            }
+          ],
+          "note": "Sans remise, les tables rapportent 6 370 €. Avec 35 % de remise, elles font perdre 9 123 €."
         },
         {
           "id": "p16",
           "text": "Écris en une phrase le message de ton rapport.",
-          "solution": "Exemple :\nLes tables sont notre 2e vente, mais les remises\nnous ont fait perdre 39 k€ en trois ans."
+          "answer": [
+            {
+              "p": "Par exemple : « Les tables nous ont fait perdre 21 k€ en quatre ans, à cause des fortes remises. »"
+            }
+          ]
         }
       ],
-      "check": "que tu as trouvé la sous-catégorie qui se vend très bien et perd pourtant de l'argent. Si tu ne la vois pas, trie tes barres par profit."
+      "check": "que tu as trouvé la seule sous-catégorie qui perd de l'argent. Si tu ne la vois pas, trie tes barres par profit."
     },
     {
       "title": "Construire le rapport",
+      "short": "Montrer",
+      "art": "show",
       "goal": "Une seule page, pour la direction. Fais d'abord un croquis sur papier.",
       "tasks": [
         {
           "id": "p17",
           "text": "Pose trois cartes en haut : ventes, profit et taux de marge, plus un segment sur l'année.",
-          "solution": "Visuel Carte : Total ventes\nVisuel Carte : Profit total\nVisuel Carte : Taux de marge\nSegment : Calendrier[Année]"
+          "answer": [
+            {
+              "steps": [
+                "Trois visuels **Carte** : `Total ventes`, `Profit total` et `Taux de marge`",
+                "Un **Segment** avec `Calendrier[Année]`"
+              ]
+            }
+          ]
         },
         {
           "id": "p18",
           "text": "Ajoute le graphique principal : le profit par sous-catégorie, les pertes dans une autre couleur.",
-          "solution": "Barres groupées : Sous-catégorie, Profit total\nTri : Profit total, décroissant\nFormat > Barres > Couleur > fx\nRègle : si la valeur est inférieure à 0, alors rouge"
+          "answer": [
+            {
+              "steps": [
+                "**Graphique à barres groupées** : `Sous-catégorie` et `Profit total`",
+                "Trie par `Profit total`, en ordre décroissant",
+                "Règle la couleur : [[Volet Format > Barres > Couleur > fx]]",
+                "Règle : si la valeur est inférieure à 0, alors rouge"
+              ]
+            }
+          ]
         },
         {
           "id": "p19",
           "text": "Ajoute le visuel qui explique la cause, et règle les interactions.",
-          "solution": "Barres : Remise, Profit total\nFiltre de ce visuel : Sous-catégorie = Tables\nFormat > Modifier les interactions"
+          "answer": [
+            {
+              "steps": [
+                "**Graphique à barres groupées** : `Remise` et `Profit total`",
+                "Filtre de ce visuel : `Sous-catégorie` = Tables",
+                "Règle les interactions : [[Format > Modifier les interactions]]"
+              ]
+            }
+          ]
         },
         {
           "id": "p20",
-          "text": "Écris des titres qui concluent, aligne tout, retire le superflu.",
-          "solution": "Titre de page : Les remises sur les tables mangent notre profit\nGraphique 1 : Les tables perdent 39 k€\nGraphique 2 : Dès 10 % de remise, on vend à perte\nSous-titre : Profit en euros, 2023 à 2025"
+          "text": "Écris des titres clairs, aligne tout, retire le superflu.",
+          "answer": [
+            {
+              "ul": [
+                "Titre de la page : « Où perd-on de l'argent, et pourquoi ? »",
+                "Premier graphique : « Les rayons qui perdent de l'argent »",
+                "Deuxième graphique : « Trop de remise, et les tables se vendent à perte »"
+              ]
+            }
+          ],
+          "note": "Pas de chiffre dans un titre : si les données changent, il devient faux."
         },
         {
           "id": "p21",
           "text": "Ajoute une recommandation pour la direction.",
-          "solution": "Zone de texte :\nLimiter les remises sur les tables\net revoir leur prix d'achat.",
-          "note": "C'est la différence entre un rapport et une histoire : elle se termine par une action."
+          "answer": [
+            {
+              "p": "Dans une zone de texte : « Limiter les remises sur les tables et revoir leur prix d'achat. »"
+            },
+            {
+              "diagram": "lab-report"
+            }
+          ],
+          "note": "Un bon rapport se termine par une action à mener."
         }
       ],
       "check": "en montrant ta page cinq secondes à quelqu'un. Si cette personne peut te dire que les tables font perdre de l'argent à cause des remises, c'est gagné."

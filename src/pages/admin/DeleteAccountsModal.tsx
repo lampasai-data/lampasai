@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useLanguage } from "../../i18n";
 import { supabase } from "../../lib/supabase";
 import { ADMIN_T } from "../adminI18n";
-import { useAdminContext } from "./useAdminContext";
+import { personLabel, usePeople } from "../../lib/adminData";
 
 type Reason = "not_found" | "admin" | "paid_purchase" | "active_access";
 interface Verdict {
@@ -28,7 +28,7 @@ export default function DeleteAccountsModal({
 }) {
   const { lang } = useLanguage();
   const d = ADMIN_T[lang].del;
-  const { data } = useAdminContext();
+  const people = usePeople(ids);
   const [verdicts, setVerdicts] = useState<Verdict[] | null>(null);
   const [typed, setTyped] = useState("");
   const [busy, setBusy] = useState(false);
@@ -53,10 +53,7 @@ export default function DeleteAccountsModal({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const who = (id: string) => {
-    const p = data.profiles.find((x) => x.id === id);
-    return p?.first_name ? `${p.first_name} (${p.email})` : (p?.email ?? id);
-  };
+  const who = (id: string) => personLabel(people.get(id), id);
   const deletable = verdicts?.filter((v) => v.deletable) ?? [];
   const blocked = verdicts?.filter((v) => !v.deletable) ?? [];
   const confirmed = typed.trim() === d.confirmWord;

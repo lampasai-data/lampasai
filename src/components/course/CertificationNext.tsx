@@ -1,15 +1,15 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
-import { EXAM_QUESTION_COUNTS } from "../../data/certificationDomains";
 import { CERT_LOGOS } from "../../data/certLogos";
 import { useCertPrices } from "../../lib/certPrices";
+import { FREE_QUESTION_LIMIT } from "../../lib/freeQuota";
 import { localePath } from "../../lib/localePath";
 import { getPurchasedCertificationIds } from "../../lib/quizData";
 import { supabase } from "../../lib/supabase";
 
-// What comes after a course that leads to a certification: a few free
-// questions, then the paid exam preparation. This only links to them: finishing
+// What comes after a course that leads to a certification: its page, where the
+// free mode and the paid exam mode are offered. This only links to it: finishing
 // a course gives no access, and someone who already has it (purchase, voucher
 // or class) goes straight back to their preparation.
 
@@ -20,29 +20,17 @@ const CERT_AFTER: Record<string, { slug: string; code: string }> = {
 const T = {
   fr: {
     title: (code: string) => `La suite : prépare la certification ${code}`,
-    text: "Les bases sont là. La certification de Microsoft les fait reconnaître, et va plus loin que cette formation.",
-    free: "Gratuit",
-    freeTitle: "Se tester sur 10 questions",
-    freeText: "Du même type qu'à l'examen, avec la réponse et l'explication.",
-    freeCta: "Essayer gratuitement",
-    paid: (price: string) => `${price} pour 3 mois`,
-    paidTitle: "S'entraîner en conditions d'examen",
-    paidText: (n: number) => `${n} questions corrigées, essais illimités. Cet accès n'est pas compris dans la formation.`,
-    paidCta: "Voir la préparation",
+    text: "Les bases sont là. La certification de Microsoft les fait reconnaître.",
+    offer: (price: string) => `${FREE_QUESTION_LIMIT} questions gratuites pour commencer, puis accès complet à ${price} pour 3 mois.`,
+    cta: (code: string) => `Continuer vers la ${code}`,
     ownedText: "L'accès à la préparation est déjà ouvert.",
     ownedCta: "Continuer ma préparation",
   },
   en: {
     title: (code: string) => `Next: prepare for the ${code} certification`,
-    text: "You've got the basics. Microsoft's certification proves them, and goes further than this course.",
-    free: "Free",
-    freeTitle: "Try 10 questions",
-    freeText: "The same kind as in the exam, with the answer and explanation.",
-    freeCta: "Try for free",
-    paid: (price: string) => `${price} for 3 months`,
-    paidTitle: "Practise in exam conditions",
-    paidText: (n: number) => `${n} questions with explanations, unlimited attempts. This access isn't included in the course.`,
-    paidCta: "See the preparation",
+    text: "You've got the basics. Microsoft's certification proves them.",
+    offer: (price: string) => `${FREE_QUESTION_LIMIT} free questions to start, then full access for ${price} for 3 months.`,
+    cta: (code: string) => `Continue to the ${code}`,
     ownedText: "Your access to the preparation is already open.",
     ownedCta: "Continue my preparation",
   },
@@ -85,35 +73,12 @@ export default function CertificationNext({ course, lang }: { course: string; la
         <div>
           <h2 className="font-display text-lg font-semibold leading-snug text-ink">{t.title(cert.code)}</h2>
           <p className="mt-1 leading-relaxed text-ink/80">{access ? t.ownedText : t.text}</p>
+          {!access && <p className="leading-relaxed text-ink/80">{t.offer(prices.price(cert.slug))}</p>}
         </div>
       </div>
-      {access ? (
-        <Link to={prep} className="brand-gradient mt-5 inline-flex rounded-full px-5 py-2.5 text-sm font-semibold text-white transition hover:opacity-90">
-          {t.ownedCta}
-        </Link>
-      ) : (
-        <div className="mt-5 grid gap-6 border-t border-black/[0.07] pt-5 sm:grid-cols-2">
-          <div className="flex flex-col items-start">
-            <p className="text-sm font-semibold text-green-ink">{t.free}</p>
-            <p className="mt-1 font-display font-semibold text-ink">{t.freeTitle}</p>
-            <p className="mt-1.5 mb-4 text-[0.95rem] leading-relaxed text-ink/80">{t.freeText}</p>
-            <Link
-              to={localePath(`/questions/${cert.slug}`, lang)}
-              className="mt-auto rounded-full border border-teal/40 px-5 py-2.5 text-sm font-medium text-teal-dark transition hover:bg-teal/10"
-            >
-              {t.freeCta}
-            </Link>
-          </div>
-          <div className="flex flex-col items-start">
-            <p className="text-sm font-semibold text-brown-ink">{t.paid(prices.price(cert.slug))}</p>
-            <p className="mt-1 font-display font-semibold text-ink">{t.paidTitle}</p>
-            <p className="mt-1.5 mb-4 text-[0.95rem] leading-relaxed text-ink/80">{t.paidText(EXAM_QUESTION_COUNTS[cert.slug])}</p>
-            <Link to={prep} className="brand-gradient mt-auto rounded-full px-5 py-2.5 text-sm font-semibold text-white transition hover:opacity-90">
-              {t.paidCta}
-            </Link>
-          </div>
-        </div>
-      )}
+      <Link to={prep} className="brand-gradient mt-5 inline-flex rounded-full px-5 py-2.5 text-sm font-semibold text-white transition hover:opacity-90">
+        {access ? t.ownedCta : t.cta(cert.code)}
+      </Link>
     </section>
   );
 }

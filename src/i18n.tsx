@@ -96,7 +96,6 @@ interface Translations {
     tag: string;
     title: string;
     lead: string;
-    cardTitle: string;
     courses: string;
     certifications: string;
     questions: string;
@@ -400,14 +399,13 @@ const translations: Record<Lang, Translations> = {
     team: {
       tag: "L'équipe",
       title: "Une équipe pluridisciplinaire, du début à la fin du projet",
-      lead: "Avec ses partenaires technologiques, Lampas .ai simplifie, accélère et optimise les processus de données et d'entreprise. Chaque projet s'appuie sur une équipe complète : Analytics Engineers, AI Scientists, Data Engineers, Data Analysts et Développeurs. L'ouverture à de nouveaux partenariats nourrit l'innovation, au service de la réussite des clients.",
+      lead: "Avec ses partenaires technologiques, Lampas .ai simplifie, accélère et optimise les processus de données et d'entreprise. Chaque projet s'appuie sur une équipe complète. L'ouverture à de nouveaux partenariats nourrit l'innovation, au service de la réussite des clients.",
       roles: ["Analytics Engineers", "AI Scientists", "Data Engineers", "Data Analysts", "Développeurs"],
     },
     services: {
       tag: "Services",
       title: "La donnée, richesse du 21e siècle",
       lead: "Les données représentent la nouvelle richesse du 21e siècle. Cependant, à l'instar de l'or au 19e siècle, leur exploitation est complexe. Sans la flexibilité du cloud et la puissance expressive des logiciels modernes, il est difficile de tirer pleinement profit de la diversité, de la qualité variable, du volume et du rythme de mise à jour des données.",
-      cardTitle: "Lampas .ai Academy",
       courses: "Formations disponibles",
       certifications: "Préparation aux certifications",
       questions: "questions",
@@ -572,8 +570,8 @@ const translations: Record<Lang, Translations> = {
       modeTrainingTitle: "Mode gratuit",
       modeTrainingDesc: "Chacun à son rythme, avec explications après chaque question.",
       modeExamTitle: "Mode examen",
-      modeExamDesc: "Toutes les questions, en conditions d'examen : résultat réussi/échoué à la fin. Chacun à son rythme, avec un chrono à lancer au moment voulu pour vérifier le temps imparti.",
-      modeExamDescShort: "Toutes les questions, en conditions d'examen : résultat réussi/échoué à la fin. Le chrono est optionnel, à lancer au moment voulu.",
+      modeExamDesc: "Toutes les questions, en conditions d'examen : résultat réussi/échoué à la fin. Chacun à son rythme, avec un chrono à lancer au moment voulu pour vérifier le temps imparti.",
+      modeExamDescShort: "Toutes les questions, en conditions d'examen : résultat réussi/échoué à la fin. Le chrono est optionnel, à lancer au moment voulu.",
       modeExamLocked: "Cliquer pour débloquer",
       modeExamSignIn: "Se connecter pour continuer",
       startExamTimer: "Démarrer le chrono",
@@ -723,14 +721,13 @@ const translations: Record<Lang, Translations> = {
     team: {
       tag: "The team",
       title: "A multidisciplinary team, from start to finish",
-      lead: "With its technology partners, Lampas .ai simplifies, accelerates and optimizes data and business processes. Every project relies on a complete team: Analytics Engineers, AI Scientists, Data Engineers, Data Analysts and Developers. Openness to new partnerships drives innovation, in support of clients' success.",
+      lead: "With its technology partners, Lampas .ai simplifies, accelerates and optimizes data and business processes. Every project relies on a complete team. Openness to new partnerships drives innovation, in support of clients' success.",
       roles: ["Analytics Engineers", "AI Scientists", "Data Engineers", "Data Analysts", "Developers"],
     },
     services: {
       tag: "Services",
       title: "Data, the wealth of the 21st century",
       lead: "Data represents the new wealth of the 21st century. However, like gold in the 19th century, harnessing it is complex. Without the flexibility of the cloud and the expressive power of modern software, it is difficult to fully benefit from the diversity, variable quality, volume and update pace of your data.",
-      cardTitle: "Lampas .ai Academy",
       courses: "Available courses",
       certifications: "Certification practice",
       questions: "questions",

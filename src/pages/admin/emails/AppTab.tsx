@@ -30,7 +30,7 @@ export default function AppTab() {
     ]).then(([d7, d1]) => setCounts({ expiry_7d: d7.count ?? 0, expiry_1d: d1.count ?? 0 }));
   }, []);
 
-  const fill = (text: string) => text.replaceAll("{cert}", "Snowflake").replaceAll("{date}", "10 janvier 2027");
+  const fill = (text: string) => text.replaceAll("{cert}", "Snowflake").replaceAll("{date}", lang === "fr" ? "10 janvier 2027" : "10 January 2027");
 
   return (
     <div>
@@ -69,7 +69,7 @@ export default function AppTab() {
               {isOpen && (
                 <div className="mt-4 border-t border-black/8 pt-4">
                   <p className="mb-3 text-sm font-semibold text-ink">{fill(item.subject)}</p>
-                  <EmailPreview firstName="Prénom" paragraphs={item.paragraphs.map(fill)} ctaLabel={item.cta} />
+                  <EmailPreview firstName={lang === "fr" ? "Prénom" : "First name"} paragraphs={item.paragraphs.map(fill)} ctaLabel={item.cta} />
                   <p className="mt-3 text-center text-xs text-muted">{t.app.note}</p>
                 </div>
               )}

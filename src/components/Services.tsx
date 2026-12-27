@@ -34,7 +34,7 @@ function Catalogue() {
   return (
     <div className="mx-auto w-full max-w-xl rounded-3xl border border-black/[0.07] bg-white p-5 shadow-sm sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-        <p className="font-heading text-2xl text-ink">{s.cardTitle}</p>
+        <p className="text-sm font-medium text-muted">{s.courses}</p>
         <Link
           to={localePath("/formations", lang)}
           className="brand-gradient rounded-full px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90"
@@ -43,8 +43,7 @@ function Catalogue() {
         </Link>
       </div>
 
-      <p className="mt-4 text-sm font-medium text-muted">{s.courses}</p>
-      <ul className="mt-2 grid grid-cols-3 gap-2">
+      <ul className="mt-3 grid grid-cols-3 gap-2">
         {COURSES.map((c) => (
           <li key={c.slug}>
             <Link to={localePath(`/cours/${c.slug}`, lang)} className={`${tile} flex h-full flex-col items-center gap-x-2.5 gap-y-1.5 p-2.5 text-center sm:flex-row sm:text-left`}>

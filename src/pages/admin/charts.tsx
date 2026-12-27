@@ -1,5 +1,7 @@
 import { useState, type ReactNode } from "react";
+import { useLanguage } from "../../i18n";
 import type { TimeBucket } from "../../lib/dateRange";
+import { labelled, percent } from "../adminI18n";
 
 // Small dependency-free charts for the stats tabs: the admin has a handful of
 // series, so plain divs beat pulling in a chart library.
@@ -165,7 +167,7 @@ export function TimeLine({
             }}
           >
             <span className="font-semibold text-ink">{format(buckets[active].value)}</span>
-            <span className="ml-1.5 text-muted">{tooltip(buckets[active]).split(" : ")[0]}</span>
+            <span className="ml-1.5 text-muted">{tooltip(buckets[active]).split(/ ?: /)[0]}</span>
           </div>
         )}
       </div>
@@ -173,7 +175,8 @@ export function TimeLine({
       <div className="mt-1.5 flex">
         {buckets.map((b, i) => (
           <span key={b.start.toISOString()} className="h-3 flex-1 text-center text-[10px] whitespace-nowrap text-muted">
-            {i % step === 0 ? axisLabel(b, locale) : ""}
+            {/* On a phone one date out of two, so they never touch. */}
+            {i % step === 0 && <span className={(i / step) % 2 ? "max-sm:hidden" : ""}>{axisLabel(b, locale)}</span>}
           </span>
         ))}
       </div>
@@ -191,6 +194,7 @@ export function StepBars({
   // Bars are scaled to it (the first step), so a column is "share of sign-ups".
   total: number;
 }) {
+  const { lang } = useLanguage();
   const max = Math.max(total, ...rows.map((r) => r.value), 1);
   return (
     <div
@@ -199,16 +203,16 @@ export function StepBars({
       aria-label={rows.map((r) => `${r.label}: ${r.value}${r.hint ? ` (${r.hint})` : ""}`).join("; ")}
     >
       {rows.map((r) => (
-        <div key={r.label} className="group flex h-full min-w-0 flex-1 flex-col items-center justify-end" title={`${r.label} : ${r.value}${r.hint ? ` (${r.hint})` : ""}`}>
+        <div key={r.label} className="group flex h-full min-w-0 flex-1 flex-col items-center justify-end" title={labelled(r.label, `${r.value}${r.hint ? ` (${r.hint})` : ""}`, lang)}>
           <span className="mb-1 text-center text-sm font-semibold text-ink tabular-nums">
             {r.value}
             {r.hint && <span className="ml-1 text-[11px] font-normal text-muted">{r.hint}</span>}
           </span>
           <div
             className={`w-full max-w-20 rounded-t-md transition ${r.value > 0 ? "bg-teal group-hover:bg-teal-dark" : "bg-black/8"}`}
-            style={{ height: `${r.value > 0 ? Math.max((r.value / max) * 100, 4) : 2}%`, maxHeight: "calc(100% - 3.5rem)" }}
+            style={{ height: `${r.value > 0 ? Math.max((r.value / max) * 100, 4) : 2}%`, maxHeight: "calc(100% - 4.25rem)" }}
           />
-          <span className="mt-1.5 line-clamp-2 h-8 text-center text-[11px] leading-tight text-muted">{r.label}</span>
+          <span className="mt-1.5 line-clamp-3 h-11 text-center text-[11px] leading-tight text-muted sm:line-clamp-2 sm:h-8">{r.label}</span>
         </div>
       ))}
     </div>
@@ -227,6 +231,7 @@ export function FunnelChart({
   rows: { label: string; value: number }[];
   dropLabel: (pct: number) => string;
 }) {
+  const { lang } = useLanguage();
   const first = Math.max(rows[0]?.value ?? 0, 1);
   const heightOf = (v: number) => Math.min(1, Math.max(v / first, 0.08));
   // Steps are not strictly nested (someone can buy without answering), so a
@@ -254,7 +259,7 @@ export function FunnelChart({
             <li key={r.label} className="flex min-w-0 flex-1 flex-col">
               <div className="px-1 text-center">
                 <span className="block font-display text-lg font-semibold text-ink tabular-nums">{r.value}</span>
-                <span className="block text-[11px] text-muted tabular-nums">{sharePct} %</span>
+                <span className="block text-[11px] text-muted tabular-nums">{percent(sharePct, lang)}</span>
               </div>
               <div
                 className="mt-1 h-36 w-full"
@@ -288,6 +293,7 @@ export function HBars({
   // When set, bars are scaled to it (a share of the whole); otherwise to the largest row.
   total?: number;
 }) {
+  const { lang } = useLanguage();
   const max = total ?? Math.max(...rows.map((r) => r.value), 1);
   return (
     <ul
@@ -296,7 +302,7 @@ export function HBars({
       aria-label={rows.map((r) => `${r.label}: ${format(r.value)}${r.hint ? ` (${r.hint})` : ""}`).join("; ")}
     >
       {rows.map((r) => (
-        <li key={r.label} className="group flex items-center gap-3" title={`${r.label} : ${format(r.value)}${r.hint ? ` (${r.hint})` : ""}`}>
+        <li key={r.label} className="group flex items-center gap-3" title={labelled(r.label, `${format(r.value)}${r.hint ? ` (${r.hint})` : ""}`, lang)}>
           <span className="w-28 shrink-0 text-right text-xs font-medium text-ink sm:w-32">{r.label}</span>
           <div className="relative h-6 min-w-0 flex-1 border-l border-black/15">
             <div
@@ -339,6 +345,7 @@ export function Donut({
   totalLabel: string;
   otherLabel: string;
 }) {
+  const { lang } = useLanguage();
   const [active, setActive] = useState<number | null>(null);
 
   // More than six slices stop being readable: fold the smallest into "Other".
@@ -373,7 +380,7 @@ export function Donut({
       <div
         className="relative mx-auto h-40 w-40"
         role="img"
-        aria-label={slices.map((s) => `${s.label}: ${format(s.value)} (${pct(s.value)} %)`).join("; ")}
+        aria-label={slices.map((s) => `${s.label}: ${format(s.value)} (${percent(pct(s.value), lang)})`).join("; ")}
       >
         <svg viewBox="0 0 200 200" className="h-full w-full -rotate-90">
           <circle cx="100" cy="100" r={R} fill="none" stroke="currentColor" strokeWidth={STROKE} className="text-black/[0.06]" />
@@ -393,7 +400,7 @@ export function Donut({
               onMouseEnter={() => setActive(i)}
               onMouseLeave={() => setActive(null)}
             >
-              <title>{`${slice.label} : ${format(slice.value)} (${pct(slice.value)} %)`}</title>
+              <title>{labelled(slice.label, `${format(slice.value)} (${percent(pct(slice.value), lang)})`, lang)}</title>
             </circle>
           ))}
         </svg>
@@ -402,7 +409,7 @@ export function Donut({
             {format(shown ? shown.value : total)}
           </span>
           <span className="mt-0.5 line-clamp-2 text-[11px] leading-tight text-muted">
-            {shown ? `${shown.label} · ${pct(shown.value)} %` : totalLabel}
+            {shown ? `${shown.label} · ${percent(pct(shown.value), lang)}` : totalLabel}
           </span>
         </div>
       </div>
@@ -418,10 +425,10 @@ export function Donut({
             }`}
           >
             <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: DONUT_COLORS[i] }} />
-            <span className="min-w-0 flex-1 truncate font-medium text-ink">{slice.label}</span>
-            <span className="text-xs text-muted tabular-nums">
+            <span className="min-w-0 flex-1 font-medium text-ink">{slice.label}</span>
+            <span className="shrink-0 text-xs text-muted tabular-nums">
               {slice.hint ? `${slice.hint} · ` : ""}
-              <b className="text-sm font-semibold text-ink">{format(slice.value)}</b> · {pct(slice.value)} %
+              <b className="text-sm font-semibold text-ink">{format(slice.value)}</b> · {percent(pct(slice.value), lang)}
             </span>
           </li>
         ))}

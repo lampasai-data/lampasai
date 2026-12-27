@@ -1,16 +1,22 @@
 // Courses (Git, Linux…): chapters of steps, each step a web slide or a short
-// quiz. The content lives in src/data/courses/<slug>.json for now, loaded on
-// demand so it stays out of the main bundle; it will move to the database
-// when courses get their access rules (account, class code, payment).
+// quiz. The site only ships their outline (titles and presentation page,
+// src/data/outlines, written by the build). Lessons come from the database, for
+// a signed-in account (migration 073), and each answer or solution only when
+// asked for. After editing src/data/courses: node scripts/publish-courses.mjs
+
+import type { Job } from "../components/course/People";
+import type { Lang } from "../i18n";
+import { supabase } from "./supabase";
+import type { Lab } from "./labs";
 
 export type Block =
-  | { p: string }
+  | { p: string; /** Kept on one line where the screen allows it: the length of the text, in multiples of its size. */ oneLine?: number }
   | { ul: string[] }
   | { steps: string[] }
   | { cmds: { cmd: string; desc: string }[] }
   | { terminal: ({ cmd: string } | { out: string })[] }
   | { code: string; title?: string }
-  | { compare: { title: string; tone?: "ok" | "warn" | "neutral"; items: string[] }[] }
+  | { compare: { title: string; /** Their photo, above the title. */ reader?: Job; items: string[] }[] }
   | { timeline: { when: string; text: string }[] }
   | { cards: { title: string; text: string }[] }
   | { callout: string; tone?: "tip" | "warn" }
@@ -18,6 +24,10 @@ export type Block =
   /** A screenshot, enlarged on click. Several ones become tabs. */
   | { shot: Shot }
   | { shots: (Shot & { label: string; text?: string })[] }
+  /** The pages of one report, side by side: swipe or use the arrows. */
+  | { slides: (Shot & { label: string; text: string })[] }
+  /** A photo of the scene (4:3, public/), next to the block that explains it. */
+  | { photo: { src: string; alt: string }; beside: Block }
   /** "Dans ce chapitre" box, at the start of a chapter. */
   | { goals: string[] }
   /** "À retenir" box, at the end of a chapter. */
@@ -57,7 +67,13 @@ export interface TryExercise {
 export interface QuizQuestion {
   q: string;
   options: string[];
-  /** Indexes of the correct options (several for a multiple-answer question). */
+  /** How many options to pick. */
+  pick: number;
+}
+
+/** What the server sends once a question is answered. */
+export interface QuizAnswer {
+  /** Indexes of the correct options. */
   answer: number[];
   explanation: string;
 }
@@ -85,6 +101,8 @@ export type CourseStep = SlideStep | QuizStep;
 
 export interface Course {
   slug: string;
+  /** Only the titles and the presentation page: the lessons are not in it. */
+  outline?: true;
   title: string;
   subtitle: string;
   level: string;
@@ -100,22 +118,54 @@ export interface CoursePart {
   title: string;
   text: string;
   duration: string;
+  /** The lab closing this part, with its own duration, not counted in the one above. */
+  practice?: { text: string; duration: string };
 }
-
-const SOURCES: Record<string, () => Promise<{ default: unknown }>> = {
-  git: () => import("../data/courses/git.json"),
-  linux: () => import("../data/courses/linux.json"),
-  "power-bi": () => import("../data/courses/power-bi.json"),
-};
 
 /** Every course available, in catalogue order. */
-export const COURSE_SLUGS = Object.keys(SOURCES);
+export const COURSE_SLUGS = ["git", "linux", "power-bi"];
 
-export async function loadCourse(slug: string): Promise<Course | null> {
-  const source = SOURCES[slug];
-  if (!source) return null;
-  return (await source()).default as Course;
+const OUTLINES: Record<Lang, () => Promise<{ default: unknown }>> = {
+  fr: () => import("../data/outlines/fr.json"),
+  en: () => import("../data/outlines/en.json"),
+};
+export async function loadOutline<T extends Course | Lab>(slug: string, lang: Lang): Promise<T | null> {
+  return ((await OUTLINES[lang]()).default as Record<string, T>)[slug] ?? null;
 }
+
+/** Titles, steps and presentation page: enough for a list, a progress count or a signed-out visitor. */
+export const courseOutline = (slug: string, lang: Lang = "fr") => loadOutline<Course>(slug, lang);
+
+const pause = (ms: number) => new Promise((r) => window.setTimeout(r, ms));
+
+/** A read on the database, tried a second time when the network fails. */
+async function ask<T>(fn: string, args: Record<string, unknown>): Promise<T> {
+  if (!supabase) throw new Error("no database");
+  for (let i = 0; ; i++) {
+    const { data, error } = await supabase.rpc(fn, args);
+    if (!error && data !== null) return data as T;
+    if (i > 0) throw error ?? new Error(`${fn}: nothing`);
+    await pause(700);
+  }
+}
+
+// Kept for this visit, so going back to a course or a lab is instant.
+const received = new Map<string, unknown>();
+/** The lessons of a course, or a lab. Needs a signed-in account; throws when it can't be read. */
+export async function loadContent<T extends Course | Lab>(slug: string, lang: Lang): Promise<T> {
+  const id = `${slug}:${lang}`;
+  if (!received.has(id)) received.set(id, await ask<T>("course_content", { p_slug: slug, p_lang: lang }));
+  return received.get(id) as T;
+}
+/** The next loadContent asks the server again. */
+export const forgetContent = (slug: string, lang: Lang) => void received.delete(`${slug}:${lang}`);
+
+/** A whole course (signed in), or null when there is no such course. */
+export const loadCourse = async (slug: string, lang: Lang = "fr") => (COURSE_SLUGS.includes(slug) ? loadContent<Course>(slug, lang) : null);
+
+/** The answer of one quiz question, or (index 0) the solution of a lab task. */
+export const courseAnswer = <T,>(slug: string, lang: Lang, key: string, index = 0) =>
+  ask<T>("course_answer", { p_slug: slug, p_lang: lang, p_key: key, p_index: index });
 
 /** Every step of a course in reading order, with its chapter. */
 export function flattenSteps(course: Course) {

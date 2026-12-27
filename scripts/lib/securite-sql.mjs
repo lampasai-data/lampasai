@@ -5,8 +5,7 @@
 // _bilan.sql leve toujours une exception : la transaction est annulee, aucune donnee de test ne
 // reste en base (et les requetes pg_net en file, e-mails compris, partent avec).
 
-import { execFile } from 'node:child_process';
-import { promisify } from 'node:util';
+import { spawn } from 'node:child_process';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -33,7 +32,25 @@ export function contientFinDeTransaction(sql) {
   return /\b(COMMIT|ROLLBACK|ABORT|END\s+(TRANSACTION|WORK))\s*;/i.test(sql.replace(/--[^\n]*/g, ''));
 }
 
-const execFileAsync = promisify(execFile);
+// `supabase` est un lanceur qui demarre le vrai programme : au delai, c'est tout le groupe qu'on
+// arrete, sinon le programme reste seul et occupe un processeur pendant des heures.
+export function lancerCli(args) {
+  return new Promise((fini, rate) => {
+    const p = spawn('supabase', args, { cwd: RACINE, detached: true, stdio: ['ignore', 'pipe', 'pipe'] });
+    let sortie = '';
+    p.stdout.on('data', (d) => (sortie += d));
+    p.stderr.on('data', (d) => (sortie += d));
+    const delai = setTimeout(() => {
+      try {
+        process.kill(-p.pid, 'SIGKILL');
+      } catch {
+        // deja termine
+      }
+    }, DELAI_CLI);
+    p.on('error', (e) => { clearTimeout(delai); rate(e); });
+    p.on('close', () => { clearTimeout(delai); fini(sortie); });
+  });
+}
 
 // Resultat : { statut: 'ok', n } | { statut: 'echec', lignes } | { statut: 'erreur', message, verrou }
 export async function executer(nom, test) {
@@ -46,11 +63,9 @@ export async function executer(nom, test) {
   for (let essai = 1; essai <= ESSAIS; essai++) {
     let sortie;
     try {
-      const r = await execFileAsync('supabase', ['db', 'query', '--linked', '--file', chemin],
-        { cwd: RACINE, encoding: 'utf8', timeout: DELAI_CLI, killSignal: 'SIGKILL', maxBuffer: 16 * 1024 * 1024 });
-      sortie = `${r.stdout}${r.stderr}`;
+      sortie = await lancerCli(['db', 'query', '--linked', '--file', chemin]);
     } catch (e) {
-      sortie = `${e.stdout ?? ''}${e.stderr ?? ''}`;
+      sortie = String(e);
     }
     resultat = analyser(sortie);
     if (!resultat.sansReponse) break;

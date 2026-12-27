@@ -2,113 +2,218 @@
   "slug": "tp-git",
   "course": "git",
   "title": "Pratico-pratique Git",
-  "intro": "Quatre exercices à faire sur ta machine, dans ton terminal. Coche chaque étape quand elle marche. Bloqué ? Regarde la solution, puis refais-la sans regarder.",
+  "mission": "Comment livrer une nouvelle version sans casser le projet ?",
+  "intro": "Tu ajoutes une page de contact à un petit site, dans une branche, puis tu la merges.",
   "exercises": [
     {
-      "title": "Initialiser un dépôt",
+      "title": "Créer le dépôt",
+      "short": "Créer",
+      "art": "repo",
+      "goal": "Tout se passe dans ton terminal.",
       "tasks": [
         {
           "id": "g1",
           "text": "Crée un dossier nommé `projet_git` et entre dedans.",
-          "solution": "mkdir projet_git\ncd projet_git"
+          "answer": [
+            {
+              "code": "mkdir projet_git\ncd projet_git",
+              "title": "Terminal"
+            }
+          ]
         },
         {
           "id": "g2",
           "text": "Initialise un dépôt Git dans ce dossier.",
-          "solution": "git init"
+          "answer": [
+            {
+              "code": "git init",
+              "title": "Terminal"
+            }
+          ]
         },
         {
           "id": "g3",
-          "text": "Vérifie que ton nom et ton e-mail sont bien configurés. Si ce n'est pas le cas, configure-les.",
-          "solution": "git config --list\ngit config --global user.name \"Ton Nom\"\ngit config --global user.email \"ton.email@example.com\"",
-          "hint": "Cherche `user.name` et `user.email` dans la liste. Touche `q` pour quitter l'affichage."
+          "text": "Vérifie que ton nom et ton e-mail sont bien configurés.",
+          "hint": "Cherche `user.name` et `user.email` dans la liste. Touche `q` pour quitter l'affichage.",
+          "answer": [
+            {
+              "code": "git config --list",
+              "title": "Terminal"
+            },
+            {
+              "p": "S'ils manquent, configure-les :"
+            },
+            {
+              "code": "git config --global user.name \"Ton Nom\"\ngit config --global user.email \"ton.email@example.com\"",
+              "title": "Terminal"
+            }
+          ]
         }
       ],
-      "check": "`git status` doit répondre « On branch main » (ou « Sur la branche main ») et « No commits yet ». Si ta branche s'appelle `master`, renomme-la avec `git branch -M main`."
+      "check": "avec `git status` : tu dois lire « On branch main » et « No commits yet ». Si ta branche s'appelle `master`, renomme-la avec `git branch -M main`."
     },
     {
-      "title": "Gérer des fichiers",
+      "title": "Enregistrer son travail",
+      "short": "Enregistrer",
+      "art": "commit",
+      "goal": "Un commit par changement, avec un message clair.",
       "tasks": [
         {
           "id": "g4",
-          "text": "Crée un fichier `notes.txt` qui contient le texte : Ce fichier contient les notes des étudiants de ma classe.",
-          "solution": "echo \"Ce fichier contient les notes des étudiants de ma classe.\" > notes.txt"
+          "text": "Crée un fichier `versions.txt` qui contient le texte : Version 1, page d'accueil.",
+          "answer": [
+            {
+              "code": "echo \"Version 1, page d'accueil\" > versions.txt",
+              "title": "Terminal"
+            }
+          ]
         },
         {
           "id": "g5",
-          "text": "Ajoute ce fichier au suivi de Git, puis valide avec un message explicite.",
-          "solution": "git add notes.txt\ngit commit -m \"Ajoute le fichier de notes\""
+          "text": "Ajoute ce fichier au suivi de Git, puis valide avec un message clair.",
+          "answer": [
+            {
+              "code": "git add versions.txt\ngit commit -m \"Ajoute la liste des versions\"",
+              "title": "Terminal"
+            }
+          ]
         },
         {
           "id": "g6",
-          "text": "Ajoute une ligne à `notes.txt` et affiche les différences avant de les valider.",
-          "solution": "echo \"Alice : 15\" >> notes.txt\ngit diff",
-          "note": "`git diff` montre les lignes ajoutées avec un `+` et les lignes retirées avec un `-`.",
-          "hint": "La commande qui montre les *différences* s'appelle `git diff`."
+          "text": "Ajoute une ligne à `versions.txt` et affiche les différences avant de les valider.",
+          "hint": "La commande qui montre les *différences* s'appelle `git diff`.",
+          "answer": [
+            {
+              "code": "echo \"Version 2, page de contact\" >> versions.txt\ngit diff",
+              "title": "Terminal"
+            }
+          ],
+          "note": "`git diff` montre les lignes ajoutées avec un `+` et les lignes retirées avec un `-`."
         },
         {
           "id": "g7",
           "text": "Valide cette modification.",
-          "solution": "git add notes.txt\ngit commit -m \"Ajoute la note d'Alice\""
+          "answer": [
+            {
+              "code": "git add versions.txt\ngit commit -m \"Annonce la version 2\"",
+              "title": "Terminal"
+            }
+          ]
         }
       ],
-      "check": "`git log --oneline` doit afficher deux commits, et `git status` doit dire que tout est propre."
+      "check": "avec `git log --oneline` : tu dois voir deux commits. Puis `git status` doit dire que tout est propre."
     },
     {
-      "title": "Travailler avec les branches",
+      "title": "Travailler dans une branche",
+      "short": "Séparer",
+      "art": "branch",
+      "goal": "La page de contact se prépare à part : `main` reste stable.",
       "tasks": [
         {
           "id": "g8",
-          "text": "Crée une branche `feature/prenom` (mets ton prénom) et bascule dessus.",
-          "solution": "git switch -c feature/prenom",
-          "note": "Ancienne écriture, toujours valable : `git checkout -b feature/prenom`."
+          "text": "Crée une branche `feature/contact` et bascule dessus.",
+          "answer": [
+            {
+              "code": "git switch -c feature/contact",
+              "title": "Terminal"
+            }
+          ],
+          "note": "Ancienne écriture, toujours valable : `git checkout -b feature/contact`."
         },
         {
           "id": "g9",
-          "text": "Crée un fichier `feature.txt` avec du contenu et commite-le.",
-          "solution": "echo \"Ma première fonctionnalité\" > feature.txt\ngit add feature.txt\ngit commit -m \"Ajoute feature.txt\""
+          "text": "Crée un fichier `contact.txt` avec du contenu et commite-le.",
+          "answer": [
+            {
+              "code": "echo \"Page de contact\" > contact.txt\ngit add contact.txt\ngit commit -m \"Ajoute la page de contact\"",
+              "title": "Terminal"
+            }
+          ]
         },
         {
           "id": "g10",
-          "text": "Reviens sur la branche `main`. Que devient `feature.txt` ?",
-          "solution": "git switch main\nls",
+          "text": "Reviens sur la branche `main`. Que devient `contact.txt` ?",
+          "answer": [
+            {
+              "code": "git switch main\nls",
+              "title": "Terminal"
+            }
+          ],
           "note": "Le fichier disparaît du dossier : il n'existe que sur ta branche tant que tu n'as pas fait le merge."
         },
         {
           "id": "g11",
-          "text": "Merge `feature/prenom` dans `main`, puis affiche l'historique.",
-          "solution": "git merge feature/prenom\ngit log --graph --oneline --all"
+          "text": "Merge `feature/contact` dans `main`, puis affiche l'historique.",
+          "answer": [
+            {
+              "code": "git merge feature/contact\ngit log --graph --oneline --all",
+              "title": "Terminal"
+            },
+            {
+              "p": "Tu dois obtenir trois commits, du plus récent au plus ancien :"
+            },
+            {
+              "code": "* 7c1e9b4 (HEAD -> main, feature/contact) Ajoute la page de contact\n* 52d08fa Annonce la version 2\n* a3f6c21 Ajoute la liste des versions",
+              "title": "Résultat"
+            }
+          ],
+          "note": "Les identifiants à gauche sont différents chez toi."
         }
       ],
-      "check": "`feature.txt` est de retour sur `main`, et `git branch` liste tes deux branches."
+      "check": "que `contact.txt` est de retour sur `main`, et que `git branch` liste tes deux branches."
     },
     {
-      "title": "Utiliser un dépôt distant",
+      "title": "Partager sur GitHub",
+      "short": "Partager",
+      "art": "remote",
+      "goal": "Le projet quitte ton ordinateur : il est sauvegardé et partagé.",
       "tasks": [
         {
           "id": "g12",
           "text": "Sur GitHub, crée un dépôt vide (sans README), puis associe ton dépôt local à ce dépôt distant.",
-          "solution": "git remote add origin <URL>\ngit remote -v",
+          "answer": [
+            {
+              "code": "git remote add origin <URL>\ngit remote -v",
+              "title": "Terminal"
+            }
+          ],
           "note": "`git remote -v` affiche l'adresse enregistrée : c'est un bon moyen de vérifier."
         },
         {
           "id": "g13",
           "text": "Pousse ton projet vers le dépôt distant.",
-          "solution": "git push -u origin main"
+          "answer": [
+            {
+              "code": "git push -u origin main",
+              "title": "Terminal"
+            }
+          ]
         },
         {
           "id": "g14",
           "text": "Clone ce dépôt dans un autre dossier et affiche son historique.",
-          "solution": "cd ..\ngit clone <URL> projet_git_copie\ncd projet_git_copie\ngit log --oneline"
+          "answer": [
+            {
+              "code": "cd ..\ngit clone <URL> projet_git_copie\ncd projet_git_copie\ngit log --oneline",
+              "title": "Terminal"
+            }
+          ]
         },
         {
           "id": "g15",
-          "text": "Invite un camarade ou ton enseignant comme collaborateur de ton dépôt.",
-          "solution": "Sur GitHub : Settings > Collaborators > Add people",
+          "text": "Invite une autre personne à collaborer sur ton dépôt.",
+          "answer": [
+            {
+              "steps": [
+                "Sur la page du dépôt : [[Settings > Collaborators > Add people]]",
+                "Tape son nom d'utilisateur GitHub ou son e-mail"
+              ]
+            }
+          ],
           "note": "La personne reçoit une invitation par e-mail et doit l'accepter."
         }
       ],
-      "check": "L'historique du clone est identique à celui de ton projet : tu as une copie complète."
+      "check": "que l'historique du clone est identique à celui de ton projet : tu as une copie complète."
     }
   ]
 }

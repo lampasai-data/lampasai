@@ -555,52 +555,6 @@ html:has(.course-page) {
   display: none;
 }
 
-/* Drawn headers of the course cards (CourseArt.tsx). */
-.course-art {
-  --art-bg: #faf9f5;
-  --art-band: #eeede6;
-  --art-bar: #e9e7df;
-  --art-text: #2b2c3d;
-  --art-strong: #14142b;
-  --art-soft: #5b5b70;
-  --art-line: #14142b1f;
-  --art-teal: #3a8496;
-  --art-teal-ink: #2f6470;
-  --art-orange: #e0532a;
-  --art-orange-ink: #b23c17;
-  --art-sand: #b9773a;
-  --art-prompt: #2f7d1f;
-  --art-path: #2f62a8;
-  --art-btn: #c3c1b8;
-  --art-fn: #2459b8;
-  --art-ref: #6b34a3;
-  --art-x: #77788c;
-  --art-ok: #1d8a3d;
-  --art-chart: #118dff;
-}
-:root[data-theme="dark"] .course-art {
-  --art-bg: #151624;
-  --art-band: #232538;
-  --art-bar: #2b2c3d;
-  --art-text: #e6e7f0;
-  --art-strong: #ffffff;
-  --art-soft: #b9bbd0;
-  --art-line: #ffffff1a;
-  --art-teal: #6fc3d1;
-  --art-teal-ink: #9adbe6;
-  --art-orange: #f0653a;
-  --art-orange-ink: #ff9a78;
-  --art-sand: #d9a066;
-  --art-prompt: #8ae234;
-  --art-path: #7aa6da;
-  --art-btn: #565873;
-  --art-fn: #6cb6ff;
-  --art-ref: #cfa8ff;
-  --art-x: #8d8fa8;
-  --art-ok: #5fcf80;
-  --art-chart: #2f9bff;
-}
-
 /* Text cursor. Windows' own one inverts with what is under it and can come out
    white on a light page: ours is black in the light theme, white in the dark
    one, with a thin outline. Never on what is clicked or dragged, nor while the

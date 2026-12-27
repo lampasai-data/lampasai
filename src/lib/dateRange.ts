@@ -82,7 +82,8 @@ export function timeBuckets<T>(
   items: T[],
   dateOf: (item: T) => string,
   valueOf: (item: T) => number,
-  range: DateRange
+  range: DateRange,
+  countOf: (item: T) => number = () => 1
 ): TimeBucket[] {
   let from = range.from;
   if (range.preset === "all" && items.length > 0) {
@@ -107,7 +108,7 @@ export function timeBuckets<T>(
     const bucket = buckets.find((b) => b.start.getTime() === key);
     if (bucket && when >= range.from && when <= range.to) {
       bucket.value += valueOf(item);
-      bucket.count += 1;
+      bucket.count += countOf(item);
     }
   }
   return buckets;

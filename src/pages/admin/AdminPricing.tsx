@@ -167,7 +167,7 @@ export default function AdminPricing() {
                         id={`price-${cert.id}`}
                         inputMode="decimal"
                         value={drafts[cert.id] ?? ""}
-                        placeholder="4,99"
+                        placeholder={lang === "fr" ? "4,99" : "4.99"}
                         onChange={(e) => setDrafts((d) => ({ ...d, [cert.id]: e.target.value }))}
                         onKeyDown={(e) => e.key === "Enter" && review(cert)}
                         className={inputClass}

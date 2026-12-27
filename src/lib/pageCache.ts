@@ -6,6 +6,8 @@ import { useCallback, useState, type SetStateAction } from "react";
 const cache = new Map<string, unknown>();
 
 export const isCached = (key: string) => cache.has(key);
+export const readCache = <T,>(key: string) => cache.get(key) as T | undefined;
+export const writeCache = (key: string, value: unknown) => void cache.set(key, value);
 export const clearPageCache = () => cache.clear();
 
 /** useState whose value survives leaving the screen. */

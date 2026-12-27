@@ -7,6 +7,7 @@ import { actionableCount } from "../../lib/adminAlerts";
 import { rangeFromParams, rangeToParams, type DateRange } from "../../lib/dateRange";
 import { useDisplayCurrency } from "../../lib/useDisplayCurrency";
 import AlertsTab from "./stats/AlertsTab";
+import CoursesTab from "./stats/CoursesTab";
 import CurrencyToggle from "./CurrencyToggle";
 import DateRangePicker from "./DateRangePicker";
 import ExamsTab from "./stats/ExamsTab";
@@ -16,14 +17,14 @@ import SalesTab from "./stats/SalesTab";
 import UsersTab from "./stats/UsersTab";
 import { useAdminContext } from "./useAdminContext";
 
-const TABS = ["overview", "sales", "users", "retention", "exams", "alerts"] as const;
+const TABS = ["overview", "sales", "users", "retention", "exams", "courses", "alerts"] as const;
 type Tab = (typeof TABS)[number];
 
 export default function AdminStats() {
   const { lang } = useLanguage();
   const st = ADMIN_T[lang].st;
   const { profile } = useAuth();
-  const { loading, alerts } = useAdminContext();
+  const { alerts, loading } = useAdminContext();
   const [params, setParams] = useSearchParams();
 
   // The tab lives in the URL (?tab=alerts) so an alert, or a bookmark, can
@@ -39,12 +40,13 @@ export default function AdminStats() {
     users: st.tabUsers,
     retention: st.tabRetention,
     exams: st.tabExams,
+    courses: st.tabCourses,
     alerts: st.tabAlerts,
   };
   const alertCount = actionableCount(alerts);
 
   // The period is in the URL too (?range=7d, or ?from=…&to=…); the Alerts
-  // tab describes the situation right now, so it ignores it.
+  // and Formations tabs describe the situation right now, so they ignore it.
   const range = useMemo(() => rangeFromParams(params), [params]);
   function changeRange(next: DateRange) {
     setParams({ tab, ...rangeToParams(next) });
@@ -64,7 +66,7 @@ export default function AdminStats() {
             key={t}
             type="button"
             onClick={() =>
-              setParams(t === "overview" ? {} : t === "alerts" ? { tab: t } : { tab: t, ...rangeToParams(range) })
+              setParams(t === "overview" ? {} : t === "alerts" || t === "courses" ? { tab: t } : { tab: t, ...rangeToParams(range) })
             }
             className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-[13px] font-bold whitespace-nowrap transition ${
               tab === t ? "bg-teal/13 text-teal-dark" : "text-muted hover:text-ink"
@@ -81,18 +83,14 @@ export default function AdminStats() {
       {(tab === "sales" || tab === "users" || tab === "retention" || tab === "exams") && <DateRangePicker value={range} onChange={changeRange} />}
       </div>
 
-      {loading ? (
-        <p className="mt-8 text-sm text-muted">{ADMIN_T[lang].loading}</p>
-      ) : (
-        <>
-          {tab === "overview" && <OverviewTab currency={currency} />}
-          {tab === "sales" && <SalesTab range={range} />}
-          {tab === "users" && <UsersTab range={range} />}
-          {tab === "retention" && <RetentionTab range={range} />}
-          {tab === "exams" && <ExamsTab range={range} />}
-          {tab === "alerts" && <AlertsTab />}
-        </>
-      )}
+      {/* Each tab asks the database for its own figures. */}
+      {tab === "overview" && <OverviewTab currency={currency} />}
+      {tab === "sales" && <SalesTab range={range} />}
+      {tab === "users" && <UsersTab range={range} />}
+      {tab === "retention" && <RetentionTab range={range} />}
+      {tab === "exams" && <ExamsTab range={range} />}
+      {tab === "courses" && <CoursesTab />}
+      {tab === "alerts" && !loading && <AlertsTab />}
     </section>
   );
 }

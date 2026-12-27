@@ -1,11 +1,10 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useLanguage } from "../../i18n";
 import { localize } from "../../lib/i18nText";
-import { isActivePurchase, type AdminExamResult, type AdminProfile, type AdminPurchase } from "../../lib/adminData";
-import { segmentUserIds, type UserSegment } from "../../lib/adminAlerts";
+import { loadList, loadListIds, type UserSegment } from "../../lib/adminData";
 import DeleteAccountsModal from "./DeleteAccountsModal";
-import { ADMIN_T, adminLocale } from "../adminI18n";
+import { ADMIN_T, adminLocale, percent } from "../adminI18n";
 import Avatar from "../../components/Avatar";
 import Badge from "./Badge";
 import DataTable, { type Column } from "./DataTable";
@@ -14,16 +13,30 @@ import { useAdminContext } from "./useAdminContext";
 type AccessStatus = "active" | "expired" | "none";
 type AccessOrigin = "paid" | "voucher" | "both" | "none";
 
-interface UserRow {
-  profile: AdminProfile;
-  purchases: AdminPurchase[];
-  results: AdminExamResult[];
-  active: AdminPurchase[];
+/** A row of the "users" list: see fn_admin_people() in the database. */
+export interface UserRow {
+  id: string;
+  email: string | null;
+  first_name: string | null;
+  language: string | null;
+  avatar_url: string | null;
+  plan: string;
+  created_at: string;
+  is_admin: boolean;
   status: AccessStatus;
   // How the current access was obtained: bought, unlocked with a voucher, or both.
   origin: AccessOrigin;
-  lastExam: string | null;
-  accessEnd: string | null;
+  /** Certifications open today, comma-separated ids. */
+  certs: string;
+  access_end: string | null;
+  exams: number;
+  last_exam: string | null;
+  answers: number;
+  correct: number;
+  last_login: string | null;
+  days: number;
+  /** Voucher codes used, separated by spaces. */
+  codes: string | null;
 }
 
 export default function AdminUsers() {
@@ -43,44 +56,21 @@ export default function AdminUsers() {
   const [deleting, setDeleting] = useState<string[] | null>(null);
   const writeTo = (ids: string[]) => navigate("/admin/emails", { state: { compose: { ids } } });
 
-  const allRows = useMemo<UserRow[]>(() => {
-    const now = Date.now();
-    const group = <T extends { user_id: string }>(rows: T[]) => {
-      const map = new Map<string, T[]>();
-      for (const r of rows) map.set(r.user_id, [...(map.get(r.user_id) ?? []), r]);
-      return map;
-    };
-    const purchasesBy = group(data.purchases.filter((p) => p.status === "paid"));
-    const resultsBy = group(data.results);
+  const [version, setVersion] = useState(0);
+  const cleanupCount = data.counts.segments.cleanup ?? 0;
 
-    return data.profiles.map((profile) => {
-      const purchases = purchasesBy.get(profile.id) ?? [];
-      const results = [...(resultsBy.get(profile.id) ?? [])].sort((x, y) => y.completed_at.localeCompare(x.completed_at));
-      const active = purchases.filter((p) => isActivePurchase(p, now));
-      const status: AccessStatus = active.length > 0 ? "active" : purchases.length > 0 ? "expired" : "none";
-      const accessEnd =
-        (status === "active" ? active : purchases).map((p) => p.expires_at).sort().at(-1) ?? null;
-      const paidActive = active.some((p) => p.source !== "voucher");
-      const voucherActive = active.some((p) => p.source === "voucher");
-      const origin: AccessOrigin = paidActive && voucherActive ? "both" : paidActive ? "paid" : voucherActive ? "voucher" : "none";
-      return { profile, purchases, results, active, status, origin, lastExam: results[0]?.completed_at ?? null, accessEnd };
-    });
-  }, [data]);
+  // A tick never survives a change of list: a delete must only ever hit rows
+  // of the list on screen.
+  useEffect(() => setPicking(new Set()), [segment]);
 
-  const cleanupCount = useMemo(() => segmentUserIds(data, "cleanup").size, [data]);
-
-  const rows = useMemo(() => {
-    if (!segment) return allRows;
-    const ids = segmentUserIds(data, segment);
-    return allRows.filter((r) => ids.has(r.profile.id));
-  }, [allRows, data, segment]);
-
-  // Never keep a ticked person that is no longer in the list (segment change,
-  // reload after a deletion): a delete must only ever hit rows that are shown.
-  useEffect(() => {
-    const ids = new Set(rows.map((r) => r.profile.id));
-    setPicking((prev) => (prev.size === 0 || [...prev].every((id) => ids.has(id)) ? prev : new Set([...prev].filter((id) => ids.has(id)))));
-  }, [rows]);
+  async function deleteWholeSegment() {
+    if (!segment) return;
+    try {
+      setDeleting(await loadListIds("users", { segment }));
+    } catch {
+      setVersion((v) => v + 1); // the table reads itself again and says what's wrong
+    }
+  }
 
   const certName = (id: string) => {
     const c = data.certs.find((x) => x.id === id);
@@ -94,7 +84,7 @@ export default function AdminUsers() {
     if (c.slug === "power-bi") return "Power BI";
     return localize(c.name, lang);
   };
-  const certsOf = (r: UserRow) => [...new Set(r.active.map((p) => shortCert(p.certification_id)))].join(", ");
+  const certsLabel = (ids: string) => ids.split(",").filter(Boolean).map(shortCert).join(", ");
   const fmtDate = (iso: string) => new Date(iso).toLocaleDateString(locale);
   const statusLabel: Record<AccessStatus, string> = {
     active: a.filterActive,
@@ -117,16 +107,17 @@ export default function AdminUsers() {
     {
       key: "avatar",
       label: a.colAvatar,
-      render: (r) => <Avatar src={r.profile.avatar_url} firstName={r.profile.first_name} email={r.profile.email} />,
+      render: (r) => <Avatar src={r.avatar_url} firstName={r.first_name} email={r.email} />,
     },
     {
       key: "user",
+      field: "first_name",
       label: a.colUser,
-      value: (r) => r.profile.first_name ?? "",
+      value: (r) => r.first_name ?? "",
       render: (r) => (
         <span className="font-medium text-ink">
-          {r.profile.first_name ?? "-"}
-          {r.profile.id === data.adminUserId && (
+          {r.first_name ?? "-"}
+          {r.is_admin && (
             <span className="ml-2 align-middle">
               <Badge tone="teal">admin</Badge>
             </span>
@@ -134,11 +125,13 @@ export default function AdminUsers() {
         </span>
       ),
     },
-    { key: "email", label: a.colEmail, value: (r) => r.profile.email ?? "" },
+    { key: "email", label: a.colEmail, value: (r) => r.email ?? "" },
     {
       key: "access",
+      field: "status",
       label: a.colAccess,
       value: (r) => statusLabel[r.status],
+      labelOf: (v) => statusLabel[v as AccessStatus],
       filter: "options",
       render: (r) => (
         <span>
@@ -150,85 +143,89 @@ export default function AdminUsers() {
       key: "origin",
       label: a.colOrigin,
       value: (r) => originLabel[r.origin],
+      labelOf: (v) => originLabel[v as AccessOrigin],
       filter: "options",
       render: (r) => (r.origin === "none" ? "-" : <Badge tone={originTone[r.origin]}>{originLabel[r.origin]}</Badge>),
     },
     {
       key: "certification",
+      field: "certs",
       label: a.colCertification,
-      value: (r) => certsOf(r),
+      value: (r) => certsLabel(r.certs),
+      labelOf: certsLabel,
       filter: "options",
-      render: (r) => certsOf(r) || "-",
+      render: (r) => certsLabel(r.certs) || "-",
     },
     {
       key: "code",
+      field: "codes",
       label: a.colCode,
-      value: (r) => (data.voucherUses.get(r.profile.id) ?? []).map((u) => u.code).join(" "),
-      render: (r) => {
-        const uses = data.voucherUses.get(r.profile.id) ?? [];
-        if (uses.length === 0) return "-";
-        return (
+      value: (r) => r.codes ?? "",
+      render: (r) =>
+        r.codes ? (
           <span className="block space-y-1">
-            {uses.map((u) => (
-              <span key={`${u.code}-${u.redeemed_at}`} className="block whitespace-nowrap">
-                <span className="font-mono font-medium text-ink">{u.code}</span>
+            {r.codes.split(" ").map((code) => (
+              <span key={code} className="block font-mono font-medium whitespace-nowrap text-ink">
+                {code}
               </span>
             ))}
           </span>
-        );
-      },
+        ) : (
+          "-"
+        ),
     },
     {
       key: "language",
       label: a.colLanguage,
-      value: (r) => a.langValue(r.profile.language),
+      value: (r) => a.langValue(r.language),
+      labelOf: a.langValue,
       filter: "options",
     },
     {
       key: "until",
+      field: "access_end",
       label: a.colAccessEnd,
-      value: (r) => r.accessEnd,
+      value: (r) => r.access_end,
       filter: "date",
-      render: (r) => (r.accessEnd ? fmtDate(r.accessEnd) : "-"),
+      render: (r) => (r.access_end ? fmtDate(r.access_end) : "-"),
     },
-    { key: "exams", label: a.colSessions, value: (r) => r.results.length },
+    { key: "exams", label: a.colSessions, value: (r) => r.exams },
     {
       key: "answers",
       label: a.colAnswers,
-      value: (r) => data.activity.get(r.profile.id)?.answers ?? 0,
+      value: (r) => r.answers,
       render: (r) => {
-        const act = data.activity.get(r.profile.id);
-        if (!act || act.answers === 0) return "-";
+        if (r.answers === 0) return "-";
         return (
           <span className="whitespace-nowrap">
-            {act.answers.toLocaleString(locale)} · {Math.round((act.correct / act.answers) * 100)} %
+            {r.answers.toLocaleString(locale)} · {percent(Math.round((r.correct / r.answers) * 100), lang)}
           </span>
         );
       },
     },
     {
       key: "last",
+      field: "last_exam",
       label: a.colLastActivity,
-      value: (r) => r.lastExam,
+      value: (r) => r.last_exam,
       filter: "date",
-      render: (r) => (r.lastExam ? fmtDate(r.lastExam) : "-"),
+      render: (r) => (r.last_exam ? fmtDate(r.last_exam) : "-"),
     },
     {
       key: "login",
+      field: "last_login",
       label: a.colLastLogin,
-      value: (r) => data.lastSignIn.get(r.profile.id) ?? null,
+      value: (r) => r.last_login,
       filter: "date",
-      render: (r) => {
-        const at = data.lastSignIn.get(r.profile.id);
-        return <span className="whitespace-nowrap">{at ? fmtDateTime(at) : "-"}</span>;
-      },
+      render: (r) => <span className="whitespace-nowrap">{r.last_login ? fmtDateTime(r.last_login) : "-"}</span>,
     },
     {
       key: "signed",
+      field: "created_at",
       label: a.statsSignedUp,
-      value: (r) => r.profile.created_at,
+      value: (r) => r.created_at,
       filter: "date",
-      render: (r) => fmtDate(r.profile.created_at),
+      render: (r) => fmtDate(r.created_at),
     },
   ];
 
@@ -283,13 +280,13 @@ export default function AdminUsers() {
             >
               {a.cleanupButton(cleanupCount)}
             </button>
-            {segment === "cleanup" && rows.length > 0 && (
+            {segment === "cleanup" && cleanupCount > 0 && (
               <button
                 type="button"
-                onClick={() => setDeleting(rows.map((r) => r.profile.id))}
+                onClick={deleteWholeSegment}
                 className="inline-flex items-center rounded-full bg-[#e5484d] px-3 py-1.5 text-xs font-medium text-[#ffffff] hover:opacity-90"
               >
-                {a.deleteAllShown(rows.length)}
+                {a.deleteAllShown(cleanupCount)}
               </button>
             )}
           </>
@@ -302,56 +299,13 @@ export default function AdminUsers() {
         <DataTable
           selected={picking}
           onSelectedChange={setPicking}
-          rows={rows}
+          source={{ list: "users", args: segment ? { segment } : {}, version }}
           columns={columns}
-          rowKey={(r) => r.profile.id}
+          rowKey={(r) => r.id}
           searchPlaceholder={a.usersSearch}
           emptyText={a.noUserMatch}
           initialSort={{ key: "signed", dir: "desc" }}
-          expanded={({ purchases, results }) => (
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-              <div>
-                <h3 className="text-xs font-semibold tracking-wide text-muted uppercase">{a.purchasesHeading}</h3>
-                {purchases.length === 0 ? (
-                  <p className="mt-2 text-sm text-muted">{a.noPurchases}</p>
-                ) : (
-                  <ul className="mt-2 space-y-1.5 text-sm">
-                    {purchases.map((p) => (
-                      <li key={`${p.certification_id}-${p.created_at}`}>
-                        <span className="font-medium text-ink">{certName(p.certification_id)}</span>
-                        <span className="text-muted">
-                          {" · "}
-                          {a.sourceLabel(p.source)}
-                          {" · "}
-                          {fmtDate(p.created_at)} → {fmtDate(p.expires_at)}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-              <div>
-                <h3 className="text-xs font-semibold tracking-wide text-muted uppercase">{a.examsHeading}</h3>
-                {results.length === 0 ? (
-                  <p className="mt-2 text-sm text-muted">{a.noExams}</p>
-                ) : (
-                  <ul className="mt-2 space-y-1.5 text-sm">
-                    {results.slice(0, 5).map((r) => (
-                      <li key={r.completed_at}>
-                        <span className="font-medium text-ink">{certName(r.certification_id)}</span>
-                        <span className="text-muted">
-                          {" · "}
-                          {r.correct_count}/{r.total_count} (
-                          {r.total_count > 0 ? Math.round((r.correct_count / r.total_count) * 100) : 0}%){" · "}
-                          {fmtDate(r.completed_at)}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            </div>
-          )}
+          expanded={(r) => <UserDetail userId={r.id} certName={certName} />}
         />
       )}
       {deleting && (
@@ -362,10 +316,83 @@ export default function AdminUsers() {
           }}
           onDone={() => {
             setPicking(new Set());
+            setVersion((v) => v + 1);
             reload();
           }}
         />
       )}
     </section>
+  );
+}
+
+type PurchaseLine = { id: string; certification_id: string; source: string; created_at: string; expires_at: string };
+type ExamLine = { id: string; certification_id: string; correct_count: number; total_count: number; completed_at: string };
+
+// Purchases and last exams of one person, read when their row is opened.
+function UserDetail({ userId, certName }: { userId: string; certName: (id: string) => string }) {
+  const { lang } = useLanguage();
+  const a = ADMIN_T[lang];
+  const fmtDate = (iso: string) => new Date(iso).toLocaleDateString(adminLocale(lang));
+  const [lines, setLines] = useState<{ purchases: PurchaseLine[]; results: ExamLine[] } | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    let current = true;
+    Promise.all([
+      loadList<PurchaseLine>("user_purchases", { user: userId }, { sort: "created_at", desc: true, limit: 100 }),
+      loadList<ExamLine>("user_exams", { user: userId }, { sort: "completed_at", desc: true, limit: 5 }),
+    ])
+      .then(([p, e]) => current && setLines({ purchases: p.rows, results: e.rows }))
+      .catch(() => current && setFailed(true));
+    return () => {
+      current = false;
+    };
+  }, [userId]);
+
+  if (!lines) return <p className="text-sm text-muted">{failed ? a.dt.loadError : a.loading}</p>;
+  const { purchases, results } = lines;
+  return (
+    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+      <div>
+        <h3 className="text-xs font-semibold tracking-wide text-muted uppercase">{a.purchasesHeading}</h3>
+        {purchases.length === 0 ? (
+          <p className="mt-2 text-sm text-muted">{a.noPurchases}</p>
+        ) : (
+          <ul className="mt-2 space-y-1.5 text-sm">
+            {purchases.map((p) => (
+              <li key={p.id}>
+                <span className="font-medium text-ink">{certName(p.certification_id)}</span>
+                <span className="text-muted">
+                  {" · "}
+                  {a.sourceLabel(p.source)}
+                  {" · "}
+                  {fmtDate(p.created_at)} → {fmtDate(p.expires_at)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+      <div>
+        <h3 className="text-xs font-semibold tracking-wide text-muted uppercase">{a.examsHeading}</h3>
+        {results.length === 0 ? (
+          <p className="mt-2 text-sm text-muted">{a.noExams}</p>
+        ) : (
+          <ul className="mt-2 space-y-1.5 text-sm">
+            {results.map((r) => (
+              <li key={r.id}>
+                <span className="font-medium text-ink">{certName(r.certification_id)}</span>
+                <span className="text-muted">
+                  {" · "}
+                  {r.correct_count}/{r.total_count} (
+                  {percent(r.total_count > 0 ? Math.round((r.correct_count / r.total_count) * 100) : 0, lang)}){" · "}
+                  {fmtDate(r.completed_at)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
   );
 }

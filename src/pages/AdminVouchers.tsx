@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { ADMIN_T, adminLocale } from "./adminI18n";
 import { Navigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import { isCached, useCached } from "../lib/pageCache";
+import { loadList, loadListIds } from "../lib/adminData";
+import { useCached } from "../lib/pageCache";
 import { supabase } from "../lib/supabase";
 import { listCertifications, type CertificationSummary } from "../lib/quizData";
 import { localize } from "../lib/i18nText";
@@ -19,14 +20,21 @@ interface VoucherRow {
   created_at: string;
   max_redemptions: number;
   access_days: number;
+  kind: "unique" | "shared";
+  status: VoucherStatus;
+  used: number;
+  /** Names of the people who used it, comma-separated. */
+  people: string;
 }
+type VoucherStatus = "available" | "exhausted" | "expired";
 
 const ACCESS_DAY_OPTIONS = [7, 14, 30, 90];
 
 interface RedemptionRow {
-  voucher_id: string;
-  // null once the person's account has been deleted.
-  user_id: string | null;
+  id: string;
+  /** null once the person's account has been deleted. */
+  first_name: string | null;
+  email: string | null;
   redeemed_at: string;
 }
 
@@ -36,12 +44,7 @@ export default function AdminVouchers() {
   const a = ADMIN_T[lang];
 
   const [certs, setCerts] = useCached<CertificationSummary[]>("vouchers:certs", []);
-  const [vouchers, setVouchers] = useCached<VoucherRow[]>("vouchers:rows", []);
-  const [redemptions, setRedemptions] = useCached<RedemptionRow[]>("vouchers:uses", []);
-  const [redeemers, setRedeemers] = useCached<
-    Map<string, { email: string | null; first_name: string | null }>
-  >("vouchers:people", new Map());
-  const [loading, setLoading] = useState(() => !isCached("vouchers:rows"));
+  const [version, setVersion] = useState(0);
 
   const [certificationId, setCertificationId] = useState("");
   const [expiresAt, setExpiresAt] = useState("");
@@ -57,40 +60,13 @@ export default function AdminVouchers() {
   const [deleteNotice, setDeleteNotice] = useState<string | null>(null);
 
   const [redeemersModalVoucher, setRedeemersModalVoucher] = useState<VoucherRow | null>(null);
-  const [redeemerSearch, setRedeemerSearch] = useState("");
 
   async function loadData() {
     if (!supabase) return;
-    const [certList, { data: voucherRows }, { data: redemptionRows }] = await Promise.all([
-      listCertifications(),
-      supabase
-        .from("exam_vouchers")
-        .select("id, code, certification_id, expires_at, created_at, max_redemptions, access_days")
-        .order("created_at", { ascending: false }),
-      supabase.from("exam_voucher_redemptions").select("voucher_id, user_id, redeemed_at"),
-    ]);
+    setVersion((v) => v + 1);
+    const certList = await listCertifications();
     setCerts(certList);
-    setVouchers((voucherRows as VoucherRow[]) ?? []);
-    const redemptionRowsTyped = (redemptionRows as RedemptionRow[]) ?? [];
-    setRedemptions(redemptionRowsTyped);
     if (!certificationId && certList.length > 0) setCertificationId(certList[0].id);
-
-    const redeemerIds = [...new Set(redemptionRowsTyped.flatMap((r) => (r.user_id ? [r.user_id] : [])))];
-    if (redeemerIds.length > 0) {
-      const { data: profileRows } = await supabase
-        .from("profiles")
-        .select("id, email, first_name")
-        .in("id", redeemerIds);
-      setRedeemers(
-        new Map(
-          (profileRows ?? []).map((p) => [
-            p.id as string,
-            { email: p.email as string | null, first_name: p.first_name as string | null },
-          ])
-        )
-      );
-    }
-    setLoading(false);
   }
 
   useEffect(() => {
@@ -136,55 +112,20 @@ export default function AdminVouchers() {
     return cert ? localize(cert.name, lang) : certificationId;
   }
 
-  function redemptionsFor(voucherId: string) {
-    return redemptions.filter((r) => r.voucher_id === voucherId);
-  }
-
-  function usageType(v: VoucherRow): "unique" | "partage" {
-    return v.max_redemptions > 1 ? "partage" : "unique";
-  }
-
-  function usageTypeLabel(v: VoucherRow) {
-    return usageType(v) === "partage" ? a.vouchersShared : a.vouchersUnique;
-  }
-
-  function statusCategory(v: VoucherRow): "disponible" | "epuise" | "expire" {
-    const count = redemptionsFor(v.id).length;
-    if (count >= v.max_redemptions) return "epuise";
-    if (v.expires_at && new Date(v.expires_at) < new Date()) return "expire";
-    return "disponible";
-  }
-
-  function statusLabel(v: VoucherRow) {
-    const count = redemptionsFor(v.id).length;
-    const category = statusCategory(v);
-    if (category === "epuise") return a.vouchersExhaustedCount(count, v.max_redemptions);
-    if (category === "expire") return a.vouchersExpired;
-    return v.max_redemptions > 1
-      ? a.vouchersAvailableCount(count, v.max_redemptions)
-      : a.vouchersAvailable;
-  }
-
-  function redeemerName(r: RedemptionRow) {
-    const p = r.user_id ? redeemers.get(r.user_id) : undefined;
-    return p?.first_name ?? p?.email ?? r.user_id ?? "-";
-  }
-
-  // Plain text used for filtering only - the table cell itself renders a
-  // count badge instead of this once redemptions are more than a couple of
-  // names, since a shared voucher (max_redemptions in the hundreds) turned
-  // this into one unreadable comma-separated blob spanning the whole row.
-  function redeemerLabel(v: VoucherRow) {
-    const rows = redemptionsFor(v.id);
-    if (rows.length === 0) return "-";
-    return rows.map(redeemerName).join(", ");
-  }
-
   // Only a voucher that can no longer be used may go: fully used or expired.
   // The database function applies the same rule, so this is only for the UI.
-  const deletableIds = vouchers
-    .filter((v) => picking.has(v.id) && statusCategory(v) !== "disponible")
-    .map((v) => v.id);
+  const [deletableIds, setDeletableIds] = useState<string[]>([]);
+  const pickedKey = [...picking].join();
+  useEffect(() => {
+    if (!pickedKey) return setDeletableIds([]);
+    let current = true;
+    loadListIds("vouchers", { ids: pickedKey.split(",") }, { choices: { status: ["exhausted", "expired"] } })
+      .then((ids) => current && setDeletableIds(ids))
+      .catch(() => current && setDeletableIds([]));
+    return () => {
+      current = false;
+    };
+  }, [pickedKey, version]);
 
   async function handleDelete() {
     if (!supabase || deletableIds.length === 0) return;
@@ -202,12 +143,14 @@ export default function AdminVouchers() {
     loadData();
   }
 
-  const categoryLabel = {
-    disponible: a.vouchersAvailable,
-    epuise: a.vouchersExhausted,
-    expire: a.vouchersExpired,
-  };
-  const categoryTone = { disponible: "green", epuise: "muted", expire: "amber" } as const;
+  const statusName = { available: a.vouchersAvailable, exhausted: a.vouchersExhausted, expired: a.vouchersExpired };
+  const statusTone = { available: "green", exhausted: "muted", expired: "amber" } as const;
+  const kindName = { unique: a.vouchersUnique, shared: a.vouchersShared };
+  function statusDetail(v: VoucherRow) {
+    if (v.status === "exhausted") return a.vouchersExhaustedCount(v.used, v.max_redemptions);
+    if (v.status === "available" && v.max_redemptions > 1) return a.vouchersAvailableCount(v.used, v.max_redemptions);
+    return statusName[v.status];
+  }
 
   const columns: Column<VoucherRow>[] = [
     {
@@ -216,11 +159,12 @@ export default function AdminVouchers() {
       value: (v) => v.code,
       render: (v) => <span className="font-mono">{v.code}</span>,
     },
-    { key: "cert", label: a.certification, value: (v) => certName(v.certification_id), filter: "options" },
-    { key: "type", label: a.vouchersType, value: (v) => usageTypeLabel(v), filter: "options" },
-    { key: "access", label: a.vouchersAccessDays, value: (v) => a.vouchersDays(v.access_days ?? 30), filter: "options" },
+    { key: "cert", field: "certification_id", label: a.certification, value: (v) => certName(v.certification_id), labelOf: certName, filter: "options" },
+    { key: "type", field: "kind", label: a.vouchersType, value: (v) => kindName[v.kind], labelOf: (k) => kindName[k as VoucherRow["kind"]], filter: "options" },
+    { key: "access", field: "access_days", label: a.vouchersAccessDays, value: (v) => a.vouchersDays(v.access_days), labelOf: (n) => a.vouchersDays(Number(n)), filter: "options" },
     {
       key: "created",
+      field: "created_at",
       label: a.vouchersCreatedAt,
       value: (v) => v.created_at,
       filter: "date",
@@ -229,28 +173,27 @@ export default function AdminVouchers() {
     {
       key: "status",
       label: a.vouchersStatus,
-      value: (v) => categoryLabel[statusCategory(v)],
+      value: (v) => statusName[v.status],
+      labelOf: (s) => statusName[s as VoucherStatus],
       filter: "options",
-      render: (v) => <Badge tone={categoryTone[statusCategory(v)]}>{statusLabel(v)}</Badge>,
+      render: (v) => <Badge tone={statusTone[v.status]}>{statusDetail(v)}</Badge>,
     },
     {
       key: "redeemers",
+      field: "people",
       label: a.vouchersRedeemedBy,
-      value: (v) => redeemerLabel(v),
+      value: (v) => v.people || "-",
       render: (v) => {
-        const rows = redemptionsFor(v.id);
-        if (rows.length === 0) return "-";
-        if (rows.length <= 3) return <span className="line-clamp-2 max-w-[16rem]">{rows.map(redeemerName).join(", ")}</span>;
+        if (v.used === 0) return "-";
+        // A shared code can have hundreds of people: a count that opens the list.
+        if (v.used <= 3) return <span className="line-clamp-2 max-w-[16rem]">{v.people}</span>;
         return (
           <button
             type="button"
-            onClick={() => {
-              setRedeemerSearch("");
-              setRedeemersModalVoucher(v);
-            }}
+            onClick={() => setRedeemersModalVoucher(v)}
             className="inline-flex items-center gap-1.5 rounded-full border border-teal/30 bg-teal/[0.06] px-3 py-1 text-xs font-medium text-teal-dark transition hover:bg-teal/10"
           >
-            {a.vouchersPeople(rows.length)}
+            {a.vouchersPeople(v.used)}
           </button>
         );
       },
@@ -368,23 +311,19 @@ export default function AdminVouchers() {
         </div>
       )}
 
-      {loading ? (
-        <p className="mt-6 text-sm text-muted">{a.loading}</p>
-      ) : (
-        <DataTable
+      <DataTable
           selected={picking}
           onSelectedChange={(next) => {
             setDeleteNotice(null);
             setPicking(next);
           }}
-          rows={vouchers}
+          source={{ list: "vouchers", version }}
           columns={columns}
           rowKey={(v) => v.id}
           searchPlaceholder={a.vouchersFilter}
-          emptyText={vouchers.length === 0 ? a.vouchersNone : a.vouchersNoMatch}
+          emptyText={a.vouchersNoMatch}
           initialSort={{ key: "created", dir: "desc" }}
         />
-      )}
 
       {confirmingDelete && (
         <div
@@ -425,73 +364,83 @@ export default function AdminVouchers() {
       )}
 
       {redeemersModalVoucher && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 px-6"
-          onClick={() => setRedeemersModalVoucher(null)}
-        >
-          <div
-            className="max-h-[80vh] w-full max-w-md overflow-hidden rounded-2xl border border-black/8 bg-white shadow-xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between border-b border-black/8 px-5 py-4">
-              <div>
-                <p className="font-mono text-sm font-semibold text-ink">
-                  {redeemersModalVoucher.code}
-                </p>
-                <p className="text-xs text-muted">
-                  {redemptionsFor(redeemersModalVoucher.id).length} personnes ·{" "}
-                  {certName(redeemersModalVoucher.certification_id)}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setRedeemersModalVoucher(null)}
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-black/10 text-ink transition hover:bg-black/[0.03]"
-              >
-                ✕
-              </button>
-            </div>
-            <div className="border-b border-black/8 px-5 py-3">
-              <input
-                type="text"
-                value={redeemerSearch}
-                onChange={(e) => setRedeemerSearch(e.target.value)}
-                placeholder={a.vouchersSearchPerson}
-                className="w-full rounded-lg border border-black/10 px-3 py-2 text-sm"
-              />
-            </div>
-            <div className="max-h-[50vh] overflow-y-auto">
-              {redemptionsFor(redeemersModalVoucher.id)
-                .filter((r) => {
-                  if (!redeemerSearch) return true;
-                  const p = r.user_id ? redeemers.get(r.user_id) : undefined;
-                  const haystack = `${p?.first_name ?? ""} ${p?.email ?? ""}`.toLowerCase();
-                  return haystack.includes(redeemerSearch.toLowerCase());
-                })
-                .sort((a, b) => a.redeemed_at.localeCompare(b.redeemed_at))
-                .map((r) => {
-                  const p = r.user_id ? redeemers.get(r.user_id) : undefined;
-                  return (
-                    <div
-                      key={r.user_id ?? r.redeemed_at}
-                      className="flex items-center justify-between gap-3 border-b border-black/5 px-5 py-2.5 text-sm last:border-0"
-                    >
-                      <div className="min-w-0">
-                        <p className="truncate font-medium text-ink">
-                          {p?.first_name ?? "(sans nom)"}
-                        </p>
-                        {p?.email && <p className="truncate text-xs text-muted">{p.email}</p>}
-                      </div>
-                      <span className="shrink-0 text-xs text-muted">
-                        {new Date(r.redeemed_at).toLocaleDateString(adminLocale(lang))}
-                      </span>
-                    </div>
-                  );
-                })}
-            </div>
-          </div>
-        </div>
+        <VoucherPeople
+          voucher={redeemersModalVoucher}
+          cert={certName(redeemersModalVoucher.certification_id)}
+          onClose={() => setRedeemersModalVoucher(null)}
+        />
       )}
     </section>
+  );
+}
+
+// Who used a shared code: searched by the database, 200 names at most on screen.
+function VoucherPeople({ voucher, cert, onClose }: { voucher: VoucherRow; cert: string; onClose: () => void }) {
+  const { lang } = useLanguage();
+  const a = ADMIN_T[lang];
+  const [search, setSearch] = useState("");
+  const [people, setPeople] = useState<RedemptionRow[] | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    let current = true;
+    const timer = setTimeout(() => {
+      loadList<RedemptionRow>("voucher_people", { voucher: voucher.id }, { search, search_in: ["first_name", "email"], sort: "redeemed_at", limit: 200 })
+        .then(({ rows }) => current && setPeople(rows))
+        .catch(() => current && setFailed(true));
+    }, search ? 250 : 0);
+    return () => {
+      current = false;
+      clearTimeout(timer);
+    };
+  }, [voucher.id, search]);
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 px-6" onClick={onClose}>
+      <div
+        role="dialog"
+        aria-modal="true"
+        className="max-h-[80vh] w-full max-w-md overflow-hidden rounded-2xl border border-black/8 bg-white shadow-xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center justify-between border-b border-black/8 px-5 py-4">
+          <div>
+            <p className="font-mono text-sm font-semibold text-ink">{voucher.code}</p>
+            <p className="text-xs text-muted">
+              {a.vouchersPeople(voucher.used)} · {cert}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={a.del.close}
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-black/10 text-ink transition hover:bg-black/[0.03]"
+          >
+            ✕
+          </button>
+        </div>
+        <div className="border-b border-black/8 px-5 py-3">
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder={a.vouchersSearchPerson}
+            className="w-full rounded-lg border border-black/10 px-3 py-2 text-sm"
+          />
+        </div>
+        <div className="max-h-[50vh] overflow-y-auto">
+          {!people && <p className="px-5 py-3 text-sm text-muted">{failed ? a.dt.loadError : a.loading}</p>}
+          {people?.map((p) => (
+            <div key={p.id} className="flex items-center justify-between gap-3 border-b border-black/5 px-5 py-2.5 text-sm last:border-0">
+              <div className="min-w-0">
+                <p className="truncate font-medium text-ink">{p.first_name ?? "-"}</p>
+                {p.email && <p className="truncate text-xs text-muted">{p.email}</p>}
+              </div>
+              <span className="shrink-0 text-xs text-muted">{new Date(p.redeemed_at).toLocaleDateString(adminLocale(lang))}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
   );
 }

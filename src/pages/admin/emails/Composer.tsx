@@ -1,12 +1,16 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
+import { useAuth } from "../../../context/AuthContext";
 import { useLanguage } from "../../../i18n";
+import { loadList, loadListIds, personLabel, usePeople, type Person } from "../../../lib/adminData";
 import { supabase } from "../../../lib/supabase";
+import { ADMIN_T } from "../../adminI18n";
 import { EMAIL_T, SEGMENT_IDS, type SegmentId } from "../../adminEmailsI18n";
-import { useAdminContext } from "../useAdminContext";
 import EmailPreview from "./EmailPreview";
 import { toParagraphs, type EmailTemplate } from "./types";
 
 const fieldClass = "w-full rounded-lg border border-black/12 bg-white px-3 py-2 text-sm text-ink";
+/** Recipients listed on screen; everyone gets the e-mail, shown or not. */
+const MEMBERS_SHOWN = 200;
 const labelClass = "mb-1.5 block text-xs font-bold text-muted";
 
 type Lang = "fr" | "en";
@@ -32,14 +36,14 @@ export default function Composer({
   const { lang } = useLanguage();
   const t = EMAIL_T[lang];
   const c = t.composer;
-  const { data } = useAdminContext();
+  const { profile } = useAuth();
 
   const [type, setType] = useState<"service" | "promotion">("service");
   const [segment, setSegment] = useState<SegmentId>(initial?.ids?.length ? "selection" : (initial?.segment ?? "dormant"));
   const [ids, setIds] = useState<string[]>(initial?.ids ?? []);
   const [language, setLanguage] = useState<"" | Lang>("");
   const [showMembers, setShowMembers] = useState(false);
-  const [members, setMembers] = useState<string[] | null>(null);
+  const [members, setMembers] = useState<Person[] | null>(null);
   const [search, setSearch] = useState("");
   // Content, one version per language (French is required, English optional).
   const [tab, setTab] = useState<Lang>("fr");
@@ -77,22 +81,33 @@ export default function Composer({
   useEffect(() => {
     if (!supabase || !showMembers || segment === "selection") return;
     setMembers(null);
-    supabase
-      .rpc("admin_email_segment_members", { p_segment: segment, p_ids: ids, p_type: type, p_language: language || null })
-      .then(({ data: res, error }) => setMembers(error ? [] : ((res as { user_id: string }[]) ?? []).map((r) => r.user_id)));
-  }, [showMembers, segment, type, ids, language]);
+    let current = true;
+    loadList<Person>("recipients", { segment, type, language: language || null }, { sort: "first_name", limit: MEMBERS_SHOWN })
+      .then(({ rows }) => current && setMembers(rows))
+      .catch(() => current && setMembers([]));
+    return () => {
+      current = false;
+    };
+  }, [showMembers, segment, type, language]);
 
-  const matches = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    if (!q) return [];
-    return data.profiles
-      .filter((p) => !ids.includes(p.id) && `${p.first_name ?? ""} ${p.email ?? ""}`.toLowerCase().includes(q))
-      .slice(0, 8);
-  }, [data.profiles, search, ids]);
-  const nameOf = (id: string) => {
-    const p = data.profiles.find((x) => x.id === id);
-    return p?.first_name ? `${p.first_name} (${p.email})` : (p?.email ?? id);
-  };
+  // Looked up by the database, on the name or the e-mail.
+  const [found, setFound] = useState<Person[]>([]);
+  useEffect(() => {
+    if (!supabase || !search.trim()) return setFound([]);
+    let current = true;
+    const timer = setTimeout(() => {
+      loadList<Person>("people", {}, { search, search_in: ["first_name", "email"], sort: "first_name", limit: 8 + ids.length })
+        .then(({ rows }) => current && setFound(rows))
+        .catch(() => current && setFound([]));
+    }, 250);
+    return () => {
+      current = false;
+      clearTimeout(timer);
+    };
+  }, [search, ids]);
+  const matches = found.filter((p) => !ids.includes(p.id)).slice(0, 8);
+  const people = usePeople(ids);
+  const nameOf = (id: string) => personLabel(people.get(id), id);
 
   const ready =
     content.fr.subject.trim() !== "" &&
@@ -178,8 +193,8 @@ export default function Composer({
     </button>
   );
 
-  const adminName = data.profiles.find((p) => p.id === data.adminUserId)?.first_name;
-  const preview = toParagraphs(cur.message.split("{prenom}").join(adminName ?? "Prénom"));
+  const sampleName = profile?.first_name ?? (tab === "fr" ? "Prénom" : "First name");
+  const preview = toParagraphs(cur.message.split("{prenom}").join(sampleName));
   const englishRecipients = count?.en ?? 0;
 
   return (
@@ -234,26 +249,30 @@ export default function Composer({
                 <ul className="max-h-56 overflow-y-auto">
                   {members === null && <li className="px-3 py-2 text-sm text-muted">{t.loading}</li>}
                   {members?.length === 0 && <li className="px-3 py-2 text-sm text-muted">{c.noRecipients}</li>}
-                  {members?.map((id) => {
-                    const p = data.profiles.find((x) => x.id === id);
-                    return (
-                      <li key={id} className="flex items-baseline justify-between gap-3 border-b border-black/5 px-3 py-1.5 text-sm last:border-0">
-                        <span className="font-medium text-ink">
-                          {p?.first_name ?? "-"}
-                          <span className="ml-2 text-[11px] font-normal text-muted uppercase">{p?.language ?? "fr"}</span>
-                        </span>
-                        <span className="truncate text-xs text-muted">{p?.email}</span>
-                      </li>
-                    );
-                  })}
+                  {members?.map((p) => (
+                    <li key={p.id} className="flex items-baseline justify-between gap-3 border-b border-black/5 px-3 py-1.5 text-sm last:border-0">
+                      <span className="font-medium text-ink">
+                        {p.first_name ?? "-"}
+                        <span className="ml-2 text-[11px] font-normal text-muted uppercase">{p.language ?? "fr"}</span>
+                      </span>
+                      <span className="truncate text-xs text-muted">{p.email}</span>
+                    </li>
+                  ))}
+                  {members && count.recipients > members.length && (
+                    <li className="px-3 py-2 text-xs text-muted">+ {count.recipients - members.length}</li>
+                  )}
                 </ul>
                 {members && members.length > 0 && (
                   <div className="border-t border-black/8 px-3 py-2">
                     <button
                       type="button"
-                      onClick={() => {
-                        setIds(members);
-                        setSegment("selection");
+                      onClick={async () => {
+                        try {
+                          setIds(await loadListIds("recipients", { segment, type, language: language || null }));
+                          setSegment("selection");
+                        } catch {
+                          setFeedback({ ok: false, text: ADMIN_T[lang].dt.loadError });
+                        }
                       }}
                       className="text-sm font-semibold text-teal-dark hover:underline"
                     >
@@ -284,7 +303,7 @@ export default function Composer({
                     type="button"
                     onClick={() => setIds(ids.filter((x) => x !== id))}
                     className="flex h-5 w-5 items-center justify-center rounded-full bg-black/8 hover:bg-black/15"
-                    aria-label="Remove"
+                    aria-label={lang === "fr" ? "Retirer" : "Remove"}
                   >
                     ×
                   </button>
@@ -417,7 +436,7 @@ export default function Composer({
           {c.previewTitle} · {tab === "fr" ? c.tabFrench : c.tabEnglish}
         </p>
         <EmailPreview
-          firstName={adminName ?? "Prénom"}
+          firstName={sampleName}
           paragraphs={preview}
           ctaLabel={cur.cta.trim() || undefined}
           promotion={type === "promotion"}

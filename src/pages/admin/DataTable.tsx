@@ -1,6 +1,8 @@
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useLanguage } from "../../i18n";
+import { loadList, loadListIds, type ListPage, type ListQuery } from "../../lib/adminData";
+import { readCache, writeCache } from "../../lib/pageCache";
 import { ADMIN_T, adminLocale } from "../adminI18n";
 import { IconFilter, IconSearch, IconSort } from "./AdminIcons";
 
@@ -14,7 +16,24 @@ export interface Column<T> {
   // a text search. "date": from/until range; `value` must return an ISO date.
   filter?: "options" | "date";
   align?: "right";
+  // Tables served by the database (`source`): the field behind the column when
+  // it isn't `key`, the text shown for a stored code, and other fields the
+  // search box also looks into.
+  field?: string;
+  labelOf?: (code: string) => string;
+  also?: string[];
 }
+
+/** A table kept in the database, one page at a time: see admin_list(). */
+export interface ListSource {
+  list: string;
+  args?: Record<string, unknown>;
+  /** Change it to read the table again (after a deletion, for instance). */
+  version?: number;
+}
+
+const NO_ROWS: never[] = [];
+const fieldOf = (c: { key: string; field?: string }) => c.field ?? c.key;
 
 type Range = { from: string; to: string };
 type Sort = { key: string; dir: "asc" | "desc" } | null;
@@ -33,8 +52,11 @@ const keyOf = (v: unknown) => (v == null || v === "" ? EMPTY : String(v));
 // Admin data table modelled on the Wonjo back-office one: a search box with a
 // live "shown / total" counter, a sort + filter menu on every column header,
 // removable chips for active filters, and a numbered pager (10 rows a page).
+// Give it `rows` for a short list, or a `source` for a table that grows: the
+// database then searches, filters, sorts and counts, and sends one page.
 export default function DataTable<T>({
-  rows,
+  rows: givenRows,
+  source,
   columns,
   rowKey,
   title,
@@ -48,7 +70,8 @@ export default function DataTable<T>({
   onSelectedChange,
   onRowClick,
 }: {
-  rows: T[];
+  rows?: T[];
+  source?: ListSource;
   columns: Column<T>[];
   rowKey: (row: T) => string;
   title?: ReactNode;
@@ -69,6 +92,7 @@ export default function DataTable<T>({
   const { lang } = useLanguage();
   const d = ADMIN_T[lang].dt;
   const locale = adminLocale(lang);
+  const rows = givenRows ?? (NO_ROWS as T[]);
 
   const [search, setSearch] = useState("");
   const [texts, setTexts] = useState<Record<string, string>>({});
@@ -135,12 +159,19 @@ export default function DataTable<T>({
     return out;
   }, [rows, columns, search, texts, choices, ranges, sort, locale]);
 
-  // Back to page 1 whenever what is displayed changes.
-  useEffect(() => setPage(0), [search, texts, choices, ranges, sort, rows]);
+  const remote = useRemote<T>(source, columns, { search, texts, choices, ranges, sort, page, pageSize });
 
-  const pageCount = Math.max(1, Math.ceil(visible.length / pageSize));
+  // Back to page 1 whenever what is displayed changes.
+  useEffect(() => setPage(0), [search, texts, choices, ranges, sort, rows, remote.tableKey]);
+
+  const total = source ? (remote.data?.total ?? 0) : visible.length;
+  const pageCount = Math.max(1, Math.ceil(total / pageSize));
   const current = Math.min(page, pageCount - 1);
-  const pageRows = visible.slice(current * pageSize, (current + 1) * pageSize);
+  const pageRows = source ? (remote.data?.rows ?? []) : visible.slice(current * pageSize, (current + 1) * pageSize);
+  // The last page emptied by a deletion: step back to one that has rows.
+  useEffect(() => {
+    if (source && remote.data && page > pageCount - 1) setPage(pageCount - 1);
+  }, [source, remote.data, page, pageCount]);
 
   const fmt = (iso: string) => new Date(iso).toLocaleDateString(locale);
   const rangeLabel = (r: Range) =>
@@ -153,8 +184,12 @@ export default function DataTable<T>({
   const menuCol = menu ? columns.find((c) => c.key === menu.key) : undefined;
   const clickable = Boolean(expanded) || Boolean(onRowClick);
   const selectable = Boolean(selected && onSelectedChange);
-  const visibleKeys = visible.map(rowKey);
-  const allSelected = selectable && visibleKeys.length > 0 && visibleKeys.every((k) => selected!.has(k));
+  // Every row found, not only this page. From the database, these ids are only
+  // read when the header box is ticked.
+  const shownKeys = pageRows.map(rowKey);
+  const visibleKeys = !source ? visible.map(rowKey) : (remote.ids ?? shownKeys);
+  const allSelected =
+    selectable && visibleKeys.length > 0 && visibleKeys.length >= total && visibleKeys.every((k) => selected!.has(k));
   const someSelected = selectable && !allSelected && visibleKeys.some((k) => selected!.has(k));
   const toggleRowSelection = (k: string) => {
     const next = new Set(selected);
@@ -162,13 +197,19 @@ export default function DataTable<T>({
     else next.add(k);
     onSelectedChange!(next);
   };
-  const toggleAll = () => {
+  const toggleAll = async () => {
+    const keys = source ? await remote.loadIds() : visibleKeys;
+    if (!keys) return;
     const next = new Set(selected);
-    if (allSelected) visibleKeys.forEach((k) => next.delete(k));
-    else visibleKeys.forEach((k) => next.add(k));
+    if (keys.every((k) => next.has(k))) keys.forEach((k) => next.delete(k));
+    else keys.forEach((k) => next.add(k));
     onSelectedChange!(next);
   };
   const colCount = columns.length + (selectable ? 1 : 0);
+
+  const waiting = remote.stale ? "pointer-events-none opacity-60 transition-opacity" : "";
+  const emptyMessage =
+    source && remote.error ? d.loadError : source && !remote.data ? ADMIN_T[lang].loading : (emptyText ?? d.empty);
 
   const displayChoice = (v: string) => (v === EMPTY ? d.emptyValue : v);
 
@@ -189,7 +230,7 @@ export default function DataTable<T>({
             className="h-10 w-full rounded-lg border border-black/12 bg-white pr-3 pl-9 text-sm shadow-sm"
           />
         </div>
-        <span className="text-xs text-muted">{d.count(visible.length, rows.length)}</span>
+        <span className="text-xs text-muted">{d.count(total, source ? (remote.data?.all ?? 0) : rows.length)}</span>
       </div>
 
       {hasChips && (
@@ -246,7 +287,7 @@ export default function DataTable<T>({
               if (el) el.indeterminate = someSelected;
             }}
             onChange={toggleAll}
-            aria-label="Select all"
+            aria-label={d.checkAll}
             className="mr-1 h-5 w-5 shrink-0 accent-teal"
           />
         )}
@@ -280,9 +321,9 @@ export default function DataTable<T>({
           })}
       </div>
 
-      <ul className="md:hidden">
+      <ul className={`md:hidden ${waiting}`}>
         {pageRows.length === 0 ? (
-          <li className="px-4 py-8 text-center text-xs text-muted">{emptyText ?? d.empty}</li>
+          <li className="px-4 py-8 text-center text-xs text-muted">{emptyMessage}</li>
         ) : (
           pageRows.map((row) => {
             const k = rowKey(row);
@@ -299,7 +340,7 @@ export default function DataTable<T>({
                       checked={selected!.has(k)}
                       onClick={(e) => e.stopPropagation()}
                       onChange={() => toggleRowSelection(k)}
-                      aria-label="Select"
+                      aria-label={lang === "fr" ? "Sélectionner" : "Select"}
                       className="mt-0.5 h-5 w-5 shrink-0 accent-teal"
                     />
                   )}
@@ -340,7 +381,7 @@ export default function DataTable<T>({
                       if (el) el.indeterminate = someSelected;
                     }}
                     onChange={toggleAll}
-                    aria-label="Select all"
+                    aria-label={d.checkAll}
                     className="h-4 w-4 accent-teal"
                   />
                 </th>
@@ -383,11 +424,11 @@ export default function DataTable<T>({
               })}
             </tr>
           </thead>
-          <tbody>
+          <tbody className={waiting}>
             {pageRows.length === 0 ? (
               <tr>
                 <td colSpan={colCount} className="px-4 py-8 text-center text-muted">
-                  {emptyText ?? d.empty}
+                  {emptyMessage}
                 </td>
               </tr>
             ) : (
@@ -410,7 +451,7 @@ export default function DataTable<T>({
                             type="checkbox"
                             checked={selected!.has(k)}
                             onChange={() => toggleRowSelection(k)}
-                            aria-label="Select"
+                            aria-label={lang === "fr" ? "Sélectionner" : "Select"}
                             className="h-4 w-4 accent-teal"
                           />
                         </td>
@@ -443,7 +484,7 @@ export default function DataTable<T>({
 
       {pageCount > 1 && (
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-black/8 px-4 py-3 text-xs text-muted">
-          <span>{d.range(current * pageSize + 1, Math.min((current + 1) * pageSize, visible.length), visible.length)}</span>
+          <span>{d.range(current * pageSize + 1, Math.min((current + 1) * pageSize, total), total)}</span>
           <div className="flex flex-wrap items-center gap-1">
             <PageButton disabled={current === 0} onClick={() => setPage(current - 1)}>
               ‹ {ADMIN_T[lang].previous}
@@ -470,8 +511,8 @@ export default function DataTable<T>({
           anchor={menu.anchor}
           label={menuCol.label}
           mode={menuCol.filter ?? "text"}
-          numeric={rows.some((r) => typeof menuCol.value!(r) === "number")}
-          values={rows.map((r) => keyOf(menuCol.value!(r)))}
+          numeric={(source ? pageRows : rows).some((r) => typeof menuCol.value!(r) === "number")}
+          modalities={source ? remote.modalities(menuCol) : countValues(rows.map((r) => keyOf(menuCol.value!(r))))}
           chosen={choices[menu.key] ?? []}
           text={texts[menu.key] ?? ""}
           range={ranges[menu.key] ?? { from: "", to: "" }}
@@ -485,6 +526,141 @@ export default function DataTable<T>({
       )}
     </div>
   );
+}
+
+// Distinct values with their count, in alphabetical order.
+function countValues(values: string[], weights?: number[]): [string, number][] {
+  const counts = new Map<string, number>();
+  values.forEach((v, i) => counts.set(v, (counts.get(v) ?? 0) + (weights?.[i] ?? 1)));
+  return [...counts.entries()].sort((x, y) => x[0].localeCompare(y[0], undefined, { numeric: true }));
+}
+
+/** Rows of a table the database searches, filters, sorts and cuts into pages. */
+function useRemote<T>(
+  source: ListSource | undefined,
+  columns: Column<T>[],
+  view: {
+    search: string;
+    texts: Record<string, string>;
+    choices: Record<string, string[]>;
+    ranges: Record<string, Range>;
+    sort: Sort;
+    page: number;
+    pageSize: number;
+  }
+) {
+  const list = source?.list ?? "";
+  const argsKey = JSON.stringify(source?.args ?? {});
+  const tableKey = `list:${list}:${argsKey}:${source?.version ?? 0}`;
+  const cacheKey = `list:${list}:${argsKey}`;
+  const [data, setData] = useState<ListPage<T> | undefined>(() => readCache<ListPage<T>>(cacheKey));
+  const [error, setError] = useState(false);
+  const [loadedKey, setLoadedKey] = useState("");
+  const [found, setFound] = useState<{ key: string; ids: string[] } | null>(null);
+
+  // What is stored is a code, what is filtered and searched is its label.
+  const labelled = (c: Column<T>) =>
+    (data?.facets[fieldOf(c)] ?? []).map(({ v, n }) => ({ code: v, n, label: v === "" ? EMPTY : keyOf(c.labelOf ? c.labelOf(v) : v) }));
+  const codesMatching = (c: Column<T>, test: (label: string) => boolean) => labelled(c).filter((f) => test(f.label)).map((f) => f.code);
+  const isCoded = (c: Column<T>) => Boolean(c.labelOf) || c.filter === "options";
+
+  const q = normalise(view.search.trim());
+  const valued = columns.filter((c) => c.value);
+  const filter: ListQuery = {};
+  if (q) {
+    filter.search = view.search.trim();
+    filter.search_in = valued.flatMap((c) => [...(isCoded(c) ? [] : [fieldOf(c)]), ...(c.also ?? [])]);
+    filter.search_codes = {};
+    for (const c of valued.filter(isCoded)) {
+      const codes = codesMatching(c, (label) => label !== EMPTY && normalise(label).includes(q));
+      filter.search_codes[fieldOf(c)] = [...(filter.search_codes[fieldOf(c)] ?? []), ...codes];
+    }
+  }
+  const choose = (c: Column<T>, codes: string[]) => {
+    const before = filter.choices?.[fieldOf(c)];
+    filter.choices = { ...filter.choices, [fieldOf(c)]: before ? before.filter((v) => codes.includes(v)) : codes };
+  };
+  for (const c of valued) {
+    const text = (view.texts[c.key] ?? "").trim();
+    if (text && isCoded(c)) choose(c, codesMatching(c, (label) => normalise(label).includes(normalise(text))));
+    else if (text) filter.texts = { ...filter.texts, [fieldOf(c)]: text };
+    const picked = view.choices[c.key] ?? [];
+    if (picked.length > 0) choose(c, codesMatching(c, (label) => picked.includes(label)));
+    const r = view.ranges[c.key];
+    if (r && (r.from || r.to)) {
+      filter.ranges = {
+        ...filter.ranges,
+        [fieldOf(c)]: {
+          from: r.from ? new Date(r.from).toISOString() : undefined,
+          to: r.to ? new Date(new Date(r.to).getTime() + 86399999).toISOString() : undefined,
+        },
+      };
+    }
+  }
+  const filterKey = JSON.stringify(filter);
+  const sorted = view.sort && columns.find((c) => c.key === view.sort!.key);
+  const queryKey = JSON.stringify({
+    ...filter,
+    sort: sorted ? fieldOf(sorted) : undefined,
+    desc: view.sort?.dir === "desc",
+    limit: view.pageSize,
+    offset: view.page * view.pageSize,
+    facets: [...new Set(valued.filter(isCoded).map(fieldOf))],
+  } satisfies ListQuery);
+
+  const lastFilter = useRef(filterKey);
+  useEffect(() => {
+    if (!list) return;
+    let current = true;
+    // Typing: wait for a pause. Anything else: at once.
+    const typing = lastFilter.current !== filterKey;
+    lastFilter.current = filterKey;
+    const timer = setTimeout(
+      () => {
+        loadList<T>(list, JSON.parse(argsKey), JSON.parse(queryKey))
+          .then((page) => {
+            if (!current) return;
+            setData(page);
+            setLoadedKey(tableKey + queryKey);
+            setError(false);
+            // Shown at once next time this page is opened.
+            if (filterKey === "{}" && view.page === 0) writeCache(cacheKey, page);
+          })
+          .catch(() => {
+            if (!current) return;
+            setData(undefined);
+            setError(true);
+          });
+      },
+      typing ? 250 : 0
+    );
+    return () => {
+      current = false;
+      clearTimeout(timer);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the keys hold everything
+  }, [tableKey, queryKey]);
+
+  const foundKey = `${tableKey}:${filterKey}`;
+  return {
+    data,
+    error,
+    tableKey,
+    /** The rows on screen answer an earlier question: not to be ticked. */
+    stale: Boolean(list) && !error && loadedKey !== tableKey + queryKey,
+    ids: found?.key === foundKey ? found.ids : null,
+    async loadIds() {
+      try {
+        const ids = await loadListIds(list, JSON.parse(argsKey), filter);
+        setFound({ key: foundKey, ids });
+        return ids;
+      } catch {
+        setError(true);
+        return null;
+      }
+    },
+    modalities: (c: Column<T>) => countValues(labelled(c).map((f) => f.label), labelled(c).map((f) => f.n)),
+  };
 }
 
 function Chip({
@@ -547,7 +723,7 @@ function ColumnMenu({
   label,
   mode,
   numeric,
-  values,
+  modalities,
   chosen,
   text,
   range,
@@ -562,7 +738,7 @@ function ColumnMenu({
   label: string;
   mode: "options" | "date" | "text";
   numeric: boolean;
-  values: string[];
+  modalities: [string, number][];
   chosen: string[];
   text: string;
   range: Range;
@@ -577,12 +753,6 @@ function ColumnMenu({
   const d = ADMIN_T[lang].dt;
   const ref = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
-
-  const modalities = useMemo(() => {
-    const counts = new Map<string, number>();
-    values.forEach((v) => counts.set(v, (counts.get(v) ?? 0) + 1));
-    return [...counts.entries()].sort((x, y) => x[0].localeCompare(y[0], undefined, { numeric: true }));
-  }, [values]);
 
   useLayoutEffect(() => {
     function place() {

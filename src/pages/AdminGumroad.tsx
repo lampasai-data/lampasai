@@ -10,7 +10,6 @@ import Badge, { type BadgeTone } from "./admin/Badge";
 import DataTable, { type Column } from "./admin/DataTable";
 
 const STALE_HOURS = 24;
-const LOGS_FETCH_LIMIT = 500;
 
 interface PendingPurchase {
   id: string;
@@ -23,37 +22,14 @@ interface PendingPurchase {
   created_at: string;
 }
 
+/** "result" is "duplicate" for a sale received twice: harmless, the access already exists. */
 interface WebhookLog {
   id: string;
   received_at: string;
   verification_result: string;
-  match_result: string;
+  result: string;
   gumroad_sale_id: string | null;
   error_message: string | null;
-}
-
-// The reconcile sweep (cron every 6h, or the admin "reconcile now" button)
-// logs a row every time it runs, even when it finds nothing to do - a
-// heartbeat proving the safety net is alive, not something the admin needs
-// to see. Only genuine Gumroad webhook events and reconcile runs that
-// actually did something (processed/skipped a sale, or errored) are worth
-// showing here.
-function isNoiseHeartbeat(log: WebhookLog): boolean {
-  const isReconcileRun =
-    log.verification_result === "reconcile" || log.verification_result === "reconcile-admin";
-  // Also hides the older rows written before sweeps stopped logging "found nothing new".
-  return isReconcileRun && /^processed:0,skipped:\d+$/.test(log.match_result) && !log.error_message;
-}
-
-// Postgres reports a second insert of an already-recorded sale as a raw
-// unique-constraint error. That's harmless (the access already exists), so
-// show it as a neutral note instead of a red error. Also covers older log
-// rows written before the backend started tagging these as "duplicate".
-function isDuplicateLog(log: WebhookLog): boolean {
-  return (
-    log.match_result === "duplicate" ||
-    Boolean(log.error_message?.includes("certification_purchases_gumroad_sale_id_key"))
-  );
 }
 
 // Badge colour for a webhook outcome: green = access granted, amber =
@@ -71,8 +47,8 @@ export default function AdminGumroad() {
   const { lang } = useLanguage();
   const a = ADMIN_T[lang];
   const [pending, setPending] = useCached<PendingPurchase[]>("gumroad:pending", []);
-  const [logs, setLogs] = useCached<WebhookLog[]>("gumroad:logs", []);
-  const [loading, setLoading] = useState(() => !isCached("gumroad:logs"));
+  const [version, setVersion] = useState(0);
+  const [loading, setLoading] = useState(() => !isCached("gumroad:pending"));
   const [linkEmails, setLinkEmails] = useState<Record<string, string>>({});
   const [linking, setLinking] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<Record<string, string>>({});
@@ -84,22 +60,15 @@ export default function AdminGumroad() {
     if (!supabase) return;
     const staleThreshold = new Date(Date.now() - STALE_HOURS * 60 * 60 * 1000).toISOString();
 
-    const [{ data: pendingRows }, { data: logRows }] = await Promise.all([
-      supabase
-        .from("pending_gumroad_purchases")
-        .select("id, email, certification_id, gumroad_sale_id, amount_cents, currency, expires_at, created_at")
-        .is("resolved_at", null)
-        .lt("created_at", staleThreshold)
-        .order("created_at", { ascending: false }),
-      supabase
-        .from("gumroad_webhook_logs")
-        .select("id, received_at, verification_result, match_result, gumroad_sale_id, error_message")
-        .order("received_at", { ascending: false })
-        .limit(LOGS_FETCH_LIMIT),
-    ]);
+    const { data: pendingRows } = await supabase
+      .from("pending_gumroad_purchases")
+      .select("id, email, certification_id, gumroad_sale_id, amount_cents, currency, expires_at, created_at")
+      .is("resolved_at", null)
+      .lt("created_at", staleThreshold)
+      .order("created_at", { ascending: false });
 
     setPending((pendingRows as PendingPurchase[]) ?? []);
-    setLogs(((logRows as WebhookLog[]) ?? []).filter((log) => !isNoiseHeartbeat(log)));
+    setVersion((v) => v + 1);
     setLoading(false);
   }
 
@@ -161,34 +130,34 @@ export default function AdminGumroad() {
   const logColumns: Column<WebhookLog>[] = [
     {
       key: "received",
+      field: "received_at",
       label: a.gumroadReceivedAt,
       value: (log) => log.received_at,
       filter: "date",
       render: (log) => new Date(log.received_at).toLocaleString(adminLocale(lang)),
     },
-    { key: "verification", label: a.gumroadVerification, value: (log) => log.verification_result, filter: "options" },
+    { key: "verification", field: "verification_result", label: a.gumroadVerification, value: (log) => log.verification_result, filter: "options" },
     {
       key: "result",
       label: a.gumroadResult,
-      value: (log) => (isDuplicateLog(log) ? "duplicate" : log.match_result),
+      value: (log) => log.result,
       filter: "options",
-      render: (log) => {
-        const result = isDuplicateLog(log) ? "duplicate" : log.match_result;
-        return <Badge tone={resultTone(result)}>{result}</Badge>;
-      },
+      render: (log) => <Badge tone={resultTone(log.result)}>{log.result}</Badge>,
     },
     {
       key: "sale",
+      field: "gumroad_sale_id",
       label: "sale_id",
       value: (log) => log.gumroad_sale_id ?? "",
       render: (log) => <span className="font-mono text-xs">{log.gumroad_sale_id ?? "-"}</span>,
     },
     {
       key: "error",
+      field: "error_message",
       label: a.gumroadError,
-      value: (log) => (isDuplicateLog(log) ? a.gumroadDuplicateNote : (log.error_message ?? "")),
+      value: (log) => (log.result === "duplicate" ? a.gumroadDuplicateNote : (log.error_message ?? "")),
       render: (log) =>
-        isDuplicateLog(log) ? (
+        log.result === "duplicate" ? (
           <span className="text-muted">{a.gumroadDuplicateNote}</span>
         ) : (
           <span className="text-danger-ink">{log.error_message ?? ""}</span>
@@ -278,18 +247,13 @@ export default function AdminGumroad() {
       <p className="mt-2 text-sm text-muted">
         {a.gumroadEventsLead}
       </p>
-      {logs.length === 0 ? (
-        <p className="mt-4 rounded-xl border border-black/8 bg-white p-4 text-sm text-muted">
-          {a.gumroadNoEvents}
-        </p>
-      ) : (
-        <DataTable
-          rows={logs}
-          columns={logColumns}
-          rowKey={(log) => log.id}
-          initialSort={{ key: "received", dir: "desc" }}
-        />
-      )}
+      <DataTable
+        source={{ list: "gumroad_logs", version }}
+        columns={logColumns}
+        rowKey={(log) => log.id}
+        emptyText={a.gumroadNoEvents}
+        initialSort={{ key: "received", dir: "desc" }}
+      />
     </section>
   );
 }

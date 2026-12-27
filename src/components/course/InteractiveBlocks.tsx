@@ -1,3 +1,4 @@
+/** @jsxImportSource ../../lib/words */
 import { useState, type FormEvent } from "react";
 import type { TryExercise } from "../../lib/courses";
 import { Rich } from "./SlideBlocks";
@@ -15,11 +16,11 @@ export function Goals({ items }: { items: string[] }) {
   return (
     <div className="rounded-2xl border border-teal/20 bg-teal/[0.05] px-5 py-4">
       <p className="text-sm font-semibold text-teal-dark">Dans ce chapitre</p>
-      <ul className="mt-2.5 grid gap-x-6 gap-y-2 sm:grid-cols-2">
+      {/* One line, a thin rule between the points; stacked on a phone. */}
+      <ul className="mt-2 flex flex-col divide-y divide-teal/20 md:mt-2.5 md:flex-row md:divide-x md:divide-y-0">
         {items.map((item, i) => (
-          <li key={i} className="flex gap-2.5 text-[0.95rem] leading-snug text-ink/85">
-            <span className="mt-[0.4rem] h-1.5 w-1.5 shrink-0 rounded-full bg-teal" aria-hidden="true" />
-            <span><Rich text={item} /></span>
+          <li key={i} className="py-2 text-[0.9375rem] leading-snug text-ink/85 last:pb-0 md:px-4 md:py-0 md:text-sm md:first:pl-0 md:last:pr-0">
+            <Rich text={item} />
           </li>
         ))}
       </ul>
@@ -33,7 +34,7 @@ export function Takeaways({ items }: { items: string[] }) {
       <p className="font-display text-base font-semibold text-ink">À retenir</p>
       <ul className="mt-3 flex flex-col gap-2.5">
         {items.map((item, i) => (
-          <li key={i} className="flex gap-3 text-[0.97rem] leading-relaxed text-ink/85">
+          <li key={i} className="flex gap-3 text-[0.9375rem] leading-relaxed text-ink/85">
             <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-green/15 text-green-ink">
               <CheckIcon />
             </span>
@@ -49,10 +50,10 @@ export function Reveal({ q, a }: { q: string; a: string }) {
   const [open, setOpen] = useState(false);
   return (
     <div className="rounded-2xl border border-black/8 bg-white px-5 py-4 shadow-sm">
-      <p className="text-sm font-semibold text-brown-ink">Réflexion</p>
-      <p className="mt-1.5 font-display text-[1.02rem] font-medium leading-snug text-ink"><Rich text={q} /></p>
+      <p className="text-sm font-semibold text-brown-ink">Question</p>
+      <p className="mt-1.5 font-display text-[0.9375rem] font-medium leading-snug text-ink"><Rich text={q} /></p>
       {open ? (
-        <p className="mt-3 border-l-2 border-teal/40 pl-3 text-[0.95rem] leading-relaxed text-ink/85"><Rich text={a} /></p>
+        <p className="mt-3 text-[0.9375rem] leading-relaxed text-ink/85"><Rich text={a} /></p>
       ) : (
         <button
           type="button"
@@ -129,7 +130,7 @@ export function TryIt({ exercise }: { exercise: TryExercise }) {
         <p className="text-sm font-semibold text-teal-dark">Exercice</p>
       </div>
       <div className="px-5 py-4">
-        <p className="text-[1rem] leading-relaxed text-ink"><Rich text={exercise.task} /></p>
+        <p className="text-[0.9375rem] leading-relaxed text-ink"><Rich text={exercise.task} /></p>
         <form onSubmit={submit} className="mt-3 flex flex-col gap-2 sm:flex-row">
           <label className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-[#2a2b3d] bg-[#151624] px-4 py-2.5 focus-within:border-teal">
             <span className="select-none font-mono text-sm text-[#6fc3d1]" aria-hidden="true">{formula ? "fx" : "$"}</span>

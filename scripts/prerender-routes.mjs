@@ -25,9 +25,10 @@
 // explanations, read from Supabase with the public key - the same rows any
 // visitor's browser can read. If that read fails the page is still written,
 // without the questions, and the build only warns.
-import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync } from "node:fs";
+import { readFileSync, readdirSync, writeFileSync, mkdirSync, existsSync, rmSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { privateSentences } from "./lib/course-content.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const dist = join(root, "dist");
@@ -231,7 +232,7 @@ function preloads(path) {
   };
   visit(source);
   // The Academy opens on the courses, whose files it reads at once.
-  if (frOf(path) === "/formations") ["git", "linux", "power-bi"].forEach((c) => visit(`src/data/courses/${c}.json`));
+  if (frOf(path) === "/formations") visit(`src/data/outlines/${langOf(path)}.json`);
   return [...files].filter((f) => !html.includes(f)).map((f) => `<link rel="modulepreload" crossorigin href="/${f}" />`);
 }
 
@@ -362,6 +363,13 @@ writeFileSync(
 );
 
 console.log(`prerender: wrote ${paths.length} pages → ${paths.join(", ")}`);
+
+// The lessons, quiz answers and lab solutions are served by the database, to a
+// signed-in account: the build stops if one of them slipped back into the site.
+const bare = (s) => s.replace(/\\u([0-9a-f]{4})/gi, (_, h) => String.fromCharCode(parseInt(h, 16))).replace(/[\\\s]/g, "");
+const shipped = readdirSync(join(dist, "assets")).filter((f) => f.endsWith(".js")).map((f) => bare(readFileSync(join(dist, "assets", f), "utf8")));
+const leaks = privateSentences().filter((s) => shipped.some((js) => js.includes(bare(s))));
+if (leaks.length) throw new Error(`Course content found in the site (${leaks.length}): ${leaks.slice(0, 3).join(" | ")}`);
 
 // Only needed above: nothing to publish.
 rmSync(join(dist, ".vite"), { recursive: true, force: true });

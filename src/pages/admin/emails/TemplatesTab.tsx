@@ -29,6 +29,7 @@ export default function TemplatesTab({ api }: { api: EmailsApi }) {
   const locale = adminLocale(lang);
   const [form, setForm] = useState<Form | null>(null);
   const [tab, setTab] = useState<"fr" | "en">("fr");
+  const sampleName = tab === "fr" ? "Prénom" : "First name";
   const [busy, setBusy] = useState(false);
   const [selecting, setSelecting] = useState<Set<string> | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -193,8 +194,8 @@ export default function TemplatesTab({ api }: { api: EmailsApi }) {
           <div>
             <p className="mb-2 text-xs font-bold tracking-wide text-muted uppercase">{t.composer.previewTitle}</p>
             <EmailPreview
-              firstName="Prénom"
-              paragraphs={toParagraphs((tab === "fr" ? form.body : form.bodyEn).split("{prenom}").join("Prénom"))}
+              firstName={sampleName}
+              paragraphs={toParagraphs((tab === "fr" ? form.body : form.bodyEn).split("{prenom}").join(sampleName))}
               emailLang={tab}
             />
           </div>

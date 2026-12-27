@@ -4,7 +4,7 @@ import { useLanguage } from "../i18n";
 import { useAuth } from "../context/AuthContext";
 import { supabase } from "../lib/supabase";
 import { localePath } from "../lib/localePath";
-import { COURSE_PASS_RATIO, flattenSteps, loadCourse, quizPassed, readProgress, readQuizResults, type Course, type QuizResults } from "../lib/courses";
+import { COURSE_PASS_RATIO, flattenSteps, courseOutline, quizPassed, readProgress, readQuizResults, type Course, type QuizResults } from "../lib/courses";
 import { useCached } from "../lib/pageCache";
 import { claimLocalProgress } from "../lib/courseSync";
 import { myClasses, type JoinedClass } from "../lib/classes";
@@ -31,17 +31,21 @@ const T = {
     resume: "Continuer",
     review: "Revoir",
     passed: "Formation réussie",
+    ongoing: "Formation en cours",
+    notStarted: "Pas encore commencée",
     loading: "Chargement des formations…",
     yourClass: "Ma classe",
     open: "Ouvrir",
   },
   en: {
     title: "Master the tools of data",
-    lead: "Read, practise, pass a quiz on each topic, then finish with a lab. Courses are in French.",
+    lead: "Read, practise, pass a quiz on each topic, then finish with a lab.",
     start: "Start",
     resume: "Continue",
     review: "Review",
     passed: "Course passed",
+    ongoing: "In progress",
+    notStarted: "Not started yet",
     loading: "Loading courses…",
     yourClass: "Your class",
     open: "Open",
@@ -67,7 +71,7 @@ export default function CourseCatalogue() {
   const { lang } = useLanguage();
   const t = T[lang];
   const { user } = useAuth();
-  const [courses, setCourses] = useCached<{ course: Course; logo: string }[] | null>("catalogue", null);
+  const [courses, setCourses] = useCached<{ course: Course; logo: string }[] | null>(`catalogue:${lang}`, null);
   const [remote, setRemote] = useCached<Record<string, Remote>>("catalogue:progress", {});
   const [classes, setClasses] = useCached<JoinedClass[]>("catalogue:classes", []);
 
@@ -85,13 +89,13 @@ export default function CourseCatalogue() {
 
   useEffect(() => {
     let cancelled = false;
-    Promise.all(CATALOGUE.map(async (c) => ({ course: await loadCourse(c.slug), logo: c.logo }))).then((list) => {
+    Promise.all(CATALOGUE.map(async (c) => ({ course: await courseOutline(c.slug, lang), logo: c.logo }))).then((list) => {
       if (!cancelled) setCourses(list.filter((c): c is { course: Course; logo: string } => c.course !== null));
     });
     return () => {
       cancelled = true;
     };
-  }, [setCourses]);
+  }, [setCourses, lang]);
 
   useEffect(() => {
     if (!user || !supabase) {
@@ -129,7 +133,7 @@ export default function CourseCatalogue() {
         </Link>
       ))}
       <h1 className="font-heading text-3xl text-ink md:text-4xl">{t.title}</h1>
-      <p className="mt-2 max-w-2xl leading-relaxed text-muted">
+      <p className="mt-2 leading-relaxed text-muted">
         {t.lead}
       </p>
       {!courses ? (
@@ -152,8 +156,15 @@ export default function CourseCatalogue() {
                         <img src={logo} alt="" className="h-full w-full object-contain" />
                       </span>
                       <h2 className="font-display text-2xl font-semibold text-ink">{course.title}</h2>
-                      {s.passed && (
-                        <span className="ml-auto rounded-full bg-green/12 px-3 py-1 text-xs font-semibold text-green-ink">{t.passed}</span>
+                      {/* Where the account stands: only once signed in. */}
+                      {user && (
+                        <span
+                          className={`ml-auto shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${
+                            s.passed ? "bg-green/12 text-green-ink" : s.started ? "bg-teal/12 text-teal-dark" : "bg-black/[0.05] text-ink/70"
+                          }`}
+                        >
+                          {s.passed ? t.passed : s.started ? t.ongoing : t.notStarted}
+                        </span>
                       )}
                     </div>
                     <p className="mt-4 leading-relaxed text-ink/80">{course.subtitle}</p>

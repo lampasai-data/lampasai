@@ -15,9 +15,10 @@ import {
   type ClassRow,
   type MemberProgress,
 } from "../../lib/classes";
-import { COURSE_PASS_RATIO, COURSE_SLUGS, flattenSteps, loadCourse, quizPassed, type Course } from "../../lib/courses";
-import { labPath, labTasks, LAB_SLUGS, loadLab, type Lab } from "../../lib/labs";
+import { COURSE_PASS_RATIO, COURSE_SLUGS, flattenSteps, courseOutline, quizPassed, type Course } from "../../lib/courses";
+import { labPath, labTasks, LAB_SLUGS, labOutline, type Lab } from "../../lib/labs";
 import { localePath } from "../../lib/localePath";
+import { adminLocale, percent } from "../adminI18n";
 import ClassExams from "../../components/assessment/ClassExams";
 import { listCertifications, type CertificationSummary } from "../../lib/quizData";
 import { localize } from "../../lib/i18nText";
@@ -36,7 +37,7 @@ const T = {
     namePh: "Master 1 Modélisation, 2027",
     courses: "Formations",
     labs: "Pratico-pratique",
-    labsHint: "À ajouter à tout moment, par exemple une fois la formation terminée.",
+    labsHint: "Non coché : invisible pour la classe. À cocher à tout moment, par exemple en fin de formation.",
     certs: "Préparations aux certifications offertes",
     certsHint: "Les membres y ont accès gratuitement, sans export PDF.",
     until: "Fin de l'accès aux certifications",
@@ -62,7 +63,7 @@ const T = {
     refresh: "Mettre à jour les accès",
     refreshed: (n: number) => `Accès mis à jour pour ${n} membre${n > 1 ? "s" : ""}.`,
     noMembers: "Personne n'a encore rejoint la classe. Il suffit de projeter le QR code pour ouvrir les inscriptions.",
-    student: "Étudiant",
+    student: "Participant",
     joined: "Inscrit le",
     remove: "Retirer",
     confirmRemove: (who: string) => `Retirer ${who} de la classe ? Ses accès déjà ouverts restent valables.`,
@@ -83,7 +84,7 @@ const T = {
     namePh: "Master 1 Modelling, 2027",
     courses: "Courses",
     labs: "Hands-on labs",
-    labsHint: "Add them whenever you like, for instance once the course is over.",
+    labsHint: "Not ticked: invisible to the class. Can be ticked at any time, for instance at the end of the course.",
     certs: "Certification preps offered",
     certsHint: "Members get free access, without PDF export.",
     until: "End of certification access",
@@ -93,10 +94,10 @@ const T = {
     empty: "No class yet.",
     resources: "What the class gets",
     addResource: "Add a resource",
-    noResources: "Nothing yet: add a course, a lab or a prep. Your students will see it right away.",
+    noResources: "Nothing yet: add a course, a lab or a prep. Participants will see it right away.",
     present: "Open and present",
     open: "Open",
-    updated: "Class updated. Your students see the change when they open their class.",
+    updated: "Class updated. Participants see the change when they open their class.",
     members: (n: number) => `${n} member${n > 1 ? "s" : ""}`,
     archived: "Archived",
     back: "All classes",
@@ -108,8 +109,8 @@ const T = {
     unarchive: "Reopen",
     refresh: "Update accesses",
     refreshed: (n: number) => `Accesses updated for ${n} member${n > 1 ? "s" : ""}.`,
-    noMembers: "Nobody has joined yet. Show the QR code so your students sign up.",
-    student: "Student",
+    noMembers: "Nobody has joined yet. Show the QR code for participants to sign up.",
+    student: "Participant",
     joined: "Joined",
     remove: "Remove",
     confirmRemove: (who: string) => `Remove ${who} from the class? Accesses already opened stay valid.`,
@@ -312,7 +313,7 @@ function ClassDetail({
   // Everything the class was given, with the page to open or project.
   const resources = [
     ...classCourses.map((c) => ({ key: c.slug, kind: t.courses, title: c.title, to: localePath(`/cours/${c.slug}`, lang), action: t.present })),
-    ...classLabs.map((l) => ({ key: l.slug, kind: "TP", title: l.title.replace(/^Pratico-pratique /, ""), to: labPath(l.slug, lang), action: t.present })),
+    ...classLabs.map((l) => ({ key: l.slug, kind: lang === "fr" ? "TP" : "Lab", title: l.title.replace(/^Pratico-pratique /, ""), to: labPath(l.slug, lang), action: t.present })),
     ...certs.filter((c) => cls.certification_ids.includes(c.id)).map((c) => ({ key: c.id, kind: "Certification", title: localize(c.name, lang), to: localePath(`/formations/${c.slug}`, lang), action: t.open })),
   ];
 
@@ -349,7 +350,7 @@ function ClassDetail({
           </div>
           <p className="mt-2 text-sm text-muted">{t.code}</p>
           <p className="font-mono text-2xl font-bold tracking-[0.2em] text-teal-dark">{cls.join_code}</p>
-          <p className="mt-1 truncate text-sm text-muted">{joinUrl(cls.join_code)}</p>
+          <p className="mt-1 text-sm break-all text-muted">{joinUrl(cls.join_code)}</p>
           <div className="mt-4 flex flex-wrap gap-2">
             <button type="button" onClick={() => setProjecting(true)} className="brand-gradient rounded-full px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90">
               {t.project}
@@ -450,7 +451,7 @@ function ClassDetail({
                       <p className="text-xs text-muted">{m.email}</p>
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap text-muted">
-                      {new Date(m.joinedAt).toLocaleDateString(lang === "fr" ? "fr-FR" : "en-US")}
+                      {new Date(m.joinedAt).toLocaleDateString(adminLocale(lang))}
                     </td>
                     {classCourses.map((c) => {
                       const p = m.courses[c.slug];
@@ -467,7 +468,7 @@ function ClassDetail({
                             <div className="h-1.5 w-20 overflow-hidden rounded-full bg-black/[0.06]">
                               <div className="brand-gradient h-full rounded-full" style={{ width: `${pct}%` }} />
                             </div>
-                            <span className="text-xs tabular-nums text-ink">{pct} %</span>
+                            <span className="text-xs tabular-nums text-ink">{percent(pct, lang)}</span>
                             {passed && <span className="rounded-full bg-green/12 px-2 py-0.5 text-[11px] font-semibold text-green-ink">{t.passed}</span>}
                           </div>
                           <p className="mt-1 text-[11px] text-muted tabular-nums">
@@ -489,7 +490,7 @@ function ClassDetail({
                       <button
                         type="button"
                         onClick={() => window.confirm(t.confirmRemove(who)) && act(() => removeMember(cls.id, m.userId)).then(load)}
-                        className="text-xs font-medium text-muted hover:text-red-600"
+                        className="text-xs font-medium text-muted hover:text-danger-ink"
                       >
                         {t.remove}
                       </button>
@@ -512,8 +513,8 @@ export default function AdminClasses() {
   const { lang } = useLanguage();
   const t = T[lang];
   const [classes, setClasses] = useCached<ClassRow[] | null>("classes", null);
-  const [courses, setCourses] = useCached<Course[]>("classes:courses", []);
-  const [labs, setLabs] = useCached<Lab[]>("classes:labs", []);
+  const [courses, setCourses] = useCached<Course[]>(`classes:courses:${lang}`, []);
+  const [labs, setLabs] = useCached<Lab[]>(`classes:labs:${lang}`, []);
   const [certs, setCerts] = useCached<CertificationSummary[]>("classes:certs", []);
   const [creating, setCreating] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
@@ -525,10 +526,10 @@ export default function AdminClasses() {
 
   useEffect(() => {
     reload();
-    Promise.all(COURSE_SLUGS.map((s) => loadCourse(s))).then((list) => setCourses(list.filter((c): c is Course => c !== null)));
-    Promise.all(LAB_SLUGS.map(loadLab)).then((list) => setLabs(list.filter((l): l is Lab => l !== null)));
+    Promise.all(COURSE_SLUGS.map((s) => courseOutline(s, lang))).then((list) => setCourses(list.filter((c): c is Course => c !== null)));
+    Promise.all(LAB_SLUGS.map((s) => labOutline(s, lang))).then((list) => setLabs(list.filter((l): l is Lab => l !== null)));
     listCertifications().then(setCerts);
-  }, [reload, setCourses, setLabs, setCerts]);
+  }, [reload, lang, setCourses, setLabs, setCerts]);
 
   const current = classes?.find((c) => c.id === selected) ?? null;
 
@@ -549,7 +550,7 @@ export default function AdminClasses() {
               </button>
             )}
           </div>
-          {error && <p className="mt-4 text-sm text-red-600">{error}</p>}
+          {error && <p className="mt-4 text-sm text-danger-ink">{error}</p>}
           {creating && (
             <ClassForm
               t={t}

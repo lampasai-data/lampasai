@@ -1,8 +1,10 @@
+/** @jsxImportSource ../../lib/words */
 import type { ReactNode } from "react";
 import { Named } from "./People";
 import { DiagramArrow, FlowArrow } from "./Arrows";
 import * as Data from "./DataDiagrams";
 import * as Art from "./Illustrations";
+import { LabReport, ProfitBars, ProfitHierarchy, ProfitLosses, ReportPage, TableDiscounts } from "./ReportPage";
 
 // Course diagrams, drawn in the site's colours so they follow the light and
 // dark themes. Named from the course JSON with { "diagram": "<name>" }.
@@ -132,20 +134,20 @@ function PushRejected() {
   return (
     <div className="grid gap-3 sm:grid-cols-3">
       <div className={panel}>
-        <Named who="alice" name="Alice" size={40} />
+        <Named who="alice" name="Alice" size={56} />
         <p className="text-sm leading-snug text-ink/85">Alice pousse son commit <b>C</b> en premier</p>
         <Chain commits={["A", "B", "C"]} accent={["C"]} />
         <span className="rounded-full bg-green/12 px-2.5 py-0.5 text-xs font-semibold text-green-ink">push accepté</span>
       </div>
       <div className={panel}>
-        <Named who="toi" name="Toi" size={40} />
+        <Named who="toi" name="Toi" size={56} />
         <p className="text-sm leading-snug text-ink/85">Ton commit <b>D</b> part de B, sans C</p>
         <Chain commits={["A", "B", "D"]} accent={["D"]} />
-        <span className="rounded-full bg-red-500/10 px-2.5 py-0.5 text-xs font-semibold text-red-600">push refusé</span>
+        <span className="rounded-full bg-red-500/10 px-2.5 py-0.5 text-xs font-semibold text-danger-ink">push refusé</span>
       </div>
       <div className={panel}>
         <code className="rounded-md bg-teal/10 px-2 py-1 font-mono text-xs font-semibold text-teal-dark">git pull --rebase</code>
-        <p className="text-sm leading-snug text-ink/85">Git récupère C et rejoue D par-dessus</p>
+        <p className="text-sm leading-snug text-ink/85">Git récupère C et replace D après</p>
         <Chain commits={["A", "B", "C", "D'"]} accent={["D'"]} />
         <span className="rounded-full bg-green/12 px-2.5 py-0.5 text-xs font-semibold text-green-ink">push accepté</span>
       </div>
@@ -169,12 +171,9 @@ function TwoFolders() {
   );
   return (
     <div className="flex flex-col items-center gap-4 sm:flex-row sm:justify-center sm:gap-6">
-      <div className="flex items-center gap-3">
-        <Named who="toi" name="Toi" />
-        <div className="flex flex-col gap-2">
-          {folder("tp-git/", "joue « toi »")}
-          {folder("tp-git-copie/", "joue « ta collègue »")}
-        </div>
+      <div className="flex flex-col gap-2">
+        {folder("tp-git/", "joue « toi »")}
+        {folder("tp-git-copie/", "joue « ta collègue »")}
       </div>
       <div className="flex flex-col items-center gap-0.5">
         <code className="rounded-md bg-teal/10 px-2 py-0.5 font-mono text-xs font-semibold text-teal-dark">push / pull</code>
@@ -187,35 +186,55 @@ function TwoFolders() {
 
 // Three commits pointing back to their parent, with a tag, a branch and HEAD.
 function CommitGraph() {
-  const commits = ["98ca9", "34ac2", "f30ab"];
+  const label = "rounded-lg px-2.5 py-1 font-mono text-xs font-semibold";
+  const down = (
+    <span className="flex h-6 w-6 items-center justify-center">
+      <DiagramArrow dir="down" className="h-2! w-5!" />
+    </span>
+  );
+  // The tag stays on an older commit, the branch is on the last one.
+  const commits = [
+    { id: "98ca9" },
+    { id: "34ac2", above: <span className={`${label} bg-amber/15 text-amber-ink`}>v1.0</span> },
+    {
+      id: "f30ab",
+      above: (
+        <>
+          <span className={`${label} bg-brown/15 text-brown-ink`}>HEAD</span>
+          {down}
+          <span className={`${label} bg-teal/15 text-teal-dark`}>main</span>
+        </>
+      ),
+    },
+  ];
   return (
     <div className="overflow-x-auto">
-      <div className="mx-auto flex w-max flex-col items-end">
-        <div className="mb-2 flex items-end gap-2 pr-1">
-          <span className="rounded-lg bg-amber/15 px-2.5 py-1 font-mono text-xs font-semibold text-amber-ink">v1.0</span>
-          <div className="flex flex-col items-center gap-1">
-            <span className="rounded-lg bg-brown/15 px-2.5 py-1 font-mono text-xs font-semibold text-brown-ink">HEAD</span>
-            <DiagramArrow dir="down" className="h-3 w-6 text-muted" />
-            <span className="rounded-lg bg-teal/15 px-2.5 py-1 font-mono text-xs font-semibold text-teal-dark">main</span>
-          </div>
-        </div>
-        <div className="flex items-center">
+      <div className="mx-auto flex w-max flex-col items-center">
+        <div className="flex items-end">
           {commits.map((c, i) => (
-            <div key={c} className="flex items-center">
-              {i > 0 && <DiagramArrow dir="left" className="mx-1" />}
-              <span className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-teal bg-white font-mono text-xs font-semibold text-ink shadow-sm">
-                {c}
-              </span>
+            <div key={c.id} className="flex items-end">
+              {i > 0 && (
+                <span className="flex h-14 items-center">
+                  <DiagramArrow dir="left" className="mx-1" />
+                </span>
+              )}
+              <div className="flex w-14 flex-col items-center">
+                {c.above}
+                {c.above && down}
+                <span className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-teal bg-white font-mono text-xs font-semibold text-ink shadow-sm">
+                  {c.id}
+                </span>
+              </div>
             </div>
           ))}
         </div>
-        <p className="mt-2 self-center text-xs text-muted">Chaque commit pointe vers son parent</p>
+        <p className="mt-2 text-xs text-muted">Chaque commit pointe vers son parent</p>
       </div>
     </div>
   );
 }
 
-// Merge keeps a merge commit, rebase replays the branch on top of main.
+// Merge keeps a merge commit, rebase puts the branch's commits after main's.
 function MergeVsRebase() {
   const node = (x: number, y: number, label: string, tone: "main" | "feat" | "new") => (
     <g key={`${x}-${y}-${label}`}>
@@ -225,7 +244,7 @@ function MergeVsRebase() {
         r="13"
         className={tone === "main" ? "fill-teal" : tone === "feat" ? "fill-brown" : "fill-amber"}
       />
-      <text x={x} y={y + 4} textAnchor="middle" className="fill-white font-mono text-[11px] font-semibold">
+      <text x={x} y={y + 4} textAnchor="middle" className="fill-white font-mono text-[11px] font-semibold" style={tone === "feat" ? { fill: "#fff" } : undefined}>
         {label}
       </text>
     </g>
@@ -261,7 +280,7 @@ function MergeVsRebase() {
           {node(175, 50, "D'", "new")}
           {node(225, 50, "E'", "new")}
         </svg>
-        <p className="text-xs text-muted">D et E sont rejoués après C{"\u00a0"}: un historique en ligne droite.</p>
+        <p className="text-xs text-muted">D et E sont replacés après C{"\u00a0: un historique en ligne droite."}</p>
       </figure>
     </div>
   );
@@ -359,13 +378,14 @@ const DIAGRAMS: Record<string, () => ReactNode> = {
   "count-sixes": Data.CountSixes,
   "truncated-axis": Data.TruncatedAxis,
   "pie-or-bars": Data.PieOrBars,
-  gestalt: Data.Gestalt,
+  gestalt: Art.Gestalt,
   "kpi-context": Data.KpiContext,
   "report-layout": Data.ReportLayout,
   "chart-chooser": Data.ChartChooser,
   "chart-makeover": Data.ChartMakeover,
   "pbi-flow": Data.PbiFlow,
   "pbi-window": Data.PbiWindow,
+  "pq-window": Data.PqWindow,
   interactions: Data.Interactions,
   drill: Data.Drill,
   "applied-steps": Data.AppliedSteps,
@@ -384,8 +404,13 @@ const DIAGRAMS: Record<string, () => ReactNode> = {
   "show-or-tell": Art.ShowOrTell,
   "three-mistakes": Art.ThreeMistakes,
   "eye-signals": Art.EyeSignals,
-  "profit-bars": Art.ProfitBars,
+  "profit-bars": ProfitBars,
+  "profit-losses": ProfitLosses,
+  "table-discounts": TableDiscounts,
+  "lab-report": LabReport,
+  "profit-hierarchy": ProfitHierarchy,
   "publish-flow": Art.PublishFlow,
+  "report-page": ReportPage,
 };
 
 export default function Diagram({ name }: { name: string }) {

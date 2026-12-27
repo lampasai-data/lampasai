@@ -78,7 +78,12 @@ Deno.serve(async (req) => {
         { onConflict: "user_id,certification_id,stripe_checkout_session_id" }
       );
 
-      if (error) console.error("Failed to record purchase", error);
+      // Not a 200: Stripe then sends the event again, so a buyer never pays
+      // without getting the access because of a passing database error.
+      if (error) {
+        console.error("Failed to record purchase", error);
+        return new Response("Failed to record purchase", { status: 500 });
+      }
     }
   }
 

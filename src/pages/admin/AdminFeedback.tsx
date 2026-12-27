@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useCached } from "../../lib/pageCache";
 import { useLanguage } from "../../i18n";
 import { supabase } from "../../lib/supabase";
@@ -6,11 +6,13 @@ import { adminLocale } from "../adminI18n";
 import { FEEDBACK_T } from "../adminFeedbackI18n";
 import Badge, { type BadgeTone } from "./Badge";
 import DataTable, { type Column } from "./DataTable";
-import { useAdminContext } from "./useAdminContext";
 
 interface FeedbackRow {
   id: string;
-  user_id: string;
+  /** Name and e-mail together, for the search. */
+  user: string;
+  first_name: string | null;
+  email: string | null;
   kind: string;
   rating: number | null;
   message: string;
@@ -25,43 +27,30 @@ export default function AdminFeedback() {
   const { lang } = useLanguage();
   const t = FEEDBACK_T[lang];
   const locale = adminLocale(lang);
-  const { data } = useAdminContext();
-  const [rows, setRows] = useCached<FeedbackRow[] | null>("feedback", null);
+  const [openCount, setOpenCount] = useCached("feedback:open", 0);
+  const [version, setVersion] = useState(0);
   const [view, setView] = useState<"open" | "done">("open");
   const [error, setError] = useState<string | null>(null);
 
-  const load = useCallback(async () => {
-    if (!supabase) return;
-    const { data: res, error: e } = await supabase
-      .from("user_feedback")
-      .select("id, user_id, kind, rating, message, page, created_at, handled_at")
-      .order("created_at", { ascending: false })
-      .limit(2000);
-    if (e) setError(e.message);
-    else {
-      setError(null);
-      setRows((res as FeedbackRow[]) ?? []);
-    }
-  }, [setRows]);
-
   useEffect(() => {
-    load();
-  }, [load]);
+    supabase
+      ?.from("user_feedback")
+      .select("id", { count: "exact", head: true })
+      .is("handled_at", null)
+      .then(({ count }) => setOpenCount(count ?? 0));
+  }, [version, setOpenCount]);
 
   async function setHandled(id: string, handled: boolean) {
     if (!supabase) return;
     const { error: e } = await supabase.rpc("admin_set_feedback_handled", { p_id: id, p_handled: handled });
-    if (e) setError(e.message);
-    else load();
+    setError(e?.message ?? null);
+    if (!e) setVersion((v) => v + 1);
   }
-
-  const profileOf = (id: string) => data.profiles.find((p) => p.id === id);
-  const shown = (rows ?? []).filter((r) => (view === "open" ? !r.handled_at : Boolean(r.handled_at)));
-  const openCount = (rows ?? []).filter((r) => !r.handled_at).length;
 
   const columns: Column<FeedbackRow>[] = [
     {
       key: "date",
+      field: "created_at",
       label: t.colDate,
       value: (r) => r.created_at,
       filter: "date",
@@ -70,22 +59,20 @@ export default function AdminFeedback() {
     {
       key: "user",
       label: t.colUser,
-      value: (r) => `${profileOf(r.user_id)?.first_name ?? ""} ${profileOf(r.user_id)?.email ?? ""}`.trim(),
-      render: (r) => {
-        const p = profileOf(r.user_id);
-        return (
-          <span className="block">
-            <span className="font-medium text-ink">{p?.first_name ?? "-"}</span>
-            <span className="block text-[11px] text-muted">{p?.email}</span>
-          </span>
-        );
-      },
+      value: (r) => r.user,
+      render: (r) => (
+        <span className="block">
+          <span className="font-medium text-ink">{r.first_name ?? "-"}</span>
+          <span className="block text-[11px] text-muted">{r.email}</span>
+        </span>
+      ),
     },
     {
       key: "kind",
       label: t.colType,
       filter: "options",
       value: (r) => t.kinds[r.kind] ?? r.kind,
+      labelOf: (v) => t.kinds[v] ?? v,
       render: (r) => <Badge tone={KIND_TONE[r.kind] ?? "muted"}>{t.kinds[r.kind] ?? r.kind}</Badge>,
     },
     {
@@ -105,12 +92,11 @@ export default function AdminFeedback() {
       key: "actions",
       label: "",
       render: (r) => {
-        const p = profileOf(r.user_id);
         return (
           <span className="flex items-center justify-end gap-2 whitespace-nowrap">
-            {p?.email && (
+            {r.email && (
               <a
-                href={`mailto:${p.email}?subject=${encodeURIComponent("Lampas .ai")}`}
+                href={`mailto:${r.email}?subject=${encodeURIComponent("Lampas .ai")}`}
                 className="rounded-full border border-black/12 px-3 py-1 text-xs font-semibold text-ink hover:bg-black/[0.04]"
               >
                 {t.reply}
@@ -153,20 +139,14 @@ export default function AdminFeedback() {
       </div>
 
       {error && <p className="mt-4 rounded-lg bg-red-500/10 px-3 py-2 text-sm text-danger-ink">{error}</p>}
-      {rows === null && !error ? (
-        <p className="mt-6 text-sm text-muted">{t.loading}</p>
-      ) : (
-        rows && (
-          <DataTable
-            key={view}
-            rows={shown}
-            columns={columns}
-            rowKey={(r) => r.id}
-            emptyText={view === "open" ? t.emptyOpen : t.emptyDone}
-            initialSort={{ key: "date", dir: "desc" }}
-          />
-        )
-      )}
+      <DataTable
+        key={view}
+        source={{ list: "feedback", args: { view }, version }}
+        columns={columns}
+        rowKey={(r) => r.id}
+        emptyText={view === "open" ? t.emptyOpen : t.emptyDone}
+        initialSort={{ key: "date", dir: "desc" }}
+      />
     </section>
   );
 }

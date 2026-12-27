@@ -35,7 +35,8 @@ export interface EmailsApi {
   campaigns: EmailCampaign[];
   trashedTemplates: EmailTemplate[];
   trashedCampaigns: EmailCampaign[];
-  unsubscribed: { user_id: string; created_at: string }[];
+  /** How many people; the list itself is read by its tab. */
+  unsubscribed: number;
   error: string | null;
   reload: () => Promise<void>;
 }

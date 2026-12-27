@@ -28,7 +28,7 @@ export default function AdminEmails() {
     campaigns: [],
     trashedTemplates: [],
     trashedCampaigns: [],
-    unsubscribed: [],
+    unsubscribed: 0,
     error: null,
   });
 
@@ -37,7 +37,7 @@ export default function AdminEmails() {
     const [tpl, camp, unsub] = await Promise.all([
       supabase.from("admin_email_templates").select("*").order("updated_at", { ascending: false }),
       supabase.from("admin_email_campaigns").select("*").order("created_at", { ascending: false }),
-      supabase.from("email_unsubscribes").select("user_id, created_at"),
+      supabase.from("email_unsubscribes").select("user_id", { count: "exact", head: true }),
     ]);
     const templates = (tpl.data as EmailTemplate[]) ?? [];
     const campaigns = (camp.data as EmailCampaign[]) ?? [];
@@ -46,7 +46,7 @@ export default function AdminEmails() {
       trashedTemplates: templates.filter((x) => x.trashed_at),
       campaigns: campaigns.filter((x) => !x.trashed_at),
       trashedCampaigns: campaigns.filter((x) => x.trashed_at),
-      unsubscribed: (unsub.data as { user_id: string; created_at: string }[]) ?? [],
+      unsubscribed: unsub.count ?? 0,
       error: tpl.error?.message ?? camp.error?.message ?? unsub.error?.message ?? null,
     });
     setLoaded(true);
@@ -62,7 +62,7 @@ export default function AdminEmails() {
     sent: t.tabs.sent,
     templates: `${t.tabs.templates}${state.templates.length ? ` (${state.templates.length})` : ""}`,
     app: t.tabs.app,
-    unsubscribed: `${t.tabs.unsubscribed}${state.unsubscribed.length ? ` (${state.unsubscribed.length})` : ""}`,
+    unsubscribed: `${t.tabs.unsubscribed}${state.unsubscribed ? ` (${state.unsubscribed})` : ""}`,
     trash: t.tabs.trash,
   };
 
@@ -98,7 +98,7 @@ export default function AdminEmails() {
           {tab === "sent" && <SentTab api={api} />}
           {tab === "templates" && <TemplatesTab api={api} />}
           {tab === "app" && <AppTab />}
-          {tab === "unsubscribed" && <UnsubTab api={api} />}
+          {tab === "unsubscribed" && <UnsubTab />}
           {tab === "trash" && <TrashTab api={api} />}
         </>
       )}

@@ -8,13 +8,10 @@ export interface UserAreaStrings {
     title: string;
     subtitle: string;
     menu: string;
-    editLink: string;
-    addPhotoLink: string;
     photoTitle: string;
     addPhoto: string;
     changePhoto: string;
     removePhoto: string;
-    photoHint: string;
     photoSaved: string;
     photoRemoved: string;
     photoError: string;
@@ -36,8 +33,9 @@ export interface UserAreaStrings {
     emailTitle: string;
     back: string;
     memberSince: (date: string) => string;
-    dangerTitle: string;
+    accountTitle: string;
     dangerText: string;
+    deleteItems: string[];
     dangerButton: string;
     deleteModalTitle: string;
     deleteActiveAccess: string;
@@ -47,11 +45,12 @@ export interface UserAreaStrings {
     deleting: string;
     deleteError: string;
     planPro: string;
-    accessTitle: string;
-    accessActiveUntil: (date: string) => string;
-    accessNone: string;
-    accessPro: string;
-    unlock: string;
+    prefsTitle: string;
+    prefsLanguage: string;
+    prefsLanguageHint: string;
+    prefsTheme: string;
+    prefsLight: string;
+    prefsDark: string;
   };
   insights: {
     title: string;
@@ -161,13 +160,10 @@ export const USER_T: Record<Lang, UserAreaStrings> = {
       title: "Mon profil",
       subtitle: "Ces informations personnalisent l'espace personnel.",
       menu: "Mon profil",
-      editLink: "Modifier mon profil",
-      addPhotoLink: "Ajouter ma photo",
       photoTitle: "Photo de profil",
       addPhoto: "Ajouter une photo",
       changePhoto: "Changer la photo",
-      removePhoto: "Retirer",
-      photoHint: "Une photo carrée est idéale. Elle est rognée en rond.",
+      removePhoto: "Retirer la photo",
       photoSaved: "Photo enregistrée.",
       photoRemoved: "Photo retirée.",
       photoError: "Impossible d'enregistrer la photo. Merci de réessayer dans un instant.",
@@ -189,22 +185,31 @@ export const USER_T: Record<Lang, UserAreaStrings> = {
       emailTitle: "Adresse e-mail",
       back: "Retour à mes formations",
       memberSince: (d) => `Membre depuis ${d}`,
-      dangerTitle: "Supprimer mon compte",
-      dangerText: "Le compte et toutes ses données seront supprimés définitivement, avec déconnexion immédiate.",
+      accountTitle: "Compte",
+      dangerText: "Seront effacés, sans retour possible :",
+      deleteItems: [
+        "Le profil : prénom, e-mail et photo",
+        "Les accès aux certifications, même en cours",
+        "Les réponses, les résultats d'examen et la place au classement",
+        "La progression dans les formations",
+        "Les classes rejointes et les copies rendues",
+        "Les avis et messages envoyés depuis le site",
+      ],
       dangerButton: "Supprimer mon compte",
       deleteModalTitle: "Supprimer définitivement le compte ?",
       deleteActiveAccess: "Attention, un accès en cours sera perdu :",
-      deleteTypeToConfirm: (w) => `Pour confirmer, écris ${w} en majuscules.`,
+      deleteTypeToConfirm: (w) => `Pour confirmer, écrire ${w}`,
       deleteConfirmWord: "SUPPRIMER",
       deleteConfirmButton: "Supprimer définitivement",
       deleting: "Suppression…",
       deleteError: "Impossible de supprimer le compte. Merci de réessayer dans un instant.",
       planPro: "Compte Pro",
-      accessTitle: "Mon accès",
-      accessActiveUntil: (d) => `Actif jusqu'au ${d}`,
-      accessNone: "Pas d'accès en ce moment",
-      accessPro: "Accès complet à toutes les certifications",
-      unlock: "Débloquer",
+      prefsTitle: "Préférences",
+      prefsLanguage: "Langue",
+      prefsLanguageHint: "Pour le site, les formations et les e-mails.",
+      prefsTheme: "Thème",
+      prefsLight: "Clair",
+      prefsDark: "Sombre",
     },
     insights: {
       title: "Ma préparation",
@@ -326,13 +331,10 @@ export const USER_T: Record<Lang, UserAreaStrings> = {
       title: "My profile",
       subtitle: "This information personalises your space.",
       menu: "My profile",
-      editLink: "Edit my profile",
-      addPhotoLink: "Add my picture",
       photoTitle: "Profile picture",
       addPhoto: "Add a picture",
       changePhoto: "Change picture",
-      removePhoto: "Remove",
-      photoHint: "A square picture works best. It is cropped into a circle.",
+      removePhoto: "Remove picture",
       photoSaved: "Picture saved.",
       photoRemoved: "Picture removed.",
       photoError: "The picture could not be saved. Please try again in a moment.",
@@ -345,31 +347,40 @@ export const USER_T: Record<Lang, UserAreaStrings> = {
       save: "Save",
       saving: "Saving…",
       nameTitle: "Personal information",
-      nameLabel: "Your first name",
-      nameHint: "You can change it once a week. It appears in the leaderboard.",
+      nameLabel: "First name",
+      nameHint: "Can be changed once a week. Shown in the leaderboard.",
       nameSaved: "First name updated.",
       nameInvalid: "Your first name must be 1 to 40 characters, with no link or e-mail address.",
-      nameLocked: (d) => `You will be able to change it again from ${d}.`,
+      nameLocked: (d) => `Can be changed again from ${d}.`,
       nameError: "The first name could not be changed. Please try again in a moment.",
       emailTitle: "E-mail address",
       back: "Back to my courses",
       memberSince: (d) => `Member since ${d}`,
-      dangerTitle: "Delete my account",
-      dangerText: "Your account and data will be permanently deleted, and you will be signed out.",
+      accountTitle: "Account",
+      dangerText: "Will be erased, with no way back:",
+      deleteItems: [
+        "The profile: first name, e-mail and picture",
+        "Access to certifications, even if still active",
+        "Answers, exam results and leaderboard position",
+        "Progress in the courses",
+        "Classes joined and exam copies handed in",
+        "Reviews and messages sent from the site",
+      ],
       dangerButton: "Delete my account",
-      deleteModalTitle: "Permanently delete your account?",
-      deleteActiveAccess: "Warning, you have an access in progress that will be lost:",
-      deleteTypeToConfirm: (w) => `To confirm, type ${w} in capital letters.`,
+      deleteModalTitle: "Permanently delete the account?",
+      deleteActiveAccess: "Warning, an active access will be lost:",
+      deleteTypeToConfirm: (w) => `To confirm, type ${w}`,
       deleteConfirmWord: "DELETE",
       deleteConfirmButton: "Delete permanently",
       deleting: "Deleting…",
       deleteError: "The account could not be deleted. Please try again in a moment.",
       planPro: "Pro account",
-      accessTitle: "My access",
-      accessActiveUntil: (d) => `Active until ${d}`,
-      accessNone: "No access right now",
-      accessPro: "Full access to every certification",
-      unlock: "Unlock",
+      prefsTitle: "Preferences",
+      prefsLanguage: "Language",
+      prefsLanguageHint: "For the site, the courses and the e-mails.",
+      prefsTheme: "Theme",
+      prefsLight: "Light",
+      prefsDark: "Dark",
     },
     insights: {
       title: "My preparation",

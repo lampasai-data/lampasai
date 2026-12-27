@@ -49,19 +49,10 @@ export default function ProfileHeader() {
   return (
     <div className="flex flex-wrap items-center justify-between gap-4">
       <div className="flex min-w-0 items-center gap-4">
-        <Link to="/profil" className="group relative shrink-0" aria-label={copy.menu}>
-          {isPro ? (
-            <span className="brand-gradient block rounded-full p-[2.5px]">
-              <span className="block rounded-full bg-white p-[2px]">{avatar}</span>
-            </span>
-          ) : (
-            avatar
-          )}
-          <span className="absolute -right-1 -bottom-1 flex h-6 w-6 items-center justify-center rounded-full border-2 border-white bg-teal text-white shadow-sm transition group-hover:bg-teal-dark">
-            <svg viewBox="0 0 24 24" fill="none" className="h-3 w-3" aria-hidden="true">
-              <path d="M4 20h4L19 9l-4-4L4 16v4z" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" />
-            </svg>
-          </span>
+        {/* Same thin gradient ring as on the profile page. No pencil: the photo is
+            changed on the profile page only. */}
+        <Link to="/profil" className="brand-gradient shrink-0 rounded-full p-[1.5px]" aria-label={copy.menu}>
+          <span className="block rounded-full bg-white">{avatar}</span>
         </Link>
         <div className="min-w-0">
           <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-display text-2xl font-semibold text-ink">
@@ -74,9 +65,6 @@ export default function ProfileHeader() {
               </Tooltip>
             )}
           </p>
-          <Link to="/profil" className="text-sm font-medium text-teal-dark hover:underline">
-            {profile?.avatar_url ? copy.editLink : copy.addPhotoLink}
-          </Link>
         </div>
       </div>
       <div className="flex items-center gap-2">

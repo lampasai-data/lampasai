@@ -31,6 +31,7 @@ export interface AdminStrings {
     checkAll: string;
     emptyValue: string;
     empty: string;
+    loadError: string;
     headerTitle: (label: string) => string;
     chipContains: (v: string) => string;
     chipBetween: (f: string, t: string) => string;
@@ -40,7 +41,6 @@ export interface AdminStrings {
   // Retention tab
   rt: {
     tab: string;
-    unavailable: string;
     kpiActivation: string;
     kpiActivationHint: (h24: string) => string;
     kpiRetW1: string;
@@ -88,6 +88,7 @@ export interface AdminStrings {
     tabSales: string;
     tabUsers: string;
     tabExams: string;
+    tabCourses: string;
     tabAlerts: string;
     kpiRevenue: string;
     kpiSales: string;
@@ -308,31 +309,8 @@ export interface AdminStrings {
   pageOf: (current: number, total: number) => string;
   certification: string;
   // Stats
-  statsTitle: string;
-  statsSubtitle: string;
-  statsUsers: string;
-  statsEmail: string;
-  statsPlan: string;
   statsSignedUp: string;
-  statsPerCertification: string;
-  statsTopScores: string;
-  statsNoSessionThisMonth: string;
-  statsSessions: string;
-  statsQuestions: string;
-  statsNewUsers7d: string;
-  statsNewUsers30d: string;
-  statsExamSessions: string;
-  statsSessions7d: string;
-  statsPaidSales: string;
-  statsVouchersUsed: string;
-  statsTotalRevenue: string;
-  statsSales: string;
-  statsSaleCount: (n: number) => string;
-  statsActiveUsers: string;
-  statsAvgScore: string;
   statsUser: string;
-  statsRecentSignups: string;
-  statsName: string;
   vouchersDeleteN: (n: number) => string;
   vouchersDeletableOf: (deletable: number, total: number) => string;
   vouchersDeleteTitle: string;
@@ -452,6 +430,7 @@ export const ADMIN_T: Record<Lang, AdminStrings> = {
       checkAll: "Tout cocher",
       emptyValue: "(vide)",
       empty: "Aucun résultat.",
+      loadError: "Chargement impossible. Recharger la page pour réessayer.",
       headerTitle: (l) => `Trier ou filtrer : ${l}`,
       chipContains: (v) => `contient « ${v} »`,
       chipBetween: (f, t) => `du ${f} au ${t}`,
@@ -460,7 +439,6 @@ export const ADMIN_T: Record<Lang, AdminStrings> = {
     },
     rt: {
       tab: "Fidélisation",
-      unavailable: "Les données d'activité ne sont pas disponibles (fonction admin_user_activity absente de la base).",
       kpiActivation: "Activation à 7 jours",
       kpiActivationHint: (h24) => `${h24} en 24 h`,
       kpiRetW1: "Rétention semaine 1",
@@ -515,6 +493,7 @@ export const ADMIN_T: Record<Lang, AdminStrings> = {
       tabSales: "Ventes",
       tabUsers: "Utilisateurs",
       tabExams: "Examens",
+      tabCourses: "Formations",
       tabAlerts: "Alertes",
       kpiRevenue: "Chiffre d'affaires",
       kpiSales: "Ventes",
@@ -563,7 +542,7 @@ export const ADMIN_T: Record<Lang, AdminStrings> = {
       funnelBought: "Ont acheté",
       funnelActive: "Accès actif aujourd'hui",
       funnelAll: "Entonnoir de conversion",
-      funnelAllNote: "Tous les comptes depuis le début, hors le tien. Les étapes ne sont pas strictement emboîtées : on peut acheter sans avoir passé d'examen.",
+      funnelAllNote: "Tous les comptes depuis le début, hors compte admin. Les étapes ne sont pas strictement emboîtées : on peut acheter sans avoir passé d'examen.",
       funnelAnswered: "Ont répondu à une question",
       funnelDrop: (pct) => `-${pct} %`,
       bySource: "Par source",
@@ -768,32 +747,8 @@ export const ADMIN_T: Record<Lang, AdminStrings> = {
     next: "Suivant",
     pageOf: (c, t) => `Page ${c} / ${t}`,
     certification: "Certification",
-    statsTitle: "Statistiques",
-    statsSubtitle:
-      "Vue d'ensemble de l'activité du site : inscriptions, sessions d'examen et revenus.",
-    statsUsers: "Utilisateurs",
-    statsEmail: "Email",
-    statsPlan: "Plan",
     statsSignedUp: "Inscrit le",
-    statsPerCertification: "Par certification",
-    statsTopScores: "Meilleurs scores ce mois-ci",
-    statsNoSessionThisMonth: "Aucune session ce mois-ci.",
-    statsSessions: "Sessions",
-    statsQuestions: "Questions",
-    statsNewUsers7d: "Nouveaux (7j)",
-    statsNewUsers30d: "Nouveaux (30j)",
-    statsExamSessions: "Sessions d'examen",
-    statsSessions7d: "Sessions (7j)",
-    statsPaidSales: "Ventes payantes",
-    statsVouchersUsed: "Vouchers utilisés",
-    statsTotalRevenue: "Revenu total",
-    statsSales: "Ventes",
-    statsSaleCount: (n) => `${n} vente${n > 1 ? "s" : ""}`,
-    statsActiveUsers: "Utilisateurs actifs",
-    statsAvgScore: "Score moyen",
     statsUser: "Utilisateur",
-    statsRecentSignups: "3 dernières inscriptions",
-    statsName: "Nom",
     vouchersDeleteN: (n) => `Supprimer ${n} voucher${n > 1 ? "s" : ""}`,
     vouchersDeletableOf: (d, t) => `${d} supprimable${d > 1 ? "s" : ""} sur ${t} (utilisés ou expirés)`,
     vouchersDeleteTitle: "Supprimer les vouchers",
@@ -921,6 +876,7 @@ export const ADMIN_T: Record<Lang, AdminStrings> = {
       checkAll: "Check all",
       emptyValue: "(empty)",
       empty: "No results.",
+      loadError: "Could not load. Reload the page to try again.",
       headerTitle: (l) => `Sort or filter: ${l}`,
       chipContains: (v) => `contains "${v}"`,
       chipBetween: (f, t) => `${f} to ${t}`,
@@ -929,7 +885,6 @@ export const ADMIN_T: Record<Lang, AdminStrings> = {
     },
     rt: {
       tab: "Retention",
-      unavailable: "Activity data is unavailable (admin_user_activity function missing from the database).",
       kpiActivation: "7-day activation",
       kpiActivationHint: (h24) => `${h24} within 24 h`,
       kpiRetW1: "Week-1 retention",
@@ -984,6 +939,7 @@ export const ADMIN_T: Record<Lang, AdminStrings> = {
       tabSales: "Sales",
       tabUsers: "Users",
       tabExams: "Exams",
+      tabCourses: "Courses",
       tabAlerts: "Alerts",
       kpiRevenue: "Revenue",
       kpiSales: "Sales",
@@ -1053,7 +1009,7 @@ export const ADMIN_T: Record<Lang, AdminStrings> = {
       colStatus: "Status",
       colExpires: "Expires",
       colName: "First name",
-      colEmail: "Email",
+      colEmail: "E-mail",
       colPlan: "Plan",
       colSignedUp: "Signed up",
       colSales: "Sales",
@@ -1080,7 +1036,7 @@ export const ADMIN_T: Record<Lang, AdminStrings> = {
       items: {
         gumroad_pending: {
           title: (n) => `${n} Gumroad sale${n > 1 ? "s" : ""} without an account`,
-          detail: "Paid over 24h ago but no account has this email: the buyer has no access.",
+          detail: "Paid over 24h ago but no account has this e-mail address: the buyer has no access.",
           action: "Link to an account",
         },
         gumroad_errors: {
@@ -1115,7 +1071,7 @@ export const ADMIN_T: Record<Lang, AdminStrings> = {
         },
         dormant_signups: {
           title: (n) => `${n} account${n > 1 ? "s" : ""} created with no activity`,
-          detail: "Signed up over 3 days ago, no answer, no exam and no access (paid or voucher): worth an email nudge.",
+          detail: "Signed up over 3 days ago, no answer, no exam and no access (paid or voucher): worth an e-mail nudge.",
           action: "View users",
         },
       },
@@ -1166,7 +1122,7 @@ export const ADMIN_T: Record<Lang, AdminStrings> = {
     seeAllAlerts: "See all alerts",
     usersTitle: "Users",
     usersSubtitle: "Who signed up, who has paid access, and who is practising. Read-only.",
-    usersSearch: "Search by first name or email",
+    usersSearch: "Search by first name or e-mail",
     usersCount: (n) => `${n} user${n > 1 ? "s" : ""}`,
     filterAll: "All",
     filterActive: "Active access",
@@ -1236,32 +1192,8 @@ export const ADMIN_T: Record<Lang, AdminStrings> = {
     next: "Next",
     pageOf: (c, t) => `Page ${c} / ${t}`,
     certification: "Certification",
-    statsTitle: "Statistics",
-    statsSubtitle:
-      "Overview of site activity: sign-ups, exam sessions and revenue.",
-    statsUsers: "Users",
-    statsEmail: "Email",
-    statsPlan: "Plan",
     statsSignedUp: "Signed up",
-    statsPerCertification: "By certification",
-    statsTopScores: "Top scores this month",
-    statsNoSessionThisMonth: "No session this month.",
-    statsSessions: "Sessions",
-    statsQuestions: "Questions",
-    statsNewUsers7d: "Nouveaux (7j)",
-    statsNewUsers30d: "Nouveaux (30j)",
-    statsExamSessions: "Sessions d'examen",
-    statsSessions7d: "Sessions (7j)",
-    statsPaidSales: "Ventes payantes",
-    statsVouchersUsed: "Vouchers utilisés",
-    statsTotalRevenue: "Revenu total",
-    statsSales: "Ventes",
-    statsSaleCount: (n) => `${n} vente${n > 1 ? "s" : ""}`,
-    statsActiveUsers: "Utilisateurs actifs",
-    statsAvgScore: "Score moyen",
-    statsUser: "Utilisateur",
-    statsRecentSignups: "3 dernières inscriptions",
-    statsName: "Nom",
+    statsUser: "User",
     vouchersDeleteN: (n) => `Delete ${n} voucher${n > 1 ? "s" : ""}`,
     vouchersDeletableOf: (d, t) => `${d} deletable of ${t} (used or expired)`,
     vouchersDeleteTitle: "Delete vouchers",
@@ -1274,7 +1206,7 @@ export const ADMIN_T: Record<Lang, AdminStrings> = {
     vouchersDeleteError: "The deletion failed. Try again in a moment.",
     vouchersDeleteConfirm: "Delete",
     vouchersDeleteCancel: "Cancel",
-    vouchersDeleting: "Deleting...",
+    vouchersDeleting: "Deleting…",
     tabVouchers: "Vouchers",
     tabPricing: "Pricing",
     pricingTitle: "Pricing",
@@ -1285,7 +1217,7 @@ export const ADMIN_T: Record<Lang, AdminStrings> = {
     pricingCurrent: "Current price",
     pricingNew: "New price (€)",
     pricingSave: "Save",
-    pricingSaving: "Saving...",
+    pricingSaving: "Saving…",
     pricingSaved: (cert, price) => `${cert} price saved: ${price}.`,
     pricingGumroadReminder: (cert, price) =>
       `Don't forget to set ${cert} to ${price} in your Gumroad dashboard too.`,
@@ -1336,7 +1268,7 @@ export const ADMIN_T: Record<Lang, AdminStrings> = {
     vouchersExhausted: "Exhausted",
     vouchersExpired: "Expired",
     vouchersPeople: (n) => `${n} people`,
-    vouchersSearchPerson: "Search by name or email…",
+    vouchersSearchPerson: "Search by name or e-mail…",
     vouchersAvailableCount: (u, m) => `Available (${u}/${m})`,
     vouchersExhaustedCount: (u, m) => `Exhausted (${u}/${m})`,
     gumroadTitle: "Gumroad catch-up",
@@ -1344,7 +1276,7 @@ export const ADMIN_T: Record<Lang, AdminStrings> = {
     gumroadReconcileNow: "Run reconciliation now",
     gumroadReconciling: "Reconciling…",
     gumroadNothingPending: "Nothing to catch up on right now.",
-    gumroadLinkEmailPlaceholder: "email of the account to link",
+    gumroadLinkEmailPlaceholder: "e-mail of the account to link",
     gumroadLink: "Link",
     gumroadLinking: "Linking…",
     gumroadLinked: "Linked successfully.",
@@ -1371,3 +1303,7 @@ export const ADMIN_T: Record<Lang, AdminStrings> = {
 export function adminLocale(lang: Lang) {
   return lang === "fr" ? "fr-FR" : "en-GB";
 }
+
+/** Spacing follows the language: "12 %" and "Label : 3" in French, "12%" and "Label: 3" in English. */
+export const percent = (n: number, lang: Lang) => (lang === "fr" ? `${n} %` : `${n}%`);
+export const labelled = (label: string, value: string | number, lang: Lang) => (lang === "fr" ? `${label} : ${value}` : `${label}: ${value}`);

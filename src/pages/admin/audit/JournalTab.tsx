@@ -1,9 +1,6 @@
-import { useEffect, useState } from "react";
-import { useCached } from "../../../lib/pageCache";
 import { useLanguage } from "../../../i18n";
 import { localize } from "../../../lib/i18nText";
-import { supabase } from "../../../lib/supabase";
-import { adminLocale } from "../../adminI18n";
+import { adminLocale, labelled } from "../../adminI18n";
 import { AUDIT_T } from "../../adminAuditI18n";
 import { EMAIL_T, type SegmentId, type TemplateCategory } from "../../adminEmailsI18n";
 import DataTable, { type Column } from "../DataTable";
@@ -18,6 +15,8 @@ interface JournalRow {
   target_id: string | null;
   target_label: string | null;
   detail: Record<string, unknown> | null;
+  /** The account named in the detail, when it still exists. */
+  account: string | null;
 }
 
 export default function JournalTab() {
@@ -25,26 +24,12 @@ export default function JournalTab() {
   const t = AUDIT_T[lang];
   const locale = adminLocale(lang);
   const { data } = useAdminContext();
-  const [rows, setRows] = useCached<JournalRow[] | null>("audit:journal", null);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!supabase) return;
-    supabase
-      .from("admin_audit_log")
-      .select("id, created_at, actor, action, target_type, target_id, target_label, detail")
-      .order("created_at", { ascending: false })
-      .limit(2000)
-      .then(({ data: res, error: e }) => {
-        if (e) setError(e.message);
-        else setRows((res as JournalRow[]) ?? []);
-      });
-  }, [setRows]);
 
   const actionLabel = (action: string) => t.journal.actions[action] ?? action.replace(/_/g, " ");
+  const actorLabel = (actor: string) => (actor === "system" ? t.journal.system : actor);
   const targetLabel = (r: JournalRow) => {
     const kind = r.target_type ? (t.journal.targets[r.target_type] ?? r.target_type) : "";
-    return r.target_label ? `${kind}${kind ? " : " : ""}${r.target_label}` : kind;
+    return r.target_label ? (kind ? labelled(kind, r.target_label, lang) : r.target_label) : kind;
   };
 
   function detailOf(r: JournalRow) {
@@ -52,12 +37,11 @@ export default function JournalTab() {
     const certId = typeof d.certification_id === "string" ? d.certification_id : null;
     const cert = data.certs.find((c) => c.id === certId);
     const userId = typeof d.user_id === "string" ? d.user_id : null;
-    const profile = data.profiles.find((p) => p.id === userId);
     return t.journal.describe(r.action, d, {
       segment:
         typeof d.segment === "string" ? (EMAIL_T[lang].segments[d.segment as SegmentId]?.label ?? null) : null,
       certification: cert ? localize(cert.name, lang) : null,
-      account: profile ? (profile.first_name ? `${profile.first_name} (${profile.email})` : profile.email) : userId,
+      account: r.account ?? userId,
       category:
         typeof d.category === "string" ? (EMAIL_T[lang].categories[d.category as TemplateCategory] ?? d.category) : null,
       locale,
@@ -67,6 +51,7 @@ export default function JournalTab() {
   const columns: Column<JournalRow>[] = [
     {
       key: "date",
+      field: "created_at",
       label: t.journal.colDate,
       value: (r) => r.created_at,
       filter: "date",
@@ -74,38 +59,34 @@ export default function JournalTab() {
     },
     {
       key: "by",
+      field: "actor",
       label: t.journal.colBy,
       filter: "options",
-      value: (r) => (r.actor === "system" ? t.journal.system : r.actor),
+      value: (r) => actorLabel(r.actor),
+      labelOf: actorLabel,
     },
     {
       key: "action",
       label: t.journal.colAction,
       filter: "options",
       value: (r) => actionLabel(r.action),
+      labelOf: actionLabel,
       render: (r) => <span className="font-medium text-ink">{actionLabel(r.action)}</span>,
     },
     { key: "target", label: t.journal.colTarget, value: targetLabel },
-    { key: "detail", label: t.journal.colDetail, value: detailOf },
+    { key: "detail", label: t.journal.colDetail, value: detailOf, also: ["account"] },
   ];
 
   return (
     <div>
       <p className="mt-5 text-sm text-muted">{t.journal.intro}</p>
-      {error && <p className="mt-4 rounded-lg bg-red-500/10 px-3 py-2 text-sm text-danger-ink">{error}</p>}
-      {!rows && !error ? (
-        <p className="mt-6 text-sm text-muted">{t.loading}</p>
-      ) : (
-        rows && (
-          <DataTable
-            rows={rows}
-            columns={columns}
-            rowKey={(r) => String(r.id)}
-            emptyText={t.journal.empty}
-            initialSort={{ key: "date", dir: "desc" }}
-          />
-        )
-      )}
+      <DataTable
+        source={{ list: "journal" }}
+        columns={columns}
+        rowKey={(r) => String(r.id)}
+        emptyText={t.journal.empty}
+        initialSort={{ key: "date", dir: "desc" }}
+      />
     </div>
   );
 }

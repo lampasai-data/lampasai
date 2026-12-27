@@ -22,7 +22,14 @@ BEGIN
     'SELECT public.admin_delete_exam_vouchers(ARRAY[gen_random_uuid()])',
     'SELECT public.admin_set_feedback_handled(gen_random_uuid(), true)',
     'SELECT public.admin_count_email_recipients(''all'', NULL, ''service'')',
-    'SELECT * FROM public.admin_email_segment_members(''all'', NULL, ''service'')'
+    'SELECT * FROM public.admin_email_segment_members(''all'', NULL, ''service'')',
+    'SELECT public.admin_course_stats(''[]'')',
+    'SELECT public.admin_course_followers(''[]'')',
+    'SELECT public.admin_counts()',
+    'SELECT public.admin_set_lab_lock(''tp-git'', ARRAY[0], ''solution'', false)',
+    'SELECT public.admin_stats(''overview'')',
+    'SELECT public.admin_list(''users'')',
+    'SELECT public.admin_list(''people'', ''{}'', ''{"ids": true}'')'
   ] LOOP
     PERFORM pg_temp.t_attendu('membre refuse : ' || left(appel, 60),
       pg_temp.t_valeur(m, appel) ~* 'ERREUR.*(forbidden|admin only)', pg_temp.t_valeur(m, appel));
@@ -42,6 +49,17 @@ BEGIN
   -- 4. L'administrateur (jeton portant son adresse) passe les gardes.
   PERFORM pg_temp.t_attendu('admin : am_i_admin() = true', pg_temp.t_valeur(adm, 'SELECT public.am_i_admin()', email) = 'true', NULL);
   PERFORM pg_temp.t_passe('admin : lecture de l''activite', adm, 'SELECT count(*) FROM public.admin_user_activity()', email);
+  PERFORM pg_temp.t_passe('admin : suivi des formations', adm, 'SELECT public.admin_course_stats(''[]''), public.admin_course_followers(''[]'')', email);
+  PERFORM pg_temp.t_passe('admin : chiffres du tableau de bord', adm, 'SELECT public.admin_counts(), public.admin_stats(''overview''), public.admin_stats(''sales''), public.admin_stats(''users''), public.admin_stats(''exams''), public.admin_stats(''retention'')', email);
+  FOREACH appel IN ARRAY ARRAY['users', 'people', 'recipients', 'sales', 'nudge', 'top', 'journal', 'feedback', 'signals', 'unsubscribed', 'gumroad_logs', 'vouchers'] LOOP
+    PERFORM pg_temp.t_passe('admin : tableau ' || appel, adm,
+      format('SELECT public.admin_list(%L, ''{"view": "open", "segment": "all", "type": "service"}'', ''{"search": "a", "search_in": ["email"], "sort": "created_at", "facets": ["status"]}'')', appel), email);
+  END LOOP;
+  -- Un nom de colonne ne devient jamais du SQL : une tentative d'injection ne trouve simplement rien.
+  PERFORM pg_temp.t_attendu('tableaux : nom de colonne piege sans effet',
+    pg_temp.t_valeur(adm, 'SELECT public.admin_list(''people'', ''{}'', ''{"sort": "id); drop table x; --", "texts": {"x'''' or true --": "a"}}'') ->> ''total''', email) = '0', NULL);
+  PERFORM pg_temp.t_refuse('les lignes brutes ne sont pas appelables', adm, 'SELECT public.fn_admin_rows(''users'', ''{}'')', 'permission denied', email);
+  PERFORM pg_temp.t_refuse('le calcul interne du suivi n''est pas appelable', adm, 'SELECT * FROM public.fn_course_follows(''[]'', ''all'', NULL)', 'permission denied', email);
   PERFORM pg_temp.t_passe('admin : compte des destinataires', adm, 'SELECT public.admin_count_email_recipients(''all'', NULL, ''service'')', email);
   PERFORM pg_temp.t_attendu('admin : lit les profils', pg_temp.t_vues(adm, 'profiles', email) ~ '^[1-9]', NULL);
   PERFORM pg_temp.t_attendu('admin : lit les achats (tableau de ventes)', pg_temp.t_vues(adm, 'certification_purchases', email) ~ '^[0-9]+$', NULL);

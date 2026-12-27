@@ -13,7 +13,7 @@ BEGIN
   SELECT string_agg(c.relname, ', ' ORDER BY c.relname) INTO v FROM pg_class c
    WHERE c.relnamespace = 'public'::regnamespace AND c.relkind IN ('r', 'p')
      AND NOT EXISTS (SELECT 1 FROM pg_policies p WHERE p.schemaname = 'public' AND p.tablename = c.relname)
-     AND c.relname <> ALL (ARRAY['rate_limit_events']);
+     AND c.relname <> ALL (ARRAY['rate_limit_events', 'course_content', 'lab_locks']);
   PERFORM pg_temp.t_attendu('toute table a des regles (sauf celles volontairement fermees)', v IS NULL, 'sans regle : ' || v);
 
   -- 3. Aucune regle d'ecriture sans condition (USING / WITH CHECK = true).
@@ -51,6 +51,7 @@ BEGIN
   -- 8. Fonctions reservees au serveur (service_role) : jamais appelables depuis le site.
   SELECT string_agg(p.proname, ', ') INTO v FROM pg_proc p
    WHERE p.pronamespace = 'public'::regnamespace AND p.proname = ANY (ARRAY[
+     'fn_admin_people', 'fn_admin_purchases', 'fn_admin_rows', 'fn_sale_fees', 'fn_course_follows', 'fn_course_open', 'fn_my_lab_locks',
      'claim_exam_voucher', 'fn_audit', 'fn_email_recipients', 'fn_email_segment', 'record_and_count_rate_limit', 'security_scan'])
      AND (has_function_privilege('anon', p.oid, 'EXECUTE') OR has_function_privilege('authenticated', p.oid, 'EXECUTE'));
   PERFORM pg_temp.t_attendu('fonctions serveur fermees au site (vouchers, journal, limites, scan)', v IS NULL, v);
@@ -63,7 +64,8 @@ BEGIN
        'admin_delete_security_signals', 'admin_email_segment_members', 'admin_handle_security_signal',
        'admin_handle_security_signals', 'admin_run_security_scan', 'admin_set_certification_price',
        'admin_set_feedback_handled', 'admin_user_activity', 'admin_user_last_sign_in', 'am_i_admin',
-       'admin_class_refresh_access', 'join_class',
+       'admin_class_refresh_access', 'admin_course_stats', 'admin_course_followers', 'join_class',
+       'admin_counts', 'admin_stats', 'admin_list', 'course_content', 'course_answer', 'lab_locks_of', 'admin_set_lab_lock',
        'my_class_assessments', 'open_assessment', 'save_assessment_copy', 'can_use_copy_file',
        'get_certification_leaderboard_preview', 'get_certification_period_leaderboard', 'get_my_attempt_summary',
        'set_my_language', 'submit_feedback', 'update_my_avatar', 'update_my_first_name',

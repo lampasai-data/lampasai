@@ -4,6 +4,7 @@ import { useLanguage } from "../i18n";
 import { localePath } from "../lib/localePath";
 import {
   flattenSteps,
+  courseOutline,
   loadCourse,
   quizPassed,
   readProgress,
@@ -14,15 +15,18 @@ import {
   type Course,
   type QuizResults,
 } from "../lib/courses";
+import { Chevron } from "../components/course/Arrows";
 import { Rich, SlideBlock } from "../components/course/SlideBlocks";
 import QuizBlock from "../components/course/QuizBlock";
 import LabBlock from "../components/course/LabBlock";
-import { LAB_STEP, labForCourse, loadLab, type Lab } from "../lib/labs";
-import { myClasses } from "../lib/classes";
+import { drawingWords } from "../lib/words/words";
+import { LAB_STEP, labForCourse, labOutline, loadLab, reloadLab, type Lab } from "../lib/labs";
+import { myClasses, type JoinedClass } from "../lib/classes";
 import CourseResult from "../components/course/CourseResult";
 import lampasLogo from "../assets/lampas-badge.webp";
 import BackLink from "../components/BackLink";
 import ThemeSwitch from "../components/ThemeSwitch";
+import LangSwitch from "../components/LangSwitch";
 import { useAuth } from "../context/AuthContext";
 import { schedulePush, syncCourseProgress } from "../lib/courseSync";
 
@@ -44,7 +48,10 @@ const T = {
     allCourses: "Toutes les formations",
     learn: "Au programme",
     part: "Partie",
-    partsTitle: "La formation en deux temps",
+    colon: " : ",
+    partsTitle: "Au programme",
+    practice: "de pratique",
+    labLocked: "S'active quand la partie 2 est validée",
     partDone: "Validée",
     partLocked: "S'active quand la partie 1 est validée",
     startPart: (n: number) => `Commencer la partie ${n}`,
@@ -54,6 +61,8 @@ const T = {
     exitPresent: "Quitter la présentation",
     loading: "Chargement de la formation…",
     notFound: "Cette formation n'existe pas.",
+    failed: "La formation n'a pas pu se charger. Connexion à contrôler, puis nouvel essai.",
+    retry: "Réessayer",
     level: "Niveau",
     duration: "Durée",
     chapters: "notions",
@@ -71,7 +80,10 @@ const T = {
     allCourses: "All courses",
     learn: "What you'll learn",
     part: "Part",
-    partsTitle: "The course in two parts",
+    colon: ": ",
+    partsTitle: "What you'll learn",
+    practice: "of practice",
+    labLocked: "Unlocks once part 2 is passed",
     partDone: "Passed",
     partLocked: "Unlocks once part 1 is passed",
     startPart: (n: number) => `Start part ${n}`,
@@ -81,6 +93,8 @@ const T = {
     exitPresent: "Leave the presentation",
     loading: "Loading the course…",
     notFound: "This course doesn't exist.",
+    failed: "The course could not be loaded. Check the connection, then try again.",
+    retry: "Try again",
     level: "Level",
     duration: "Duration",
     chapters: "topics",
@@ -93,16 +107,25 @@ const SIDEBAR_MIN = 200;
 const SIDEBAR_MAX = 440;
 const SIDEBAR_DEFAULT = 272;
 
+// "16 h" counts the lab: without it, its own hours come off.
+const withoutPractice = (course: Course) => {
+  const off = (course.parts ?? []).reduce((sum, p) => sum + (parseInt(p.practice?.duration ?? "0", 10) || 0), 0);
+  return course.duration.replace(/\d+/, (h) => String(Number(h) - off));
+};
+
 export default function CourseViewer() {
   const { slug = "" } = useParams();
   const { lang } = useLanguage();
   const t = T[lang];
   const [course, setCourse] = useState<Course | null | undefined>(undefined);
+  /** The lessons couldn't be read; `attempt` counts the tries asked by the reader. */
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   // Courses need an account. Signed out, whatever step the link asks for, only
   // the presentation page shows; starting the course opens the sign-in window.
   // The step stays in the URL and opens once signed in. Progress then follows
   // the account.
-  const { user, ready: authReady, openAuthModal, closeAuthModal } = useAuth();
+  const { user, isAdmin, profileReady, ready: authReady, openAuthModal, closeAuthModal } = useAuth();
   const userId = user?.id;
   const guest = authReady && !user;
   const [params, setParams] = useSearchParams();
@@ -179,60 +202,87 @@ export default function CourseViewer() {
   const [scoresIn, setScoresIn] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const stageRef = useRef<HTMLDivElement>(null);
+  /** The course on screen, whatever its language. */
+  const loaded = useRef<string | null>(null);
 
+  // Signed out, only the outline and the presentation page exist: the lessons
+  // are read from the database once there is an account.
   useEffect(() => {
+    if (!authReady) return;
     let cancelled = false;
-    setCourse(undefined);
-    setSettled(false);
-    setScoresIn(false);
-    loadCourse(slug)
-      .then((c) => {
+    setFailed(false);
+    // Only the language or the sign-in changed: same steps, so the reader stays where they are.
+    const swap = loaded.current === slug;
+    if (!swap) {
+      loaded.current = null;
+      setCourse(undefined);
+      setSettled(false);
+      setScoresIn(false);
+    }
+    Promise.all([userId ? loadCourse(slug, lang) : courseOutline(slug, lang), drawingWords(lang)])
+      .then(([c, applyWords]) => {
         if (cancelled) return;
+        applyWords();
+        if (swap) return setCourse(c);
+        loaded.current = slug;
         // Scores in the same render as the course, so the progress gate never
         // sees a course without them (it would send the reader back to quiz 1).
         setQuizResults(c ? readQuizResults(c.slug) : {});
         setCourse(c);
       })
-      .catch(() => !cancelled && setCourse(null));
+      .catch(() => !cancelled && setFailed(true));
     return () => {
       cancelled = true;
     };
-  }, [slug]);
+  }, [slug, lang, authReady, userId, attempt]);
 
   const steps = useMemo(() => (course ? flattenSteps(course) : []), [course]);
   // Progress gate: a chapter quiz not yet passed (2/3) locks everything after it,
   // up to the end of the course, presenting included: in class, a section is
   // presented, its quiz taken together, and that unlocks the next one. Once every
   // quiz is passed the whole course is open, so it can be presented end to end.
+  // Signed out, scores left in this browser unlock and validate nothing.
   const blockAt = useMemo(() => {
-    const i = steps.findIndex(({ step }) => step.kind === "quiz" && !quizPassed(quizResults[step.id]));
+    const i = steps.findIndex(({ step }) => step.kind === "quiz" && (guest || !quizPassed(quizResults[step.id])));
     return i === -1 ? steps.length : i;
-  }, [steps, quizResults]);
+  }, [steps, quizResults, guest]);
   const requested = params.get("etape");
   // The lab closes the course: open once every quiz is passed, or earlier when
   // the teacher gave it to one of the learner's classes.
-  const [lab, setLab] = useState<Lab | null>(null);
-  const [givenLabs, setGivenLabs] = useState<string[] | null>(null);
+  const [loadedLab, setLab] = useState<Lab | null>(null);
+  const [classes, setClasses] = useState<JoinedClass[] | null>(null);
   useEffect(() => {
+    if (!authReady) return;
     let cancelled = false;
     setLab(null);
     const labSlug = labForCourse(slug);
-    if (labSlug) void loadLab(labSlug).then((l) => !cancelled && setLab(l));
+    if (labSlug)
+      (userId ? loadLab(labSlug, lang) : labOutline(labSlug, lang))
+        .then((l) => !cancelled && setLab(l))
+        .catch(() => !cancelled && setFailed(true));
     return () => {
       cancelled = true;
     };
-  }, [slug]);
+  }, [slug, lang, authReady, userId, attempt]);
   useEffect(() => {
     if (!userId) return;
     let cancelled = false;
     myClasses(userId)
-      .then((list) => !cancelled && setGivenLabs(list.flatMap((c) => c.lab_slugs)))
-      .catch(() => !cancelled && setGivenLabs([]));
+      .then((list) => !cancelled && setClasses(list))
+      .catch(() => !cancelled && setClasses([]));
     return () => {
       cancelled = true;
     };
   }, [userId]);
-  const labOpen = lab !== null && ((steps.length > 0 && blockAt >= steps.length) || Boolean(givenLabs?.includes(lab.slug)));
+  // Taken in a class that was not given the lab: nothing says that it exists,
+  // so a class short of time misses nothing. Held too until the classes are known.
+  const classesKnown = classes !== null;
+  const labSlug = labForCourse(slug);
+  const labHeld =
+    Boolean(userId) && !isAdmin && (classes === null || (labSlug !== null && classes.some((c) => c.course_slugs.includes(slug)) && !classes.some((c) => c.lab_slugs.includes(labSlug))));
+  const lab = labHeld ? null : loadedLab;
+  // Always open for the admin, who runs the session and shows or hides its solutions.
+  const labOpen = lab !== null && (isAdmin || (steps.length > 0 && blockAt >= steps.length) || Boolean(classes?.some((c) => c.lab_slugs.includes(lab.slug))));
   const wantsLab = requested === LAB_STEP;
   const inLab = wantsLab && !finished && !guest;
   const index = guest ? 0 : Math.max(0, steps.findIndex((s) => s.step.id === requested));
@@ -241,10 +291,12 @@ export default function CourseViewer() {
   // No step in the URL (or the presentation page): resume where the reader stopped,
   // or start at the top. `landed` is the step this opened on.
   const landed = useRef<string | null>(null);
+  const opened = useRef<string | null>(null);
   const currentId = useRef<string | undefined>(undefined);
   currentId.current = current?.step.id;
   useEffect(() => {
-    if (!course || steps.length === 0) return;
+    if (!course || steps.length === 0 || opened.current === course.slug) return;
+    opened.current = course.slug;
     setSeen(new Set(readProgress(course.slug)?.seen ?? []));
     if (requested === LAB_STEP || steps.findIndex((s) => s.step.id === requested) > 0) return;
     const target = resumeStep(steps, readProgress(course.slug)) ?? steps[0].step.id;
@@ -309,7 +361,7 @@ export default function CourseViewer() {
       if (userId) schedulePush(userId, course.slug);
     }
     setSeen((prev) => (prev.has(current.step.id) ? prev : new Set(prev).add(current.step.id)));
-    document.title = `${current.step.title} · ${course.title} | Lampas .ai`;
+    document.title = `${current.step.title} - ${course.title} | Lampas .ai`;
     stageRef.current?.scrollTo({ top: 0 });
     window.scrollTo({ top: 0 });
   }, [course, current, index, steps, userId, wantsLab]);
@@ -371,11 +423,15 @@ export default function CourseViewer() {
     document.title = `${lab.title} | Lampas .ai`;
     window.scrollTo({ top: 0 });
   }, [inLab, lab, course]);
+  const refreshLab = useCallback(() => {
+    const labSlug = labForCourse(slug);
+    if (labSlug) reloadLab(labSlug, lang).then((l) => l && setLab(l)).catch(() => undefined);
+  }, [slug, lang]);
   // A link to a lab still locked lands on the quiz to pass.
   useEffect(() => {
-    if (!course || !inLab || !lab || labOpen || !userId || givenLabs === null || synced.current === null) return;
+    if (!course || !inLab || !loadedLab || labOpen || !userId || !profileReady || !classesKnown || synced.current === null) return;
     go(steps.length);
-  }, [course, inLab, lab, labOpen, userId, givenLabs, go, steps.length]);
+  }, [course, inLab, loadedLab, labOpen, userId, profileReady, classesKnown, go, steps.length]);
 
   // A notice about a locked step fades after a few seconds.
   useEffect(() => {
@@ -495,7 +551,17 @@ export default function CourseViewer() {
   const [openParts, setOpenParts] = useState<string[]>([]);
   useEffect(() => setOpenParts(partId ? [partId] : []), [partId]);
 
-  if (course === undefined || !authReady || (course && current && index === 0 && !inLab && !settled)) return <p className="px-6 py-24 text-center text-muted">{t.loading}</p>;
+  if (failed)
+    return (
+      <div className="px-6 py-24 text-center">
+        <p className="text-muted">{t.failed}</p>
+        <button type="button" onClick={() => setAttempt((n) => n + 1)} className="brand-gradient mt-5 rounded-full px-6 py-2.5 text-sm font-semibold text-white transition hover:opacity-90">
+          {t.retry}
+        </button>
+      </div>
+    );
+  // `outline`: just signed in, the lessons are on their way.
+  if (course === undefined || !authReady || (userId && course?.outline) || (course && current && index === 0 && !inLab && !settled)) return <p className="px-6 py-24 text-center text-muted">{t.loading}</p>;
   if (course === null || !current)
     return (
       <div className="px-6 py-24 text-center">
@@ -513,11 +579,15 @@ export default function CourseViewer() {
   const progress = Math.round((position / count) * 100);
   const step = current.step;
   const isCover = !inLab && step.kind !== "quiz" && step.layout === "cover";
+  // Three columns side by side, or a long row of choices, need more room than a text.
+  const wide = !inLab && step.kind !== "quiz" && step.blocks.some((block) => ("compare" in block && block.compare.length > 2) || ("diagram" in block && ["chart-chooser", "pbi-window", "pq-window"].includes(block.diagram)));
+  // A row of five commands: a little more room than a text, no more.
+  const roomy = !inLab && step.kind !== "quiz" && step.blocks.some((block) => "diagram" in block && block.diagram === "branch-story");
   // The course's home page: only its card is in focus. The outline, the first
   // slide and the controls wait behind it, blurred, until the course starts.
   const welcome = isCover && index === 0 && !finished;
   const partCover = isCover && index > 0 ? part : undefined;
-  const partDone = (p: { last: number }) => blockAt > p.last;
+  const partDone = (p: { last: number }) => Boolean(user) && blockAt > p.last;
   const totalChapters = partCover?.chapters.length ?? course.chapters.length;
 
   const chapterList = (chapters: Course["chapters"]) =>
@@ -554,15 +624,15 @@ export default function CourseViewer() {
                     ) : (
                       <span
                         className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border text-[9px] ${
-                          s.kind === "quiz" && quizPassed(quizResults[s.id])
+                          user && s.kind === "quiz" && quizPassed(quizResults[s.id])
                             ? "border-green bg-green text-white"
-                            : seen.has(s.id)
+                            : user && seen.has(s.id)
                               ? "border-teal bg-teal text-white"
                               : "border-black/20"
                         }`}
                         aria-hidden="true"
                       >
-                        {seen.has(s.id) || quizPassed(quizResults[s.id]) ? "✓" : ""}
+                        {user && (seen.has(s.id) || quizPassed(quizResults[s.id])) ? "✓" : ""}
                       </span>
                     )}
                     <span className="min-w-0 flex-1 truncate">{s.nav ?? s.title}</span>
@@ -589,9 +659,13 @@ export default function CourseViewer() {
                   className="group flex w-full items-start gap-2 text-left"
                 >
                   <span className="min-w-0 flex-1">
-                    <span className="block text-xs font-semibold text-teal-dark">
+                    <span className="flex items-center gap-2 text-xs font-semibold text-teal-dark">
                       {t.part} {p.n}
-                      {partDone(p) && <span className="ml-2 font-medium text-green-ink">{t.partDone}</span>}
+                      {partDone(p) && (
+                        <span role="img" aria-label={t.partDone} title={t.partDone} className="flex h-4 w-4 items-center justify-center rounded-full bg-green text-[0.55rem] text-white">
+                          ✓
+                        </span>
+                      )}
                     </span>
                     <span className="mt-0.5 block font-display text-[0.95rem] font-semibold leading-snug text-ink">{p.title}</span>
                   </span>
@@ -620,19 +694,19 @@ export default function CourseViewer() {
 
   // Floating control, bottom right: previous, position, next.
   const control = (
-    <div className="fixed right-4 bottom-4 z-30 flex items-center gap-1 rounded-full border border-black/[0.08] bg-white/90 p-1 shadow-lg backdrop-blur-md sm:right-6 sm:bottom-6">
+    <div className="fixed right-4 bottom-4 z-30 flex items-center gap-0.5 rounded-full border border-black/[0.08] bg-white/90 p-0.5 shadow-lg backdrop-blur-md sm:right-6 sm:bottom-6">
       <button
         type="button"
         onClick={goPrev}
         disabled={index === 0 && !finished && !inLab}
         aria-label={t.prev}
-        className="flex h-9 w-9 items-center justify-center rounded-full text-ink transition hover:bg-black/[0.06] disabled:opacity-30"
+        className="flex h-7 w-7 items-center justify-center rounded-full text-ink transition hover:bg-black/[0.06] disabled:opacity-30"
       >
-        <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+        <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
           <path d="M15 18l-6-6 6-6" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </button>
-      <span className="min-w-[4.2rem] text-center font-mono text-xs text-muted tabular-nums">
+      <span className="min-w-[3.4rem] text-center font-mono text-[0.7rem] text-muted tabular-nums">
         {position + (inLab ? 1 : 0)} / {count + withLab}
       </span>
       <button
@@ -640,9 +714,9 @@ export default function CourseViewer() {
         onClick={goNext}
         disabled={inLab || (finished && !lab)}
         aria-label={t.next}
-        className="brand-gradient flex h-9 w-9 items-center justify-center rounded-full text-white transition hover:opacity-90 disabled:opacity-30"
+        className="brand-gradient flex h-7 w-7 items-center justify-center rounded-full text-white transition hover:opacity-90 disabled:opacity-30"
       >
-        <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+        <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
           <path d="M9 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </button>
@@ -685,14 +759,20 @@ export default function CourseViewer() {
             <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#ffffff] shadow-sm ring-1 ring-black/[0.06]">
               <img src={lampasLogo} alt="" className="h-[2.35rem] w-[2.35rem] max-w-none object-contain" />
             </span>
-            <span className="hidden font-display text-[0.95rem] font-semibold text-ink sm:inline">
+            <span className="hidden text-sm font-medium text-ink sm:inline">
               Lampas <span className="brand-gradient-text">.ai</span>
             </span>
           </Link>
           <span className="hidden h-5 w-px bg-black/10 sm:block" />
-          <p className="min-w-0 flex-1 truncate text-sm">
-            <span className="font-display font-semibold text-ink">{course.title}</span>
-            {!welcome && <span className="hidden text-muted md:inline"> · {part && `${t.part} ${part.n} · `}{inLab ? t.lab : current.chapter.title}</span>}
+          <p className="min-w-0 flex-1 truncate text-xs">
+            <span className="font-medium text-ink">{course.title}</span>
+            {!welcome && (
+              <span className="hidden text-muted md:inline">
+                <Chevron />
+                {part && <>{t.part} {part.n}<Chevron /></>}
+                {inLab ? t.lab : current.chapter.title}
+              </span>
+            )}
           </p>
           {!welcome && (
             <button
@@ -703,6 +783,7 @@ export default function CourseViewer() {
               {t.outline}
             </button>
           )}
+          <LangSwitch />
           <ThemeSwitch lang={lang} />
           {!welcome && (
             <button
@@ -789,7 +870,7 @@ export default function CourseViewer() {
               screen, long ones scroll. Bottom padding keeps clear of the floating control. */}
           <div
             className={`mx-auto flex min-h-[calc(100dvh-59px)] w-full flex-col justify-center px-4 pt-8 sm:px-8 sm:pt-10 ${isCover && !finished ? "pb-24" : "pb-28"} ${
-              presenting ? "max-w-6xl" : isCover && !finished ? "max-w-5xl" : "max-w-4xl"
+              presenting ? "max-w-6xl" : (isCover && !finished) || wide ? "max-w-5xl" : roomy ? "max-w-[60rem]" : "max-w-4xl"
             }`}
           >
             <div className={presenting ? "[zoom:1.15]" : undefined}>
@@ -812,12 +893,12 @@ export default function CourseViewer() {
             ) : isCover ? (
               // Course home: who/what on the left with the start button, what you'll learn on the
               // right, compact enough to fit a laptop screen without scrolling.
-              <section className={`grid gap-8 rounded-3xl border border-black/[0.06] bg-white px-6 py-12 sm:px-14 sm:py-16 lg:grid-cols-[1.25fr_1fr] lg:items-center lg:gap-12 ${welcome ? "shadow-2xl" : "shadow-sm"}`}>
+              <section className={`grid gap-8 rounded-3xl border border-black/[0.06] bg-white px-6 py-8 sm:px-12 sm:py-9 lg:items-center lg:gap-10 ${parts.length > 0 && !partCover ? "lg:grid-cols-[1.1fr_1fr]" : "lg:grid-cols-[1.25fr_1fr]"} ${welcome ? "shadow-2xl" : "shadow-sm"}`}>
                 <div>
-                  <p className="text-sm font-medium text-teal-dark">{partCover ? `${course.title} · ${t.part} ${partCover.n}` : course.title}</p>
                   {partCover && partCover.n > 1 && (
-                    <p className="mt-3 w-fit rounded-full bg-green/12 px-3 py-1 text-xs font-semibold text-green-ink">{t.partPassed(partCover.n - 1)}</p>
+                    <p className="mb-3 w-fit rounded-full bg-green/12 px-3 py-1 text-xs font-semibold text-green-ink">{t.partPassed(partCover.n - 1)}</p>
                   )}
+                  <p className="text-sm font-medium text-teal-dark">{course.title}{partCover && <><Chevron />{t.part} {partCover.n}</>}</p>
                   <h1 className="mt-3 font-display text-3xl font-semibold leading-tight text-ink sm:text-[2.3rem]">{step.title}</h1>
                   <div className="mt-4 flex flex-col gap-4">
                     {step.blocks
@@ -828,10 +909,10 @@ export default function CourseViewer() {
                   </div>
                   <div className="mt-5 flex flex-wrap gap-2 text-xs">
                     <span className="rounded-full bg-teal/10 px-3 py-1 font-medium text-teal-dark">
-                      {t.level} : {course.level}
+                      {t.level}{t.colon}{course.level}
                     </span>
                     <span className="rounded-full bg-teal/10 px-3 py-1 font-medium text-teal-dark">
-                      {t.duration} : {partCover?.duration ?? course.duration}
+                      {t.duration}{t.colon}{partCover?.duration ?? (labHeld ? withoutPractice(course) : course.duration)}{partCover?.practice && !labHeld && ` + ${partCover.practice.duration} ${t.practice}`}
                     </span>
                     <span className="rounded-full bg-teal/10 px-3 py-1 font-medium text-teal-dark">
                       {totalChapters} {t.chapters}
@@ -850,7 +931,7 @@ export default function CourseViewer() {
                 {parts.length > 0 && !partCover ? (
                   <div>
                     <p className="font-display text-base font-semibold text-ink">{t.partsTitle}</p>
-                    <ol className="mt-3.5 flex flex-col gap-3">
+                    <ol className="mt-3 flex flex-col gap-2.5">
                       {parts.map((p) => {
                         const locked = p.first > blockAt;
                         return (
@@ -859,20 +940,48 @@ export default function CourseViewer() {
                               type="button"
                               disabled={locked}
                               onClick={() => go(p.n === 1 ? index + 1 : p.first)}
-                              className={`flex w-full gap-4 rounded-2xl border border-black/[0.07] bg-white/80 p-5 text-left shadow-sm transition ${locked ? "cursor-default" : "hover:border-teal/50"}`}
+                              className={`flex w-full gap-3.5 rounded-2xl border border-black/[0.07] bg-white/80 px-4 py-3.5 text-left shadow-sm transition ${locked ? "cursor-default" : "hover:border-teal/50"}`}
                             >
-                              <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full font-display text-base font-semibold ${locked ? "bg-black/[0.06] text-ink/70" : "brand-gradient text-white"}`}>{p.n}</span>
-                              <span className="min-w-0">
-                                <span className="block font-display text-[1.05rem] font-semibold leading-snug text-ink">{p.title}</span>
-                                <span className="mt-1.5 block text-[0.93rem] leading-relaxed text-ink/80">{p.text}</span>
-                                {(locked || partDone(p)) && (
-                                  <span className={`mt-2 block text-xs font-medium ${locked ? "text-muted" : "text-green-ink"}`}>{locked ? t.partLocked : t.partDone}</span>
-                                )}
+                              <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full font-display text-base font-semibold ${partDone(p) ? "bg-green text-white" : "bg-black/[0.06] text-ink/70"}`}>
+                                {p.n}
+                                {partDone(p) && <span className="sr-only"> {t.partDone}</span>}
+                              </span>
+                              <span className="min-w-0 flex-1">
+                                <span className="flex items-start justify-between gap-3">
+                                  <span className="font-display text-[1.05rem] font-semibold leading-snug text-ink">{p.title}</span>
+                                  {p.duration && <span className="shrink-0 rounded-full bg-teal/10 px-2.5 py-0.5 text-xs font-medium whitespace-nowrap text-teal-dark">{p.duration}</span>}
+                                </span>
+                                <span className="mt-1 block text-[0.93rem] leading-snug text-ink/80">{p.text}</span>
+                                {locked && <span className="mt-1 block text-xs font-medium text-muted">{t.partLocked}</span>}
                               </span>
                             </button>
                           </li>
                         );
                       })}
+                      {parts.map((p) => p.practice && !labHeld && (
+                        <li key={`${p.id}-lab`}>
+                          <button
+                            type="button"
+                            disabled={!labOpen}
+                            onClick={openLab}
+                            className={`flex w-full gap-3.5 rounded-2xl border border-black/[0.07] bg-white/80 px-4 py-3.5 text-left shadow-sm transition ${labOpen ? "hover:border-teal/50" : "cursor-default"}`}
+                          >
+                            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-black/[0.06] text-ink/70">
+                              <svg viewBox="0 0 24 24" className="h-[1.15rem] w-[1.15rem]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                <path d="M4 20l1-4.5L16.5 4a2 2 0 0 1 2.8 0l.7.7a2 2 0 0 1 0 2.8L8.5 19 4 20ZM14.5 6l3.5 3.5" />
+                              </svg>
+                            </span>
+                            <span className="min-w-0 flex-1">
+                              <span className="flex items-start justify-between gap-3">
+                                <span className="font-display text-[1.05rem] font-semibold leading-snug text-ink">{t.lab}</span>
+                                <span className="shrink-0 rounded-full bg-teal/10 px-2.5 py-0.5 text-xs font-medium whitespace-nowrap text-teal-dark">{p.practice.duration}</span>
+                              </span>
+                              <span className="mt-1 block text-[0.93rem] leading-snug text-ink/80">{p.practice.text}</span>
+                              {!labOpen && <span className="mt-1 block text-xs font-medium text-muted">{t.labLocked}</span>}
+                            </span>
+                          </button>
+                        </li>
+                      ))}
                     </ol>
                   </div>
                 ) : step.blocks.some((block) => "ul" in block) && (
@@ -894,19 +1003,22 @@ export default function CourseViewer() {
                 )}
               </section>
             ) : inLab ? (
-              lab && <LabBlock lab={lab} userId={userId} lang={lang} />
+              lab && <LabBlock lab={lab} userId={userId} lang={lang} isAdmin={isAdmin} onHintsBack={refreshLab} />
             ) : (
               <section key={step.id} className="course-step-in animate-[course-step-in_.25s_ease-out]">
                 {step.kind !== "quiz" && <p className="text-sm font-medium text-teal-dark">{current.chapter.title}</p>}
-                <h1 className="mt-2 font-display text-2xl font-semibold leading-tight text-ink sm:text-[2rem]">{step.title}</h1>
+                <h1 className={`mt-2 font-display text-2xl font-semibold leading-tight text-ink sm:text-[2rem] ${roomy ? "xl:-mr-8" : ""}`}>{step.title}</h1>
                 <div className="mt-7 flex flex-col gap-6">
                   {step.kind === "quiz" ? (
                     <QuizBlock
                       key={step.id}
+                      course={course.slug}
+                      quiz={step.id}
                       questions={step.questions}
                       lang={lang}
                       previous={quizResults[step.id]}
                       onComplete={(score, total) => onQuizComplete(step.id, score, total)}
+                      last={index === steps.length - 1}
                       onContinue={() => go(index + 1)}
                     />
                   ) : (

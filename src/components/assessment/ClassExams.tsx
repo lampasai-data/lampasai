@@ -58,7 +58,7 @@ const T = {
   },
   en: {
     title: "Exams",
-    hidden: "Students only see an exam once it's shared.",
+    hidden: "The class only sees an exam once it's shared.",
     share: "Share with the class",
     duration: "Duration (minutes)",
     closes: "Due before",
@@ -71,7 +71,7 @@ const T = {
     until: (d: string) => `open until ${d}`,
     closed: (d: string) => `closed on ${d}`,
     closeNow: "Close now",
-    confirmClose: "Close the exam? Students still working will be stopped immediately.",
+    confirmClose: "Close the exam? Participants still working will be stopped immediately.",
     reopen: "Reopen",
     withdraw: "Withdraw",
     notStarted: "Not started",
@@ -81,8 +81,8 @@ const T = {
     edit: "Edit",
     hidePoints: "Hide points",
     showPoints: "Show points",
-    pointsHidden: "points hidden from students",
-    withPoints: "Show points to students",
+    pointsHidden: "points hidden from participants",
+    withPoints: "Show points to participants",
     done: "Returned",
     grade: "Grade",
     see: "Review",
@@ -149,7 +149,7 @@ export default function ClassExams({ classId, className, members, lang, onGradin
   if (current && currentExam)
     return <GradeCopy key={current.id} exam={currentExam} copy={current} student={name(current.user_id)} lang={lang} onBack={() => open(null)} onSaved={() => void load()} />;
 
-  const when = (d: string) => new Date(d).toLocaleString(lang === "fr" ? "fr-FR" : "en-US", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+  const when = (d: string) => new Date(d).toLocaleString(lang === "fr" ? "fr-FR" : "en-GB", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
   const btn = "rounded-full border border-black/10 bg-white px-4 py-2 text-sm font-medium text-ink transition hover:bg-black/[0.04]";
 
   return (
@@ -244,7 +244,7 @@ export default function ClassExams({ classId, className, members, lang, onGradin
                     const state = !c ? t.notStarted : c.returned_at ? t.done : live ? t.writing : c.submitted_at ? t.toGrade(todo) : t.timeOver;
                     return (
                       <li key={uid} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3 text-sm">
-                        <span className="min-w-0 flex-1 truncate font-medium text-ink">{name(uid)}</span>
+                        <span className={`min-w-0 grow truncate font-medium text-ink ${c ? "basis-full sm:basis-0" : "basis-0"}`}>{name(uid)}</span>
                         <span className={c && !c.returned_at && !live ? "font-medium text-amber-ink" : "text-muted"}>{state}</span>
                         {c && !live && <span className="font-semibold text-ink tabular-nums">{fmtPoints(score, lang)} / {fmtPoints(exam.max_points, lang)}</span>}
                         {c && !live && (

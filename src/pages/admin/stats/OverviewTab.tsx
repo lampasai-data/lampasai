@@ -1,11 +1,12 @@
 import { useLanguage } from "../../../i18n";
 import { localize } from "../../../lib/i18nText";
 import { ADMIN_T, adminLocale } from "../../adminI18n";
-import { currencyOf, feeRateOf, formatMoney, netCents, sumByCurrency } from "../../../lib/money";
-import { DAY_MS, isActivePurchase, type AdminPurchase } from "../../../lib/adminData";
+import { formatMoney } from "../../../lib/money";
+import { useAdminStats } from "../../../lib/adminData";
 import type { DisplayCurrency } from "../../../lib/useDisplayCurrency";
 import DataTable, { type Column } from "../DataTable";
 import { Card, FunnelChart } from "../charts";
+import type { SaleRow } from "./SalesTab";
 import { useAdminContext } from "../useAdminContext";
 
 export default function OverviewTab({ currency }: { currency: DisplayCurrency }) {
@@ -13,78 +14,48 @@ export default function OverviewTab({ currency }: { currency: DisplayCurrency })
   const a = ADMIN_T[lang];
   const locale = adminLocale(lang);
   const { data, loading } = useAdminContext();
-  const { profiles, purchases, results, certs } = data;
+  const { certs } = data;
+  const { stats, error } = useAdminStats("overview");
 
-  if (loading) {
-    return <p className="mt-8 text-sm text-muted">{a.loading}</p>;
-  }
+  if (error) return <p className="mt-6 rounded-lg bg-red-500/10 px-3 py-2 text-sm text-danger-ink">{a.dt.loadError}</p>;
+  if (!stats || loading) return <p className="mt-8 text-sm text-muted">{a.loading}</p>;
 
-  const now = Date.now();
-  const paid = purchases.filter((p) => p.status === "paid");
-  const realSales = paid.filter((p) => p.source !== "voucher");
-  const saleFeesOf = (p: AdminPurchase) => (p.gumroad_sale_id ? data.saleFees.get(p.gumroad_sale_id) : undefined);
-  const netEurOf = (p: AdminPurchase) => netCents(p.amount_cents, feeRateOf(saleFeesOf(p)));
-
-  // EUR view: what customers paid, and an estimate of the net (real amount
-  // minus Gumroad's share). Other currencies are never added to the euros.
-  const revenueByCurrency = sumByCurrency(realSales);
-  const revenueEur = revenueByCurrency.get("eur") ?? 0;
-  const otherRevenue = [...revenueByCurrency.entries()]
+  // Other currencies are never added to the euros.
+  const otherRevenue = Object.entries(stats.revenue)
     .filter(([c]) => c !== "eur")
     .map(([c, cents]) => formatMoney(cents, c, locale))
     .join(" + ");
-  const eurWithFees = realSales.filter((p) => currencyOf(p.currency) === "eur" && saleFeesOf(p));
-  const netEur = eurWithFees.reduce((sum, p) => sum + netEurOf(p), 0);
 
-  // USD view: Gumroad's own figures (price and fee in USD cents); price - fee
-  // is exactly what lands in the Gumroad balance.
-  const usdSales = realSales.filter((p) => saleFeesOf(p));
-  const revenueUsd = usdSales.reduce((sum, p) => sum + saleFeesOf(p)!.priceUsdCents, 0);
-  const netUsd = usdSales.reduce((sum, p) => sum + saleFeesOf(p)!.priceUsdCents - saleFeesOf(p)!.feeUsdCents, 0);
-
-  const netUnknown =
-    currency === "usd"
-      ? realSales.length - usdSales.length
-      : realSales.filter((p) => currencyOf(p.currency) === "eur").length - eurWithFees.length;
-  const activeAccess = purchases.filter((p) => isActivePurchase(p, now));
-  const sales7d = realSales.filter((p) => now - new Date(p.created_at).getTime() < 7 * DAY_MS);
-  const sessions7d = results.filter((r) => now - new Date(r.completed_at).getTime() < 7 * DAY_MS);
-
-  const profileById = new Map(profiles.map((p) => [p.id, p]));
   const certName = (id: string) => {
     const c = certs.find((x) => x.id === id);
     return c ? localize(c.name, lang) : id;
   };
-  const columns: Column<AdminPurchase>[] = [
+  const columns: Column<SaleRow>[] = [
     {
       key: "buyer",
       label: a.st.colBuyer,
-      value: (p) => `${profileById.get(p.user_id)?.first_name ?? ""} ${profileById.get(p.user_id)?.email ?? ""}`.trim(),
-      render: (p) => {
-        const buyer = profileById.get(p.user_id);
-        return (
-          <span className="font-medium text-ink">
-            {buyer?.first_name ?? buyer?.email ?? "-"}
-            <span className="block text-xs font-normal text-muted">{buyer?.email}</span>
-          </span>
-        );
-      },
+      value: (p) => p.buyer,
+      render: (p) => (
+        <span className="font-medium text-ink">
+          {p.first_name ?? p.email ?? "-"}
+          <span className="block text-xs font-normal text-muted">{p.email}</span>
+        </span>
+      ),
     },
-    { key: "cert", label: a.st.colCertification, value: (p) => certName(p.certification_id), filter: "options" },
-    { key: "source", label: a.st.colSource, value: (p) => a.sourceLabel(p.source), filter: "options" },
+    { key: "cert", field: "certification_id", label: a.st.colCertification, value: (p) => certName(p.certification_id), labelOf: certName, filter: "options" },
+    { key: "source", label: a.st.colSource, value: (p) => a.sourceLabel(p.source), labelOf: a.sourceLabel, filter: "options" },
     {
       key: "amount",
+      field: currency === "eur" ? "amount" : "usd",
       label: a.st.colAmount,
-      value: (p) => (currency === "eur" ? p.amount_cents : (saleFeesOf(p)?.priceUsdCents ?? null)),
+      value: (p) => (currency === "eur" ? p.amount : p.usd),
       align: "right",
-      render: (p) => {
-        if (currency === "eur") return formatMoney(p.amount_cents, p.currency, locale);
-        const f = saleFeesOf(p);
-        return f ? formatMoney(f.priceUsdCents, "usd", locale) : "-";
-      },
+      render: (p) =>
+        currency === "eur" ? formatMoney(p.amount, p.currency, locale) : p.usd !== null ? formatMoney(p.usd, "usd", locale) : "-",
     },
     {
       key: "date",
+      field: "created_at",
       label: a.st.colDate,
       value: (p) => p.created_at,
       filter: "date",
@@ -92,37 +63,34 @@ export default function OverviewTab({ currency }: { currency: DisplayCurrency })
     },
   ];
 
-  // Funnel over every account (the admin's own test account left out).
-  const funnelUsers = profiles.filter((p) => p.id !== data.adminUserId);
-  const funnelUserIds = new Set(funnelUsers.map((p) => p.id));
-  const countUsers = (ids: Iterable<string>) => [...new Set(ids)].filter((id) => funnelUserIds.has(id)).length;
+  // Every account but the admin's own test one.
   const funnelRows = [
-    { label: a.st.funnelSignups, value: funnelUsers.length },
-    ...(data.activityLoaded
-      ? [{ label: a.st.funnelAnswered, value: countUsers(data.activity.keys()) }]
-      : []),
-    { label: a.st.funnelExam, value: countUsers(results.map((r) => r.user_id)) },
-    { label: a.st.funnelBought, value: countUsers(realSales.map((p) => p.user_id)) },
-    { label: a.st.funnelActive, value: countUsers(activeAccess.map((p) => p.user_id)) },
+    { label: a.st.funnelSignups, value: stats.funnel.signups },
+    { label: a.st.funnelAnswered, value: stats.funnel.answered },
+    { label: a.st.funnelExam, value: stats.funnel.exam },
+    { label: a.st.funnelBought, value: stats.funnel.bought },
+    { label: a.st.funnelActive, value: stats.funnel.active },
   ];
 
   const kpis = [
-    { label: a.kpiUsers, value: profiles.length },
-    { label: a.kpiActiveAccess, value: activeAccess.length },
+    { label: a.kpiUsers, value: stats.users },
+    { label: a.kpiActiveAccess, value: stats.active_access },
     currency === "eur"
       ? {
           label: a.kpiRevenue,
-          value: formatMoney(revenueEur, "eur", locale),
+          value: formatMoney(stats.revenue.eur ?? 0, "eur", locale),
           hint: otherRevenue ? `+ ${otherRevenue}` : undefined,
         }
-      : { label: a.kpiRevenue, value: formatMoney(revenueUsd, "usd", locale), hint: a.st.kpiRevenueHintUsd },
+      : { label: a.kpiRevenue, value: formatMoney(stats.revenue_usd, "usd", locale), hint: a.st.kpiRevenueHintUsd },
+    // Euros: an estimate (the real amount minus Gumroad's share). Dollars:
+    // Gumroad's own price minus its fee, exactly what lands in the balance.
     {
       label: a.st.kpiNet,
-      value: currency === "eur" ? formatMoney(netEur, "eur", locale) : formatMoney(netUsd, "usd", locale),
-      hint: currency === "eur" ? a.st.kpiNetHint(netUnknown) : a.st.kpiNetHintUsd(netUnknown),
+      value: currency === "eur" ? formatMoney(stats.net_eur, "eur", locale) : formatMoney(stats.net_usd, "usd", locale),
+      hint: currency === "eur" ? a.st.kpiNetHint(stats.net_eur_unknown) : a.st.kpiNetHintUsd(stats.net_usd_unknown),
     },
-    { label: a.kpiSales7d, value: sales7d.length },
-    { label: a.kpiSessions7d, value: sessions7d.length },
+    { label: a.kpiSales7d, value: stats.sales_7d },
+    { label: a.kpiSessions7d, value: stats.exams_7d },
   ];
 
   return (
@@ -146,9 +114,9 @@ export default function OverviewTab({ currency }: { currency: DisplayCurrency })
 
       <DataTable
         title={a.recentSales}
-        rows={realSales}
+        source={{ list: "sales", args: { sales_only: true } }}
         columns={columns}
-        rowKey={(p) => `${p.user_id}-${p.certification_id}-${p.created_at}`}
+        rowKey={(p) => p.id}
         initialSort={{ key: "date", dir: "desc" }}
         emptyText={a.noSalesYet}
       />

@@ -1,22 +1,42 @@
 import { useLanguage } from "../../../i18n";
 import { localize } from "../../../lib/i18nText";
-import { isActivePurchase, type AdminPurchase } from "../../../lib/adminData";
-import { bucketTitle, inRange, timeBuckets, type DateRange } from "../../../lib/dateRange";
-import { currencyOf, feeRateOf, formatMoney, netCents, sumByCurrency } from "../../../lib/money";
-import { ADMIN_T, adminLocale } from "../../adminI18n";
+import { dayBuckets, rangeArgs, useAdminStats } from "../../../lib/adminData";
+import { bucketTitle, type DateRange } from "../../../lib/dateRange";
+import { formatMoney } from "../../../lib/money";
+import { ADMIN_T, adminLocale, labelled } from "../../adminI18n";
 import Badge from "../Badge";
 import { Card, Donut, Kpi, KpiGrid, TimeLine } from "../charts";
 import DataTable, { type Column } from "../DataTable";
 import { useAdminContext } from "../useAdminContext";
+
+/** A row of the "sales" list. `net` and `usd` are null when Gumroad's fee is unknown. */
+export interface SaleRow {
+  id: string;
+  buyer: string;
+  first_name: string | null;
+  email: string | null;
+  certification_id: string;
+  source: string;
+  status: string;
+  amount: number;
+  currency: string;
+  net: number | null;
+  usd: number | null;
+  created_at: string;
+  expires_at: string;
+}
 
 export default function SalesTab({ range }: { range: DateRange }) {
   const { lang } = useLanguage();
   const a = ADMIN_T[lang];
   const st = a.st;
   const locale = adminLocale(lang);
-  const { data } = useAdminContext();
-  const { profiles, certs, saleFees } = data;
-  const purchases = data.purchases.filter((p) => inRange(p.created_at, range));
+  const { data, loading } = useAdminContext();
+  const { certs } = data;
+  const { stats, error } = useAdminStats("sales", range);
+
+  if (error) return <p className="mt-6 rounded-lg bg-red-500/10 px-3 py-2 text-sm text-danger-ink">{a.dt.loadError}</p>;
+  if (!stats || loading) return <p className="mt-8 text-sm text-muted">{a.loading}</p>;
 
   const eur = (cents: number) => formatMoney(cents, "eur", locale);
   const fmtDate = (iso: string) => new Date(iso).toLocaleDateString(locale);
@@ -24,88 +44,72 @@ export default function SalesTab({ range }: { range: DateRange }) {
     const c = certs.find((x) => x.id === id);
     return c ? localize(c.name, lang) : id;
   };
-  const profileById = new Map(profiles.map((p) => [p.id, p]));
-  const buyerName = (p: AdminPurchase) => {
-    const u = profileById.get(p.user_id);
-    return u?.first_name ? `${u.first_name} (${u.email ?? ""})` : (u?.email ?? "-");
-  };
+  const buyerName = (p: SaleRow) => (p.first_name ? `${p.first_name} (${p.email ?? ""})` : (p.email ?? "-"));
 
-  // Everything outside the dashboard is shown in euros. Gumroad reports its
-  // fee as a share of the price (the ratio is the same in USD and EUR), so the
-  // euro net is the real amount minus that share - an estimate.
-  const feesOf = (p: AdminPurchase) => (p.gumroad_sale_id ? saleFees.get(p.gumroad_sale_id) : undefined);
-  const netEurOf = (p: AdminPurchase) => netCents(p.amount_cents, feeRateOf(feesOf(p)));
-
-  const now = Date.now();
-  const sales = purchases.filter((p) => p.status === "paid" && p.source !== "voucher");
-  // Euros and other currencies are never added together: charts and the
-  // headline figures are EUR, any other currency is listed beside them.
-  const eurSales = sales.filter((p) => currencyOf(p.currency) === "eur");
-  const revenue = eurSales.reduce((sum, p) => sum + p.amount_cents, 0);
-  const withFees = eurSales.filter((p) => feesOf(p) !== undefined);
-  const unknownFees = eurSales.length - withFees.length;
-  const netEur = withFees.reduce((sum, p) => sum + netEurOf(p), 0);
-  const feesEur = withFees.reduce((sum, p) => sum + p.amount_cents - netEurOf(p), 0);
-  const otherRevenue = [...sumByCurrency(sales).entries()]
+  // Euros and other currencies are never added together: charts and headline
+  // figures are EUR, any other currency is listed beside them. The euro net is
+  // an estimate: the real amount minus the share Gumroad reports as its fee.
+  const revenue = stats.revenue.eur ?? 0;
+  const otherRevenue = Object.entries(stats.revenue)
     .filter(([c]) => c !== "eur")
     .map(([c, cents]) => formatMoney(cents, c, locale))
     .join(" + ");
-  const vouchers = purchases.filter((p) => p.status === "paid" && p.source === "voucher").length;
-  const activeAccess = data.purchases.filter((p) => isActivePurchase(p, now)).length;
+  const { vouchers } = stats;
 
-  const buckets = timeBuckets(eurSales, (p) => p.created_at, (p) => p.amount_cents, range);
+  const buckets = dayBuckets(stats.days, range);
   const bySource = ["gumroad", "stripe"].map((source) => {
-    const rows = eurSales.filter((p) => p.source === source);
-    return { label: a.sourceLabel(source), value: rows.reduce((s, p) => s + p.amount_cents, 0), hint: st.salesCount(rows.length) };
+    const row = stats.by_source[source] ?? { cents: 0, n: 0 };
+    return { label: a.sourceLabel(source), value: row.cents, hint: st.salesCount(row.n) };
   });
   const byCert = certs.map((c) => {
-    const rows = eurSales.filter((p) => p.certification_id === c.id);
-    return { label: certName(c.id), value: rows.reduce((s, p) => s + p.amount_cents, 0), hint: st.salesCount(rows.length) };
+    const row = stats.by_cert[c.id] ?? { cents: 0, n: 0 };
+    return { label: certName(c.id), value: row.cents, hint: st.salesCount(row.n) };
   });
 
-  const columns: Column<AdminPurchase>[] = [
-    { key: "date", label: st.colDate, value: (p) => p.created_at, filter: "date", render: (p) => fmtDate(p.created_at) },
+  const columns: Column<SaleRow>[] = [
+    { key: "date", field: "created_at", label: st.colDate, value: (p) => p.created_at, filter: "date", render: (p) => fmtDate(p.created_at) },
     { key: "buyer", label: st.colBuyer, value: buyerName, render: (p) => <span className="font-medium text-ink">{buyerName(p)}</span> },
-    { key: "cert", label: st.colCertification, value: (p) => certName(p.certification_id), filter: "options" },
-    { key: "source", label: st.colSource, value: (p) => a.sourceLabel(p.source), filter: "options" },
+    { key: "cert", field: "certification_id", label: st.colCertification, value: (p) => certName(p.certification_id), labelOf: certName, filter: "options" },
+    { key: "source", label: st.colSource, value: (p) => a.sourceLabel(p.source), labelOf: a.sourceLabel, filter: "options" },
     {
       key: "amount",
       label: st.colAmount,
-      value: (p) => p.amount_cents,
+      value: (p) => p.amount,
       align: "right",
-      render: (p) => (p.source === "voucher" ? "-" : formatMoney(p.amount_cents, p.currency, locale)),
+      render: (p) => (p.source === "voucher" ? "-" : formatMoney(p.amount, p.currency, locale)),
     },
     {
       key: "net",
       label: st.colNet,
-      value: (p) => (p.source === "voucher" || !feesOf(p) ? null : netEurOf(p)),
+      value: (p) => p.net,
       align: "right",
       render: (p) =>
-        p.source === "voucher" || !feesOf(p) ? (
+        p.net === null ? (
           "-"
         ) : (
-          <span className="font-medium text-ink">{formatMoney(netEurOf(p), p.currency, locale)}</span>
+          <span className="font-medium text-ink">{formatMoney(p.net, p.currency, locale)}</span>
         ),
     },
     {
       key: "status",
       label: st.colStatus,
       value: (p) => st.statusLabel(p.status),
+      labelOf: st.statusLabel,
       filter: "options",
       render: (p) => <Badge tone={p.status === "paid" ? "green" : "muted"}>{st.statusLabel(p.status)}</Badge>,
     },
-    { key: "expires", label: st.colExpires, value: (p) => p.expires_at, filter: "date", render: (p) => fmtDate(p.expires_at) },
+    { key: "expires", field: "expires_at", label: st.colExpires, value: (p) => p.expires_at, filter: "date", render: (p) => fmtDate(p.expires_at) },
   ];
 
   return (
     <>
       <KpiGrid>
         <Kpi label={st.kpiRevenue} value={eur(revenue)} hint={otherRevenue ? `+ ${otherRevenue}` : st.kpiRevenueHint} />
-        <Kpi label={st.kpiFees} value={eur(feesEur)} hint={st.kpiFeesHint} />
-        <Kpi label={st.kpiNet} value={eur(netEur)} hint={st.kpiNetHint(unknownFees)} />
-        <Kpi label={st.kpiSales} value={sales.length} hint={vouchers ? `+ ${vouchers} voucher${vouchers > 1 ? "s" : ""}` : undefined} />
-        <Kpi label={st.kpiAvgBasket} value={eurSales.length ? eur(revenue / eurSales.length) : "-"} />
-        <Kpi label={st.kpiActiveAccess} value={activeAccess} />
+        <Kpi label={st.kpiFees} value={eur(stats.fees)} hint={st.kpiFeesHint} />
+        <Kpi label={st.kpiNet} value={eur(stats.net)} hint={st.kpiNetHint(stats.unknown_fees)} />
+        <Kpi label={st.kpiSales} value={stats.sales} hint={vouchers ? `+ ${vouchers} voucher${vouchers > 1 ? "s" : ""}` : undefined} />
+        <Kpi label={st.kpiAvgBasket} value={stats.sales_eur ? eur(revenue / stats.sales_eur) : "-"} />
+        <Kpi label={st.kpiActiveAccess} value={stats.active_access} />
       </KpiGrid>
 
       <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -123,16 +127,16 @@ export default function SalesTab({ range }: { range: DateRange }) {
             buckets={buckets}
             locale={locale}
             format={eur}
-            tooltip={(b) => `${bucketTitle(b, locale, st.weekOf)} : ${eur(b.value)} · ${st.salesCount(b.count)}`}
+            tooltip={(b) => labelled(bucketTitle(b, locale, st.weekOf), `${eur(b.value)} · ${st.salesCount(b.count)}`, lang)}
           />
         </Card>
       </div>
 
       <DataTable
         title={st.allSales}
-        rows={purchases}
+        source={{ list: "sales", args: rangeArgs(range) }}
         columns={columns}
-        rowKey={(p) => `${p.user_id}-${p.certification_id}-${p.created_at}`}
+        rowKey={(p) => p.id}
         initialSort={{ key: "date", dir: "desc" }}
       />
     </>

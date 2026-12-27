@@ -6,9 +6,9 @@ import { useCached } from "../lib/pageCache";
 import { localize } from "../lib/i18nText";
 import { localePath } from "../lib/localePath";
 import { myClasses, type JoinedClass } from "../lib/classes";
-import { loadCourse, readProgress, type Course } from "../lib/courses";
+import { courseOutline, readProgress, type Course } from "../lib/courses";
 import { claimLocalProgress, remoteSeen } from "../lib/courseSync";
-import { labPath, labTasks, loadLab, type Lab } from "../lib/labs";
+import { labPath, labTasks, labOutline, type Lab } from "../lib/labs";
 import { myAssessments, type ClassAssessment } from "../lib/assessments";
 import { getPurchasedCertificationIds, listCertifications, type CertificationSummary } from "../lib/quizData";
 import BackLink from "../components/BackLink";
@@ -115,8 +115,8 @@ function Space() {
   const userId = user?.id;
   const key = `space:${userId ?? ""}:${id}`;
   const [cls, setCls] = useCached<JoinedClass | null | undefined>(key, undefined);
-  const [courses, setCourses] = useCached<Course[]>(`${key}:courses`, []);
-  const [labs, setLabs] = useCached<Lab[]>(`${key}:labs`, []);
+  const [courses, setCourses] = useCached<Course[]>(`${key}:courses:${lang}`, []);
+  const [labs, setLabs] = useCached<Lab[]>(`${key}:labs:${lang}`, []);
   const [certs, setCerts] = useCached<(CertificationSummary & { until?: string })[]>(`${key}:certs`, []);
   const [seen, setSeen] = useCached<Record<string, string[]>>(`${key}:seen`, {});
   const [exams, setExams] = useCached<ClassAssessment[]>(`${key}:exams`, []);
@@ -128,8 +128,8 @@ function Space() {
     (async () => {
       const c = (await myClasses(userId)).find((x) => x.class_id === id) ?? null;
       const [cs, ls, allCerts, access, ex, progress] = await Promise.all([
-        Promise.all((c?.course_slugs ?? []).map(loadCourse)),
-        Promise.all((c?.lab_slugs ?? []).map(loadLab)),
+        Promise.all((c?.course_slugs ?? []).map((s) => courseOutline(s, lang))),
+        Promise.all((c?.lab_slugs ?? []).map((s) => labOutline(s, lang))),
         c?.certification_ids.length ? listCertifications() : [],
         c?.certification_ids.length ? getPurchasedCertificationIds(userId) : new Map<string, { expiresAt: string }>(),
         c ? myAssessments(id).catch(() => []) : [],
@@ -146,7 +146,7 @@ function Space() {
     return () => {
       cancelled = true;
     };
-  }, [userId, id, setCls, setCourses, setLabs, setCerts, setSeen, setExams]);
+  }, [userId, id, lang, setCls, setCourses, setLabs, setCerts, setSeen, setExams]);
 
   const wrap = "mx-auto max-w-3xl px-6 pt-10 pb-24";
   const back = <BackLink to={`${localePath("/formations", lang)}?onglet=cours`} label={t.back} />;

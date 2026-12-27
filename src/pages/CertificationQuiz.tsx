@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import ShareResultModal from "../components/ShareResultModal";
 import PodiumBanner from "../components/PodiumBanner";
 import { claimPodium } from "../lib/podium";
@@ -13,6 +13,7 @@ import {
   getMyCertificationRank,
   type PurchasedCertificationAccess,
 } from "../lib/quizData";
+import { useScrollLock } from "../lib/useScrollLock";
 import { useCheckoutSuccessPoll } from "../lib/useCheckoutSuccessPoll";
 import type { LocalizedText, Question } from "../data/types";
 import { useAuth } from "../context/AuthContext";
@@ -417,6 +418,38 @@ function ScoreRing({ pct, goal, className = "h-32 w-32" }: { pct: number; goal: 
   );
 }
 
+// Floating list of rubrics. It is the only part of the exam window that
+// scrolls: it takes the room left on its best side, below or above.
+function DomainList({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLUListElement>(null);
+  useLayoutEffect(() => {
+    const place = () => {
+      const list = ref.current;
+      const anchor = list?.parentElement?.getBoundingClientRect();
+      if (!list || !anchor) return;
+      const below = window.innerHeight - anchor.bottom - 20;
+      const above = anchor.top - 20;
+      const up = below < 220 && above > below;
+      list.style.maxHeight = `${Math.max(140, Math.min(320, up ? above : below))}px`;
+      list.style.top = up ? "auto" : "calc(100% + 8px)";
+      list.style.bottom = up ? "calc(100% + 8px)" : "auto";
+    };
+    place();
+    window.addEventListener("resize", place);
+    return () => window.removeEventListener("resize", place);
+  });
+  return (
+    <ul
+      ref={ref}
+      role="listbox"
+      aria-multiselectable="true"
+      className="course-scroll absolute inset-x-0 z-30 overflow-y-auto overscroll-contain rounded-2xl border border-black/10 bg-white p-1.5 shadow-xl"
+    >
+      {children}
+    </ul>
+  );
+}
+
 export default function CertificationQuiz() {
   const { slug = "" } = useParams();
   const navigate = useNavigate();
@@ -502,6 +535,7 @@ export default function CertificationQuiz() {
 
   const [mode, setMode] = useState<"training" | "exam" | null>(null);
   const [quickExamSetup, setQuickExamSetup] = useState(false);
+  useScrollLock(cert !== null && mode === null && quickExamSetup);
   const [purchasesLoaded, setPurchasesLoaded] = useState(false);
   const [examEndsAt, setExamEndsAt] = useState<number | null>(null);
   const [examRemaining, setExamRemaining] = useState(0);
@@ -664,7 +698,7 @@ export default function CertificationQuiz() {
   }, [user, purchasesVersion]);
 
   // For a user who already has access, the mode-choice screen has nothing to
-  // choose: the free card is only ever offered to logged-out visitors, so it
+  // choose: the free card is only for people without access, so it
   // renders a "Choisis ton mode d'entraînement" heading above a single card,
   // and its "Démarrer l'examen" button starts a run with no chance to pick a
   // rubric. Go straight to the quick-exam modal instead, which is where the
@@ -1129,11 +1163,7 @@ export default function CertificationQuiz() {
                 onClick={() => setDomainPickerOpen(false)}
                 className="fixed inset-0 z-20 cursor-default"
               />
-              <ul
-                role="listbox"
-                aria-multiselectable="true"
-                className="absolute inset-x-0 top-full z-30 mt-2 max-h-64 overflow-y-auto rounded-2xl border border-black/10 bg-white p-1.5 shadow-xl"
-              >
+              <DomainList>
                 <li>
                   <button
                     type="button"
@@ -1175,7 +1205,7 @@ export default function CertificationQuiz() {
                     </li>
                   );
                 })}
-              </ul>
+              </DomainList>
             </>
           )}
         </div>
@@ -1232,10 +1262,10 @@ export default function CertificationQuiz() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative max-h-[92vh] w-full max-w-md overflow-y-auto rounded-3xl border border-black/8 bg-white shadow-2xl"
+            className="course-scroll relative w-full max-w-md rounded-3xl border [@media(max-height:540px)]:max-h-[94vh] [@media(max-height:540px)]:overflow-y-auto border-black/8 bg-white shadow-2xl"
           >
             <div
-              className="px-6 pt-6 pb-5"
+              className="rounded-t-3xl px-6 pt-6 pb-5"
               style={{ background: `linear-gradient(120deg, ${accentOf(slug)}30 0%, ${accentOf(slug)}0d 60%, transparent 100%)` }}
             >
               <button
@@ -1253,7 +1283,13 @@ export default function CertificationQuiz() {
                 <div className="min-w-0">
                   <h3 className="flex items-center gap-2 font-display text-xl font-semibold text-ink">
                     {t.quiz.modeExamTitle}
-                    <ClockIcon className="h-4 w-4 text-teal-dark" />
+                    {isPro && (
+                      <span role="img" aria-label={lang === "fr" ? "Accès ouvert" : "Access open"} title={lang === "fr" ? "Accès ouvert" : "Access open"} className="flex h-5 w-5 items-center justify-center rounded-full bg-green" style={{ color: "#fff" }}>
+                        <svg viewBox="0 0 24 24" fill="none" className="h-3 w-3" aria-hidden="true">
+                          <path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                      </span>
+                    )}
                   </h3>
                   <p className="truncate text-sm font-medium text-ink/65">{localize(cert.name, lang)}</p>
                 </div>
@@ -1266,7 +1302,7 @@ export default function CertificationQuiz() {
               {domainOptions}
             </div>
 
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-black/8 bg-black/[0.02] px-6 py-4">
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-b-3xl border-t border-black/8 bg-black/[0.02] px-6 py-4">
               <p className="text-sm font-semibold text-ink">
                 {USER_T[lang].examSetup.summary(
                   isPro ? (customCount ?? domainPoolCount) : queue.length,
@@ -1330,19 +1366,18 @@ export default function CertificationQuiz() {
           )}
 
           <div
-            className={`mt-6 grid grid-cols-1 gap-5 ${!user ? "sm:grid-cols-2" : "sm:max-w-sm"}`}
+            className={`mt-6 grid grid-cols-1 gap-5 ${!isPro ? "sm:grid-cols-2" : "sm:max-w-sm"}`}
           >
-            {/* Free (quota-limited) training is only offered to logged-out
-                visitors, to let them try before creating an account. Once
-                signed in, there's no more "free" path to offer - either
-                they're Pro (only the exam card, their unlimited practice
-                already lives inside exam mode's untimed-by-default flow) or
-                they're not yet unlocked (only the locked exam card, pushing
-                them toward unlocking rather than a free consolation mode). */}
-            {!user && (
+            {/* Free (quota-limited) training, for anyone without access to this
+                certification, signed in or not: the end of a course leads
+                here to choose between the free questions and the paid exam. */}
+            {!isPro && (
               <div className="flex h-full flex-col rounded-2xl border border-black/8 bg-white p-6 shadow-sm">
                 <h3 className="font-display text-lg font-medium text-ink">
                   {t.quiz.modeTrainingTitle}
+                  <span className="ml-2 text-sm font-normal text-muted">
+                    {t.quiz.domainQuestionCount(Math.min(FREE_QUESTION_LIMIT, cert.questions.filter((q) => !q.examOnly).length))}
+                  </span>
                 </h3>
                 <p className="mt-2 flex-1 text-sm leading-relaxed text-muted">
                   {t.quiz.modeTrainingDesc}

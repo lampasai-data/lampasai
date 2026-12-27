@@ -1,20 +1,54 @@
-import { Fragment, useState, type ReactNode } from "react";
+/** @jsxImportSource ../../lib/words */
+import { Fragment, useState, type CSSProperties, type ReactNode } from "react";
 import type { Block, FileLink } from "../../lib/courses";
 import Diagram from "./Diagrams";
-import { InlineArrow } from "./Arrows";
-import { ShotFigure, ShotTabs } from "./Shots";
+import { Chevron } from "./Arrows";
+import { Reader, type Job } from "./People";
+import { ShotFigure, ShotSlides, ShotTabs } from "./Shots";
 import { Goals, Reveal, Takeaways, TryIt } from "./InteractiveBlocks";
 
-// Inline marks used in the course text: `code`, **bold** and *italic*.
+/** Where to click in the menus: always on a line of its own, the last entry highlighted. */
+function MenuPath({ path }: { path: string }) {
+  const items = path.split(" > ");
+  return (
+    <span className="my-1.5 flex w-fit max-w-full flex-wrap items-center gap-y-1 rounded-xl border border-teal/25 bg-teal/[0.06] py-1 pr-1 pl-2.5 text-sm leading-normal">
+      <svg viewBox="0 0 24 24" className="mr-2 h-4 w-4 shrink-0 text-teal" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true">
+        <path d="M5 3.5 19 11l-6 2-2.5 6z" />
+      </svg>
+      {items.map((item, i) => (
+        <span key={i} className="flex items-center">
+          {i > 0 && (
+            <><Chevron className="!mx-1" /><span className="sr-only">puis</span></>
+          )}
+          <span className={i === items.length - 1 ? "rounded-lg bg-teal/15 px-2 py-0.5 font-semibold text-teal-dark" : "px-1 py-0.5 text-ink/85"}>
+            <Rich text={item} />
+          </span>
+        </span>
+      ))}
+    </span>
+  );
+}
+
+// Inline marks used in the course text: `code`, **bold**, *italic* and
+// [[Menu > Entry]] for a path through the menus.
 export function Rich({ text }: { text: string }) {
-  // A sequence written "step → step" gets drawn arrows between its steps.
+  if (text.includes("[[")) {
+    return (
+      <>
+        {text.split(/(\[\[.+?\]\])/).map((part, i) =>
+          part.startsWith("[[") ? <MenuPath key={i} path={part.slice(2, -2)} /> : part.trim() && <Rich key={i} text={part.trim()} />,
+        )}
+      </>
+    );
+  }
+  // A sequence written "step → step" gets a chevron between its steps.
   if (text.includes("\u00a0→ ")) {
     const steps = text.split("\u00a0→ ");
     return (
       <>
         {steps.map((step, i) => (
           <Fragment key={i}>
-            {i > 0 && <InlineArrow />}
+            {i > 0 && <Chevron />}
             <Rich text={step} />
           </Fragment>
         ))}
@@ -122,12 +156,68 @@ export function Download({ file }: { file: FileLink }) {
 
 const CONFLICT_MARK = /^(<{7}|={7}|>{7})/;
 
+/**
+ * The readers of a report, photo on top. Every line stays on one line: the
+ * type shrinks with the card (the longest line is about 21 times its size),
+ * and the cards stack, photo on the left, before it gets too small.
+ */
+function Readers({ cols }: { cols: { title: string; reader?: Job; items: string[] }[] }) {
+  return (
+    <div className="@container">
+      <div className="grid gap-4 text-[min(0.9rem,calc((100cqw-34px)/21))] @min-[480px]:text-[0.9rem] @min-[860px]:grid-cols-3 @min-[860px]:text-[min(0.95rem,calc((100cqw-134px)/63))]">
+        {cols.map((col) => (
+          <div
+            key={col.title}
+            className="overflow-hidden rounded-2xl border border-black/8 bg-white shadow-sm @min-[480px]:grid @min-[480px]:grid-cols-[2fr_3fr] @min-[480px]:items-center @min-[860px]:block"
+          >
+            <div className="bg-teal/[0.07] @min-[480px]:self-stretch @min-[860px]:border-b @min-[860px]:border-black/8">
+              {col.reader && <Reader job={col.reader} />}
+              <p className="px-4 py-2 text-center font-display text-base font-semibold text-ink">{col.title}</p>
+            </div>
+            <ul className="divide-y divide-black/[0.06] px-4 leading-relaxed whitespace-nowrap text-ink/80">
+              {col.items.map((item) => (
+                <li key={item} className="py-2.5"><Rich text={item} /></li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function SlideBlock({ block }: { block: Block }) {
+  if ("photo" in block)
+    return (
+      <div className="@container">
+        <div className="grid items-center gap-6 @min-[640px]:grid-cols-[2fr_3fr]">
+          <img
+            src={block.photo.src}
+            alt={block.photo.alt}
+            width={800}
+            height={600}
+            loading="lazy"
+            className="block aspect-[16/9] h-auto w-full rounded-2xl object-cover shadow-sm @min-[640px]:aspect-[4/3]"
+          />
+          <SlideBlock block={block.beside} />
+        </div>
+      </div>
+    );
+
+  if ("p" in block && block.oneLine)
+    return (
+      <div className="@container">
+        <p style={{ "--len": block.oneLine } as CSSProperties} className="text-[1.05rem] leading-relaxed text-ink/85 @min-[760px]:text-[min(1.05rem,calc(100cqw/var(--len)))] @min-[760px]:whitespace-nowrap">
+          <Rich text={block.p} />
+        </p>
+      </div>
+    );
+
   if ("p" in block) return <p className="text-[1.05rem] leading-relaxed text-ink/85"><Rich text={block.p} /></p>;
 
   if ("ul" in block)
     return (
-      <ul className="space-y-2.5 pl-5 text-[1.05rem] leading-relaxed text-ink/85 marker:text-teal list-disc">
+      <ul className="list-disc space-y-1.5 pl-5 text-[0.9375rem] leading-relaxed text-ink/85 marker:text-teal">
         {block.ul.map((item, i) => (
           <li key={i} className="pl-1"><Rich text={item} /></li>
         ))}
@@ -136,13 +226,13 @@ export function SlideBlock({ block }: { block: Block }) {
 
   if ("steps" in block)
     return (
-      <ol className="space-y-3">
+      <ol className="space-y-2.5">
         {block.steps.map((item, i) => (
           <li key={i} className="flex gap-3">
             <span className="brand-gradient mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full font-display text-sm font-semibold text-white">
               {i + 1}
             </span>
-            <span className="pt-0.5 text-[1.05rem] leading-relaxed text-ink/85"><Rich text={item} /></span>
+            <span className="pt-1 text-[0.9375rem] leading-relaxed text-ink/85"><Rich text={item} /></span>
           </li>
         ))}
       </ol>
@@ -156,7 +246,7 @@ export function SlideBlock({ block }: { block: Block }) {
             <code className="w-fit shrink-0 whitespace-nowrap rounded-lg bg-teal/10 px-2.5 py-1 font-mono text-sm font-semibold text-teal-dark sm:w-64">
               {c.cmd}
             </code>
-            <span className="text-[0.95rem] leading-relaxed text-ink/80"><Rich text={c.desc} /></span>
+            <span className="text-[0.9375rem] leading-relaxed text-ink/80"><Rich text={c.desc} /></span>
           </li>
         ))}
       </ul>
@@ -199,31 +289,38 @@ export function SlideBlock({ block }: { block: Block }) {
       </Panel>
     );
 
-  if ("compare" in block)
+  if ("compare" in block) {
+    if (block.compare.every((c) => c.reader)) return <Readers cols={block.compare} />;
+    const three = block.compare.length === 3;
+    // Side by side, the columns share their rows: line 2 of one faces line 2
+    // of the other, even when a text wraps.
+    const rows = { "--rows": Math.max(...block.compare.map((c) => c.items.length)) } as CSSProperties;
     return (
-      <div className={`grid gap-4 ${block.compare.length === 3 ? "lg:grid-cols-3" : "sm:grid-cols-2"}`}>
+      <div style={rows} className={`grid gap-4 ${three ? "lg:grid-cols-3 lg:gap-y-0" : "sm:grid-cols-2 sm:gap-y-0"}`}>
         {block.compare.map((col) => (
-          <div key={col.title} className="rounded-2xl border border-black/8 bg-white p-5 shadow-sm">
-            <p className="flex items-center gap-2 font-display text-base font-semibold text-ink">
-              <span
-                className={`h-2.5 w-2.5 rounded-full ${
-                  col.tone === "ok" ? "bg-green" : col.tone === "warn" ? "bg-amber" : "bg-teal"
-                }`}
-              />
-              {col.title}
-            </p>
-            <ul className="mt-3 space-y-2 text-[0.95rem] leading-relaxed text-ink/80">
+          <div
+            key={col.title}
+            className={`overflow-hidden rounded-2xl border border-black/8 bg-white shadow-sm ${
+              three ? "lg:row-[span_calc(var(--rows)+1)] lg:grid lg:grid-rows-subgrid" : "sm:row-[span_calc(var(--rows)+1)] sm:grid sm:grid-rows-subgrid"
+            }`}
+          >
+            <div className="border-b border-black/8 bg-teal/[0.07]">
+              <p className="px-5 py-3 font-display text-base font-semibold text-ink">{col.title}</p>
+            </div>
+            <ul
+              className={`divide-y divide-black/[0.06] px-5 text-[0.9375rem] leading-relaxed text-ink/80 ${
+                three ? "lg:row-[span_var(--rows)] lg:grid lg:grid-rows-subgrid" : "sm:row-[span_var(--rows)] sm:grid sm:grid-rows-subgrid"
+              }`}
+            >
               {col.items.map((item, i) => (
-                <li key={i} className="flex gap-2">
-                  <span className="text-teal" aria-hidden="true">·</span>
-                  <span><Rich text={item} /></span>
-                </li>
+                <li key={i} className="py-3"><Rich text={item} /></li>
               ))}
             </ul>
           </div>
         ))}
       </div>
     );
+  }
 
   if ("timeline" in block)
     return (
@@ -244,7 +341,7 @@ export function SlideBlock({ block }: { block: Block }) {
         {block.cards.map((card) => (
           <div key={card.title} className="rounded-2xl border border-black/8 bg-white p-5 shadow-sm">
             <p className="font-display text-base font-semibold text-ink">{card.title}</p>
-            <p className="mt-2 text-[0.95rem] leading-relaxed text-ink/80"><Rich text={card.text} /></p>
+            <p className="mt-2 text-[0.9375rem] leading-relaxed text-ink/80"><Rich text={card.text} /></p>
           </div>
         ))}
       </div>
@@ -260,13 +357,13 @@ export function SlideBlock({ block }: { block: Block }) {
       >
         <span
           className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
-            warn ? "bg-amber-500/20 text-amber-700" : "bg-teal/15 text-teal-dark"
+            warn ? "bg-amber-500/20 text-amber-ink" : "bg-teal/15 text-teal-dark"
           }`}
           aria-hidden="true"
         >
           {warn ? "!" : "i"}
         </span>
-        <p className="text-[0.98rem] leading-relaxed text-ink/85"><Rich text={block.callout} /></p>
+        <p className="text-[0.9375rem] leading-relaxed text-ink/85"><Rich text={block.callout} /></p>
       </div>
     );
   }
@@ -275,6 +372,7 @@ export function SlideBlock({ block }: { block: Block }) {
   if ("diagram" in block) return <Diagram name={block.diagram} />;
   if ("shot" in block) return <ShotFigure shot={block.shot} />;
   if ("shots" in block) return <ShotTabs shots={block.shots} />;
+  if ("slides" in block) return <ShotSlides shots={block.slides} />;
   if ("goals" in block) return <Goals items={block.goals} />;
   if ("takeaways" in block) return <Takeaways items={block.takeaways} />;
   if ("reveal" in block) return <Reveal q={block.reveal.q} a={block.reveal.a} />;

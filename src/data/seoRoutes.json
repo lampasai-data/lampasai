@@ -204,9 +204,9 @@
     },
     "/en/formations": {
       "title": "Free data courses and Power BI, Snowflake practice tests | Lampas .ai",
-      "description": "Free Git, Linux and Power BI courses (in French), and practice for the PL-300 and SnowPro Core COF-C03 certifications: explained questions, 20 free per certification, timed exam mode.",
+      "description": "Free Git, Linux and Power BI courses, and practice for the PL-300 and SnowPro Core COF-C03 certifications: explained questions, 20 free per certification, timed exam mode.",
       "h1": "Data courses and certification practice tests",
-      "intro": "Learn Git, Linux and Power BI with free courses (in French), then pick your certification and practice on exam-style questions, with an explanation for every answer: {powerbi} questions for Microsoft Power BI PL-300, {snowflake} questions for Snowflake SnowPro Core COF-C03. 20 free questions per certification, then a timed exam mode.",
+      "intro": "Learn Git, Linux and Power BI with free courses, then pick your certification and practice on exam-style questions, with an explanation for every answer: {powerbi} questions for Microsoft Power BI PL-300, {snowflake} questions for Snowflake SnowPro Core COF-C03. 20 free questions per certification, then a timed exam mode.",
       "links": [
         {
           "href": "/en/formations/power-bi",

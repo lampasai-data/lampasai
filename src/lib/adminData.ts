@@ -1,254 +1,219 @@
+import { useEffect, useState } from "react";
+import { timeBuckets, type DateRange } from "./dateRange";
+import { readCache, writeCache } from "./pageCache";
 import { supabase } from "./supabase";
 import { listCertifications, type CertificationSummary } from "./quizData";
 
-export const DAY_MS = 24 * 60 * 60 * 1000;
+// The admin area never downloads a whole table: the figures are computed in
+// the database and tables arrive one page at a time (migration 071). All of it
+// is read-only and refused to anyone but the admin.
 
-// Same threshold as the Gumroad catch-up page: a pending sale younger than
-// this is probably just waiting for the buyer to sign up.
-export const PENDING_STALE_HOURS = 24;
-export const EXPIRING_SOON_DAYS = 14;
+/** Accounts to look at, as defined by fn_admin_people(). */
+export type UserSegment =
+  | "expiring_soon"
+  | "paid_inactive"
+  | "recently_expired"
+  | "hot_leads"
+  | "refunded"
+  | "dormant_signups"
+  | "cleanup";
 
-export interface AdminProfile {
-  id: string;
-  email: string | null;
-  first_name: string | null;
-  language: string | null;
-  avatar_url: string | null;
-  plan: string;
-  created_at: string;
+export interface AdminCounts {
+  segments: Partial<Record<UserSegment, number>>;
+  gumroad_pending: number;
+  gumroad_errors: number;
 }
 
-export interface AdminPurchase {
-  user_id: string;
-  gumroad_sale_id: string | null;
-  certification_id: string;
-  amount_cents: number;
-  currency: string | null;
-  status: string;
-  source: string;
-  created_at: string;
-  expires_at: string;
-}
-
-export interface AdminExamResult {
-  user_id: string;
-  certification_id: string;
-  correct_count: number;
-  total_count: number;
-  points: number;
-  completed_at: string;
-}
-
-export interface SaleFees {
-  priceUsdCents: number;
-  feeUsdCents: number;
-}
-
-export interface UserActivity {
-  firstAnswerAt: string;
-  lastAnswerAt: string;
-  answers: number;
-  correct: number;
-  // Distinct UTC days with at least one answer (YYYY-MM-DD).
-  activeDays: string[];
-}
-
-export interface VoucherUse {
-  code: string;
-  // A code several people can use, as opposed to a single-use one.
-  shared: boolean;
-  certification_id: string;
-  redeemed_at: string;
-}
-
+/** What every admin page may need. */
 export interface AdminData {
   certs: CertificationSummary[];
-  profiles: AdminProfile[];
-  purchases: AdminPurchase[];
-  results: AdminExamResult[];
-  // Gumroad sale id -> price and fee as Gumroad reports them, in USD cents
-  // (price - fee is exactly what lands in the Gumroad balance). Their ratio
-  // is currency-independent, so it also gives a euro estimate of the net.
-  saleFees: Map<string, SaleFees>;
-  // Practice activity per user, from the admin_user_activity() function.
-  // `activityLoaded` is false when it could not be read (e.g. function missing).
-  activity: Map<string, UserActivity>;
-  activityLoaded: boolean;
-  // Last sign-in time per user id (from admin_user_last_sign_in()).
-  lastSignIn: Map<string, string>;
-  // Exam voucher codes each user redeemed.
-  voucherUses: Map<string, VoucherUse[]>;
-  pendingStaleCount: number;
-  // Gumroad events from the last 7 days that need a human look: real
-  // errors only - harmless duplicates and heartbeats are filtered out.
-  recentGumroadErrors: number;
-  // The signed-in admin's own user id, to leave their test account out of
-  // the figures (the admin address itself is never shipped to the browser).
-  adminUserId: string | null;
+  counts: AdminCounts;
 }
 
-export const EMPTY_ADMIN_DATA: AdminData = {
-  certs: [],
-  profiles: [],
-  purchases: [],
-  results: [],
-  saleFees: new Map(),
-  activity: new Map(),
-  activityLoaded: false,
-  lastSignIn: new Map(),
-  voucherUses: new Map(),
-  pendingStaleCount: 0,
-  recentGumroadErrors: 0,
-  adminUserId: null,
-};
+export const EMPTY_ADMIN_DATA: AdminData = { certs: [], counts: { segments: {}, gumroad_pending: 0, gumroad_errors: 0 } };
 
-export function isActivePurchase(p: AdminPurchase, now = Date.now()) {
-  return p.status === "paid" && new Date(p.expires_at).getTime() > now;
-}
-
-// The avatar column only exists once migration 046 is applied; until then the
-// list is read without it rather than failing the whole admin area.
-async function loadProfiles(): Promise<AdminProfile[]> {
-  if (!supabase) return [];
-  const full = await supabase.from("profiles").select("id, email, first_name, language, avatar_url, plan, created_at");
-  if (!full.error) return (full.data as AdminProfile[]) ?? [];
-  const basic = await supabase.from("profiles").select("id, email, first_name, language, plan, created_at");
-  return ((basic.data as Omit<AdminProfile, "avatar_url">[]) ?? []).map((p) => ({ ...p, avatar_url: null }));
-}
-
-// Read-only: everything here goes through the admin SELECT policies that
-// already exist (profiles, certification_purchases, exam_results, Gumroad
-// tables). Nothing in the admin area writes to access-related rows except
-// the pre-existing, explicit actions on the Gumroad and Vouchers pages.
 export async function loadAdminData(): Promise<AdminData> {
   if (!supabase) return EMPTY_ADMIN_DATA;
+  const [certs, counts] = await Promise.all([listCertifications(), supabase.rpc("admin_counts")]);
+  return { certs, counts: (counts.data as AdminCounts | null) ?? EMPTY_ADMIN_DATA.counts };
+}
 
-  const staleThreshold = new Date(Date.now() - PENDING_STALE_HOURS * 60 * 60 * 1000).toISOString();
-  const sinceLogs = new Date(Date.now() - 7 * DAY_MS).toISOString();
+/* ---------- Tables, one page at a time ---------- */
 
-  const [certs, profiles, purchases, results, pending, logs, feeLogs, activityRes, signInRes, voucherRes, redemptionRes] = await Promise.all([
-    listCertifications(),
-    loadProfiles(),
-    supabase
-      .from("certification_purchases")
-      .select("user_id, gumroad_sale_id, certification_id, amount_cents, currency, status, source, created_at, expires_at"),
-    supabase
-      .from("exam_results")
-      .select("user_id, certification_id, correct_count, total_count, points, completed_at"),
-    supabase
-      .from("pending_gumroad_purchases")
-      .select("id", { count: "exact", head: true })
-      .is("resolved_at", null)
-      .lt("created_at", staleThreshold),
-    supabase
-      .from("gumroad_webhook_logs")
-      .select("match_result, verification_result, error_message")
-      .gte("received_at", sinceLogs)
-      .limit(500),
-    // Fees are read from the stored webhook payloads (the ping, and the API
-    // sale kept alongside it): nothing extra to maintain in the purchases table.
-    supabase
-      .from("gumroad_webhook_logs")
-      .select(
-        "gumroad_sale_id, ping_price:payload->>price, ping_fee:payload->>gumroad_fee, api_price:payload->api_sale->>price, api_fee:payload->api_sale->>gumroad_fee"
-      )
-      .eq("verification_result", "verified")
-      .not("gumroad_sale_id", "is", null)
-      .limit(2000),
-    supabase.rpc("admin_user_activity"),
-    supabase.rpc("admin_user_last_sign_in"),
-    supabase.from("exam_vouchers").select("id, code, certification_id, max_redemptions").limit(5000),
-    supabase.from("exam_voucher_redemptions").select("voucher_id, user_id, redeemed_at").limit(20000),
-  ]);
+export interface ListQuery {
+  search?: string;
+  search_in?: string[];
+  search_codes?: Record<string, string[]>;
+  texts?: Record<string, string>;
+  choices?: Record<string, string[]>;
+  ranges?: Record<string, { from?: string; to?: string }>;
+  sort?: string;
+  desc?: boolean;
+  limit?: number;
+  offset?: number;
+  facets?: string[];
+}
 
-  const activity = new Map<string, UserActivity>();
-  for (const row of (activityRes.data as {
-    user_id: string;
-    first_answer_at: string;
-    last_answer_at: string;
-    answers: number;
+export interface ListPage<T> {
+  /** Rows of the table, and rows left once searched and filtered. */
+  all: number;
+  total: number;
+  rows: T[];
+  /** Distinct values of a column ("" = empty) with their number of rows. */
+  facets: Record<string, { v: string; n: number }[]>;
+}
+
+export async function loadList<T>(list: string, args: Record<string, unknown> = {}, query: ListQuery = {}): Promise<ListPage<T>> {
+  const { data, error } = await supabase!.rpc("admin_list", { p_list: list, p_args: args, p_query: query });
+  if (error) throw error;
+  return data as ListPage<T>;
+}
+
+/** Ids of every row found, not just the page shown. */
+export async function loadListIds(list: string, args: Record<string, unknown> = {}, query: ListQuery = {}): Promise<string[]> {
+  const { data, error } = await supabase!.rpc("admin_list", { p_list: list, p_args: args, p_query: { ...query, ids: true } });
+  if (error) throw error;
+  return (data as { ids: string[] }).ids;
+}
+
+export interface Person {
+  id: string;
+  first_name: string | null;
+  email: string | null;
+  language: string | null;
+}
+
+/** Names of a few accounts, by id. */
+export function usePeople(ids: string[]) {
+  const [people, setPeople] = useState<Map<string, Person>>(new Map());
+  const missing = ids.filter((id) => !people.has(id)).join();
+  useEffect(() => {
+    if (!missing || !supabase) return;
+    let current = true;
+    loadList<Person>("people", { ids: missing.split(",") }, { limit: 1000 })
+      .then(({ rows }) => current && setPeople((prev) => new Map([...prev, ...rows.map((p): [string, Person] => [p.id, p])])))
+      .catch(() => {}); // the id is shown instead
+    return () => {
+      current = false;
+    };
+  }, [missing]);
+  return people;
+}
+
+export const personLabel = (p: Person | undefined, id: string) => (p?.first_name ? `${p.first_name} (${p.email})` : (p?.email ?? id));
+
+/* ---------- Figures of the dashboard tabs ---------- */
+
+/** One day of a curve: `value` is drawn, `n` is the number of items behind it. */
+export interface DayPoint {
+  day: string;
+  value: number;
+  n: number;
+}
+type Cents = { cents: number; n: number };
+/** [how many, out of how many] */
+export type Share = [number, number];
+
+export interface AdminStatsByTab {
+  overview: {
+    users: number;
+    active_access: number;
+    revenue: Record<string, number>;
+    net_eur: number;
+    net_eur_unknown: number;
+    revenue_usd: number;
+    net_usd: number;
+    net_usd_unknown: number;
+    sales_7d: number;
+    exams_7d: number;
+    funnel: { signups: number; answered: number; exam: number; bought: number; active: number };
+  };
+  sales: {
+    revenue: Record<string, number>;
+    sales: number;
+    sales_eur: number;
+    net: number;
+    fees: number;
+    unknown_fees: number;
+    vouchers: number;
+    active_access: number;
+    by_source: Record<string, Cents | undefined>;
+    by_cert: Record<string, Cents | undefined>;
+    days: DayPoint[];
+  };
+  users: {
+    users: number;
+    signups: number;
+    active: number;
+    new_buyers: number;
+    exam: number;
+    bought: number;
+    with_access: number;
+    dormant: number;
+    days: DayPoint[];
+  };
+  exams: {
+    exams: number;
+    candidates: number;
     correct: number;
-    active_days: string[];
-  }[]) ?? []) {
-    activity.set(row.user_id, {
-      firstAnswerAt: row.first_answer_at,
-      lastAnswerAt: row.last_answer_at,
-      answers: Number(row.answers),
-      correct: Number(row.correct),
-      activeDays: row.active_days ?? [],
-    });
-  }
-
-  const lastSignIn = new Map<string, string>();
-  for (const row of (signInRes.data as { user_id: string; last_sign_in_at: string | null }[]) ?? []) {
-    if (row.last_sign_in_at) lastSignIn.set(row.user_id, row.last_sign_in_at);
-  }
-
-  const vouchersById = new Map(
-    ((voucherRes.data as { id: string; code: string; certification_id: string; max_redemptions: number }[]) ?? []).map(
-      (v) => [v.id, v]
-    )
-  );
-  const voucherUses = new Map<string, VoucherUse[]>();
-  for (const r of (redemptionRes.data as { voucher_id: string; user_id: string | null; redeemed_at: string }[]) ?? []) {
-    const v = vouchersById.get(r.voucher_id);
-    if (!v || !r.user_id) continue;
-    const list = voucherUses.get(r.user_id) ?? [];
-    list.push({
-      code: v.code,
-      shared: v.max_redemptions > 1,
-      certification_id: v.certification_id,
-      redeemed_at: r.redeemed_at,
-    });
-    voucherUses.set(r.user_id, list);
-  }
-
-  const saleFees = new Map<string, SaleFees>();
-  for (const row of (feeLogs.data as {
-    gumroad_sale_id: string;
-    ping_price: string | null;
-    ping_fee: string | null;
-    api_price: string | null;
-    api_fee: string | null;
-  }[]) ?? []) {
-    const price = Number(row.api_price ?? row.ping_price);
-    const fee = Number(row.api_fee ?? row.ping_fee);
-    const hasBoth = (row.api_price ?? row.ping_price) != null && (row.api_fee ?? row.ping_fee) != null;
-    if (hasBoth && price > 0 && fee >= 0 && fee <= price) {
-      saleFees.set(row.gumroad_sale_id, { priceUsdCents: price, feeUsdCents: fee });
-    }
-  }
-
-  const errorLogs = ((logs.data as {
-    match_result: string;
-    verification_result: string;
-    error_message: string | null;
-  }[]) ?? []).filter((l) => {
-    const isDuplicate =
-      l.match_result === "duplicate" ||
-      Boolean(l.error_message?.includes("certification_purchases_gumroad_sale_id_key"));
-    if (isDuplicate) return false;
-    return (
-      l.match_result.startsWith("error") ||
-      l.verification_result === "error" ||
-      l.verification_result === "failed"
-    );
-  });
-
-  const { data: sessionData } = await supabase.auth.getSession();
-
-  return {
-    adminUserId: sessionData.session?.user.id ?? null,
-    certs,
-    profiles,
-    purchases: (purchases.data as AdminPurchase[]) ?? [],
-    results: (results.data as AdminExamResult[]) ?? [],
-    saleFees,
-    activity,
-    activityLoaded: !activityRes.error,
-    lastSignIn,
-    voucherUses,
-    pendingStaleCount: pending.count ?? 0,
-    recentGumroadErrors: errorLogs.length,
+    answered: number;
+    scores: number[];
+    by_cert: Record<string, { sessions: number; candidates: number; correct: number; answered: number } | undefined>;
+    sales_by_cert: Record<string, number | undefined>;
+    days: DayPoint[];
+  };
+  retention: {
+    signups: number;
+    act1: Share;
+    act7: Share;
+    w1: Share;
+    w4: Share;
+    users: number;
+    active_7d: number;
+    vouchered: number;
+    voucher_buyers: number;
+    buyers: number;
+    days_to_buy: number | null;
+    answered: number;
+    exam: number;
+    voucher: number;
+    bought: number;
+    cohorts: { week: string; size: number; act_base: number; act: number; ret_base: number; ret: number; exam: number; bought: number }[];
   };
 }
+
+export const rangeArgs = (range: DateRange) => ({ from: range.from.toISOString(), to: range.to.toISOString() });
+
+/** Figures of a tab; the last ones seen are shown while fresh ones load. */
+export function useAdminStats<K extends keyof AdminStatsByTab>(tab: K, range?: DateRange) {
+  type Stats = AdminStatsByTab[K];
+  const { from, to } = range ? rangeArgs(range) : { from: undefined, to: undefined };
+  const key = `stats:${tab}:${from}:${to}`;
+  const [stats, setStats] = useState<Stats | undefined>(() => readCache<Stats>(key));
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!supabase) return;
+    let current = true;
+    const known = readCache<Stats>(key);
+    if (known) setStats(known);
+    supabase
+      .rpc("admin_stats", { p_tab: tab, p_from: from, p_to: to, p_tz: Intl.DateTimeFormat().resolvedOptions().timeZone })
+      .then(({ data, error: e }) => {
+        if (!current) return;
+        setError(e?.message ?? null);
+        if (e) return;
+        writeCache(key, data);
+        setStats(data as Stats);
+      });
+    return () => {
+      current = false;
+    };
+  }, [key, tab, from, to]);
+
+  return { stats, error };
+}
+
+/** The curve of a period, by day, week or month depending on its length. */
+export const dayBuckets = (days: DayPoint[], range: DateRange) =>
+  timeBuckets(days, (d) => `${d.day}T12:00:00`, (d) => d.value, range, (d) => d.n);

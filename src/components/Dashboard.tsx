@@ -374,7 +374,7 @@ export default function Dashboard({ certs }: { certs: CertificationSummary[] }) 
                   background: `linear-gradient(120deg, ${accentOf(cert.slug)}1a 0%, ${accentOf(cert.slug)}08 55%, transparent 100%)`,
                 }}
               >
-              <div className="flex flex-wrap items-start gap-x-3 gap-y-3">
+              <div className="flex items-center gap-4">
                 <div className="relative flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-white shadow-sm">
                   {medal !== undefined && (
                     <span className="absolute -right-1.5 -top-1.5 text-2xl leading-none drop-shadow-sm">
@@ -397,9 +397,9 @@ export default function Dashboard({ certs }: { certs: CertificationSummary[] }) 
                     <span className="brand-gradient h-2.5 w-2.5 rounded-full" />
                   )}
                 </div>
-                <div className="min-w-0 flex-1 basis-44">
-                  <div className="flex items-center gap-2">
-                    <h3 className="min-w-0 truncate font-display text-lg font-medium text-ink">
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <h3 className="min-w-0 font-display text-lg font-medium text-ink">
                       {localize(cert.name, lang)}
                     </h3>
                     {!isPro && expiresAt && (
@@ -423,11 +423,13 @@ export default function Dashboard({ certs }: { certs: CertificationSummary[] }) 
                       : t.formations.dashboardNotStarted}
                   </p>
                 </div>
+              </div>
+                {/* On its own row, so the name above is never cut. */}
                 {unlocked && (
-                  <div className="flex shrink-0 items-center gap-1.5">
+                  <div className="mt-4 flex items-center gap-2">
                     <Link
                       to={`/formations/${cert.slug}?mode=exam`}
-                      className="brand-gradient rounded-full px-4 py-2 text-xs font-semibold text-white transition hover:opacity-90"
+                      className="brand-gradient flex h-9 flex-1 items-center justify-center rounded-full px-4 text-sm font-semibold text-white transition hover:opacity-90"
                     >
                       {t.formations.dashboardContinue}
                     </Link>
@@ -460,7 +462,6 @@ export default function Dashboard({ certs }: { certs: CertificationSummary[] }) 
                     )}
                   </div>
                 )}
-              </div>
               </div>
 
               <div className="flex flex-1 flex-col px-7 pt-4 pb-5">

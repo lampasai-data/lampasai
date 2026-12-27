@@ -20,7 +20,7 @@
             },
             {
               "ul": [
-                "Comprendre ce qu'est Linux, le terminal et Bash",
+                "Comprendre Linux et l'installer sur ton ordinateur",
                 "Naviguer et manipuler des fichiers en ligne de commande",
                 "Gérer les permissions",
                 "Enchaîner des commandes pour analyser des données",
@@ -39,20 +39,27 @@
               "goals": [
                 "Savoir ce qu'est Linux et d'où il vient",
                 "Comprendre pourquoi il est partout dans la data",
-                "Distinguer terminal, shell et Bash"
+                "Distinguer terminal, shell et Bash",
+                "Installer Linux sur ton ordinateur"
               ]
             },
             {
-              "timeline": [
-                {
-                  "when": "1991",
-                  "text": "Linus Torvalds, étudiant à Helsinki, publie le noyau Linux : le cœur du système, qui fait le lien entre les programmes et le matériel."
-                },
-                {
-                  "when": "Aujourd'hui",
-                  "text": "Le noyau, associé à des milliers d'outils libres, forme des **distributions** : Ubuntu, Debian, Fedora, Red Hat…"
-                }
-              ]
+              "photo": {
+                "src": "/cours/linux/serveurs.webp",
+                "alt": "Une allée de serveurs dans un centre de données"
+              },
+              "beside": {
+                "timeline": [
+                  {
+                    "when": "1991",
+                    "text": "Linus Torvalds, étudiant à Helsinki, publie le noyau Linux : le cœur du système, qui fait le lien entre les programmes et le matériel."
+                  },
+                  {
+                    "when": "Aujourd'hui",
+                    "text": "Le noyau, associé à des milliers d'outils libres, forme des **distributions** : Ubuntu, Debian, Fedora, Red Hat…"
+                  }
+                ]
+              }
             },
             {
               "cards": [
@@ -83,15 +90,37 @@
             {
               "ul": [
                 "Le **terminal** est la fenêtre où tu tapes du texte",
-                "Le **shell** est le programme qui lit ce que tu tapes et le fait exécuter. Le plus courant s'appelle **Bash**",
-                "Bash n'est pas Linux : c'est l'interprète qui donne tes ordres au système. Et c'est aussi un vrai langage de script"
+                "Le **shell** lit ce que tu tapes et le fait exécuter. Le plus courant s'appelle **Bash**",
+                "Bash n'est pas Linux : il donne tes ordres au système. C'est aussi un langage de script"
               ]
             },
             {
               "reveal": {
                 "q": "Pourquoi apprendre des commandes alors qu'on peut tout faire à la souris ?",
-                "a": "Sur un serveur, il n'y a souvent pas d'interface graphique : seulement un terminal. Et une commande se répète, se combine et s'automatise, ce qu'un clic ne permet pas. Traiter 1 000 fichiers CSV prend une ligne."
+                "a": "Un serveur n'a souvent qu'un terminal, et une seule commande peut traiter 1 000 fichiers CSV."
               }
+            }
+          ]
+        },
+        {
+          "id": "wsl",
+          "nav": "Installer Linux",
+          "title": "Linux sur Windows avec WSL",
+          "blocks": [
+            {
+              "p": "**WSL** (*Windows Subsystem for Linux*) installe un vrai Linux à côté de Windows."
+            },
+            {
+              "p": "Sur Mac, le terminal fonctionne déjà de la même façon : tu peux passer cette étape."
+            },
+            {
+              "steps": [
+                "Ouvre **PowerShell en administrateur** (clic droit, « Exécuter en tant qu'administrateur »)",
+                "Tape `wsl --install` et attends la fin de l'installation",
+                "Redémarre l'ordinateur",
+                "Ouvre **Ubuntu** depuis le menu Démarrer, puis choisis un nom d'utilisateur et un mot de passe",
+                "Vérifie : tape `uname`, la réponse doit être `Linux`"
+              ]
             },
             {
               "takeaways": [
@@ -119,7 +148,7 @@
               "answer": [
                 3
               ],
-              "explanation": "Linux est le noyau, le cœur du système. Associé à des outils, il forme des distributions comme Ubuntu ou Debian."
+              "explanation": "Linux est le noyau, le cœur du système. Avec des outils, il forme des distributions : Ubuntu, Debian…"
             },
             {
               "q": "Quel est le rôle de Bash ?",
@@ -132,7 +161,7 @@
               "answer": [
                 1
               ],
-              "explanation": "Bash est un shell : il lit vos commandes et les fait exécuter. Le terminal n'est que la fenêtre dans laquelle vous les tapez."
+              "explanation": "Bash est un shell : il fait exécuter vos commandes. Le terminal n'est que la fenêtre."
             },
             {
               "q": "Pourquoi Linux est-il incontournable dans la data ?",
@@ -145,7 +174,7 @@
               "answer": [
                 0
               ],
-              "explanation": "Serveurs, clusters de calcul, conteneurs Docker : l'essentiel de l'infrastructure data repose sur Linux."
+              "explanation": "Serveurs, conteneurs Docker : l'essentiel de l'infrastructure data repose sur Linux."
             }
           ]
         }
@@ -189,7 +218,6 @@
               "compare": [
                 {
                   "title": "Chemin absolu",
-                  "tone": "neutral",
                   "items": [
                     "Part de la racine `/`",
                     "Toujours le même, où que tu sois",
@@ -198,7 +226,6 @@
                 },
                 {
                   "title": "Chemin relatif",
-                  "tone": "neutral",
                   "items": [
                     "Part du dossier où tu te trouves",
                     "`.` = ici, `..` = le dossier parent",
@@ -218,11 +245,11 @@
                 },
                 {
                   "cmd": "ls",
-                  "desc": "Liste le contenu du dossier. `ls -la` montre aussi les fichiers cachés et les détails"
+                  "desc": "Liste le contenu du dossier. `ls -la` montre aussi les fichiers cachés"
                 },
                 {
                   "cmd": "cd data",
-                  "desc": "Entre dans le dossier `data`. `cd ..` remonte d'un cran, `cd ~` ramène chez toi"
+                  "desc": "Entre dans `data`. `cd ..` remonte d'un cran, `cd ~` ramène chez toi"
                 }
               ]
             },
@@ -238,6 +265,10 @@
                 "hint": "Le dossier parent se note avec deux points.",
                 "explain": "Tu es maintenant dans `/home/ada`. `pwd` te le confirme."
               }
+            },
+            {
+              "callout": "Tes fichiers Windows sont dans `/mnt/c`, par exemple `/mnt/c/Users/TonNom/Documents`.",
+              "tone": "tip"
             }
           ]
         },
@@ -250,7 +281,7 @@
               "cmds": [
                 {
                   "cmd": "mkdir data",
-                  "desc": "Crée un dossier. `mkdir -p data/brut/2026` crée toute la chaîne d'un coup"
+                  "desc": "Crée un dossier. `mkdir -p data/brut/2026` crée toute la chaîne"
                 },
                 {
                   "cmd": "touch notes.txt",
@@ -262,7 +293,7 @@
                 },
                 {
                   "cmd": "mv ventes.csv data/",
-                  "desc": "Déplace un fichier. Sert aussi à renommer : `mv ancien.txt nouveau.txt`"
+                  "desc": "Déplace un fichier, ou le renomme : `mv ancien.txt nouveau.txt`"
                 },
                 {
                   "cmd": "rm notes.txt",
@@ -270,7 +301,7 @@
                 },
                 {
                   "cmd": "cat ventes.csv",
-                  "desc": "Affiche le contenu d'un fichier. Pour un gros fichier, `less` permet de défiler"
+                  "desc": "Affiche un fichier. S'il est gros, `less` permet de défiler"
                 }
               ]
             },
@@ -350,7 +381,7 @@
               "answer": [
                 2
               ],
-              "explanation": "`..` remonte dans `/home/ada`, puis on entre dans `documents`. `/documents` désignerait un dossier à la racine."
+              "explanation": "`..` remonte dans `/home/ada`, puis on entre dans `documents`."
             },
             {
               "q": "Quelle commande renomme `brouillon.txt` en `rapport.txt` ?",
@@ -376,7 +407,7 @@
               "answer": [
                 2
               ],
-              "explanation": "En ligne de commande, il n'y a pas de corbeille : `rm -r` efface le dossier et tout ce qu'il contient."
+              "explanation": "Pas de corbeille en ligne de commande : `rm -r` efface le dossier et tout son contenu."
             }
           ]
         }
@@ -429,7 +460,6 @@
               "compare": [
                 {
                   "title": "En lettres",
-                  "tone": "neutral",
                   "items": [
                     "`chmod u+x analyse.sh` : ajoute l'exécution au propriétaire (*user*)",
                     "`chmod g-w ventes.csv` : retire l'écriture au groupe",
@@ -438,7 +468,6 @@
                 },
                 {
                   "title": "En chiffres",
-                  "tone": "neutral",
                   "items": [
                     "r = 4, w = 2, x = 1, on additionne",
                     "`chmod 755` : rwx pour toi, r-x pour les autres",
@@ -465,7 +494,7 @@
               }
             },
             {
-              "callout": "`sudo` lance une commande en administrateur, par exemple `sudo apt install htop`. Utilise-le seulement quand c'est nécessaire : une erreur en administrateur peut casser le système.",
+              "callout": "`sudo` lance une commande en administrateur : une erreur peut casser le système.",
               "tone": "warn"
             },
             {
@@ -494,7 +523,7 @@
               "answer": [
                 3
               ],
-              "explanation": "Le premier triplet `rw-` est celui du propriétaire, les deux suivants `r--` ceux du groupe et des autres."
+              "explanation": "`rw-` est pour le propriétaire, les deux `r--` pour le groupe et les autres."
             },
             {
               "q": "Vous lancez `./import.sh` et obtenez « Permission denied ». Que faites-vous ?",
@@ -591,7 +620,7 @@
               "diagram": "pipeline"
             },
             {
-              "p": "Le **pipe** `|` envoie la sortie d'une commande directement en entrée de la suivante. Chaque commande fait une seule chose, et on les assemble comme des briques."
+              "p": "Le **pipe** `|` envoie la sortie d'une commande directement en entrée de la suivante."
             },
             {
               "terminal": [
@@ -604,7 +633,7 @@
               ]
             },
             {
-              "p": "Lis-la de gauche à droite : afficher le fichier → garder les lignes avec « Paris » → compter les lignes. Il y a 3 ventes à Paris."
+              "p": "De gauche à droite : afficher le fichier → garder les lignes avec « Paris » → les compter"
             },
             {
               "try": {
@@ -635,7 +664,7 @@
           "title": "Quiz : Redirections et pipes",
           "questions": [
             {
-              "q": "Le fichier `log.txt` contient déjà des lignes. Quelle commande ajoute « fin » à la fin sans rien effacer ?",
+              "q": "Quelle commande ajoute « fin » à la fin de `log.txt` sans rien effacer ?",
               "options": [
                 "`echo fin >> log.txt`",
                 "`echo fin > log.txt`",
@@ -701,7 +730,7 @@
               "cmds": [
                 {
                   "cmd": "head -n 3 ventes.csv",
-                  "desc": "Affiche les 3 premières lignes : idéal pour voir les colonnes d'un gros fichier"
+                  "desc": "Affiche les 3 premières lignes : idéal pour voir les colonnes"
                 },
                 {
                   "cmd": "tail -n 2 ventes.csv",
@@ -713,7 +742,7 @@
                 },
                 {
                   "cmd": "grep -i souris ventes.csv",
-                  "desc": "Garde les lignes qui contiennent « souris », sans tenir compte des majuscules"
+                  "desc": "Garde les lignes avec « souris », majuscules ou non"
                 }
               ]
             },
@@ -773,7 +802,7 @@
               "diagram": "pipe-steps"
             },
             {
-              "p": "`tail -n +2` (enlève l'en-tête) → `cut` (garde la ville) → `sort` (regroupe les villes identiques) → `uniq -c` (les compte). Un mini « GROUP BY » en une ligne."
+              "p": "`tail -n +2` enlève l'en-tête → `cut` garde la ville → `sort` regroupe → `uniq -c` compte"
             },
             {
               "try": {
@@ -803,7 +832,7 @@
           "title": "Quiz : Outils pour la data",
           "questions": [
             {
-              "q": "Un fichier CSV de 2 Go refuse de s'ouvrir dans votre tableur. Comment voir ses colonnes ?",
+              "q": "Un CSV de 2 Go refuse de s'ouvrir dans votre tableur. Comment voir ses colonnes ?",
               "options": [
                 "`rm fichier.csv`",
                 "`chmod 777 fichier.csv`",
@@ -826,7 +855,7 @@
               "answer": [
                 2
               ],
-              "explanation": "`uniq` compare chaque ligne à la précédente. Il faut d'abord regrouper les valeurs identiques avec `sort`."
+              "explanation": "`uniq` compare chaque ligne à la précédente : `sort` doit d'abord regrouper les valeurs."
             },
             {
               "q": "Que fait `cut -d',' -f3 ventes.csv` ?",
@@ -865,11 +894,11 @@
               "cmds": [
                 {
                   "cmd": "ps aux",
-                  "desc": "Liste tous les programmes en cours (les *processus*), avec leur numéro (PID)"
+                  "desc": "Liste les programmes en cours (*processus*) et leur numéro (PID)"
                 },
                 {
                   "cmd": "top",
-                  "desc": "Affiche l'activité en temps réel : processeur, mémoire. `htop` fait la même chose en plus lisible"
+                  "desc": "Affiche l'activité en temps réel. `htop` : pareil, en plus lisible"
                 },
                 {
                   "cmd": "kill 4821",
@@ -895,7 +924,7 @@
               ]
             },
             {
-              "p": "Un script qui occupe 98 % du processeur depuis une heure ? On retrouve son numéro avec `ps` et `grep`, puis on l'arrête avec `kill`."
+              "p": "Un script bloque le processeur ? `ps` et `grep` donnent son numéro, `kill` l'arrête."
             },
             {
               "try": {
@@ -917,7 +946,7 @@
           "title": "Les fichiers de démarrage",
           "blocks": [
             {
-              "p": "À chaque ouverture d'un terminal, Bash lit le fichier `~/.bashrc`. Tout ce que tu y écris s'applique automatiquement."
+              "p": "Bash lit le fichier `~/.bashrc` à chaque ouverture d'un terminal et applique ce qu'il contient."
             },
             {
               "code": "# Raccourcis (alias)\nalias ll='ls -la'\nalias projet='cd ~/projet'\n\n# Ajouter un dossier de scripts au PATH\nexport PATH=\"$HOME/scripts:$PATH\"",
@@ -926,7 +955,8 @@
             {
               "ul": [
                 "Un **alias** est un raccourci : taper `ll` lancera `ls -la`",
-                "Le **PATH** est la liste des dossiers où Bash cherche les commandes. En y ajoutant `~/scripts`, tes scripts se lancent de n'importe où",
+                "Le **PATH** est la liste des dossiers où Bash cherche les commandes",
+                "Avec `~/scripts` dans le PATH, tes scripts se lancent de n'importe où",
                 "Après une modification, `source ~/.bashrc` l'applique sans rouvrir le terminal"
               ]
             },
@@ -982,7 +1012,7 @@
               "answer": [
                 0
               ],
-              "explanation": "Un alias remplace une commande longue par un raccourci. Placé dans `~/.bashrc`, il reste disponible à chaque session."
+              "explanation": "Un alias est un raccourci. Placé dans `~/.bashrc`, il est disponible à chaque session."
             }
           ]
         }
@@ -1005,7 +1035,7 @@
               ]
             },
             {
-              "p": "Un **script Bash** est un simple fichier texte qui contient une suite de commandes. Il automatise les tâches répétitives."
+              "p": "Un **script Bash** est un fichier texte : une suite de commandes, pour ne plus les retaper."
             },
             {
               "code": "#!/bin/bash\n# Afficher un message de bienvenue\necho \"Bonjour !\"\n\n# Afficher le nom d'utilisateur\necho \"Ton nom d'utilisateur est : $USER\"\n\n# Lister les fichiers du dossier courant\nls -l",
@@ -1058,7 +1088,7 @@
             {
               "reveal": {
                 "q": "Que se passe-t-il si tu écris `DOSSIER = \"data\"`, avec des espaces ?",
-                "a": "Bash croit que `DOSSIER` est une commande et répond « command not found ». En Bash, il ne faut jamais d'espace autour du `=` d'une variable."
+                "a": "Bash prend `DOSSIER` pour une commande : « command not found ». Jamais d'espace autour du `=`."
               }
             },
             {
@@ -1087,7 +1117,7 @@
               "answer": [
                 1
               ],
-              "explanation": "Le *shebang* indique l'interprète à utiliser. Le droit d'exécution, lui, se donne avec `chmod +x`."
+              "explanation": "Le *shebang* indique l'interprète. Le droit d'exécution se donne avec `chmod +x`."
             },
             {
               "q": "Quelle ligne crée correctement une variable ?",
@@ -1100,7 +1130,7 @@
               "answer": [
                 3
               ],
-              "explanation": "Pas d'espace autour du `=`, et pas de `$` à la création : le `$` sert seulement à lire la variable."
+              "explanation": "Pas d'espace autour du `=`. Le `$` sert seulement à lire la variable."
             },
             {
               "q": "Que fait `for f in *.csv; do echo \"$f\"; done` ?",
@@ -1121,41 +1151,19 @@
     },
     {
       "id": "pratique",
-      "title": "Installer et pratiquer",
+      "title": "Mettre en pratique",
       "steps": [
-        {
-          "id": "wsl",
-          "nav": "Installer WSL",
-          "title": "Linux sur Windows avec WSL",
-          "blocks": [
-            {
-              "goals": [
-                "Avoir un vrai Linux sur ton ordinateur",
-                "Mettre en pratique toutes les notions dans un TP"
-              ]
-            },
-            {
-              "p": "Sous Windows, **WSL** (*Windows Subsystem for Linux*) installe un vrai Linux à côté de Windows, sans machine virtuelle à gérer. Sur Mac, le terminal fonctionne déjà de la même façon : tu peux passer cette étape."
-            },
-            {
-              "steps": [
-                "Ouvre **PowerShell en administrateur** (clic droit, « Exécuter en tant qu'administrateur »)",
-                "Tape `wsl --install` et attends la fin de l'installation",
-                "Redémarre l'ordinateur",
-                "Ouvre **Ubuntu** depuis le menu Démarrer, puis choisis un nom d'utilisateur et un mot de passe"
-              ]
-            },
-            {
-              "callout": "Tes fichiers Windows sont accessibles depuis Linux dans `/mnt/c`. Par exemple : `cd /mnt/c/Users/TonNom/Documents`.",
-              "tone": "tip"
-            }
-          ]
-        },
         {
           "id": "tp",
           "nav": "TP, partie 1",
           "title": "TP 1/2 : prépare ton espace de travail",
           "blocks": [
+            {
+              "goals": [
+                "Mettre en pratique toutes les notions dans un TP",
+                "Écrire un script qui fait le travail à ta place"
+              ]
+            },
             {
               "steps": [
                 "Crée l'arborescence du projet → `mkdir -p ~/tp-linux/data ~/tp-linux/resultats ~/tp-linux/scripts` → `cd ~/tp-linux`",
@@ -1169,7 +1177,7 @@
               "title": "data/ventes.csv"
             },
             {
-              "callout": "`nano` est un éditeur de texte simple, directement dans le terminal. Les raccourcis sont rappelés en bas de l'écran.",
+              "callout": "`nano` est un éditeur de texte dans le terminal. Ses raccourcis sont en bas de l'écran.",
               "tone": "tip"
             }
           ]
@@ -1190,12 +1198,12 @@
             },
             {
               "reveal": {
-                "q": "Bloqué sur l'étape 1 ? Voir la commande.",
+                "q": "Étape 1 : quelle commande compte les ventes par ville ?",
                 "a": "`tail -n +2 data/ventes.csv | cut -d',' -f2 | sort | uniq -c > resultats/par_ville.txt`"
               }
             },
             {
-              "callout": "Une commande échoue ? Lis le message d'erreur en entier : il dit presque toujours ce qui ne va pas (fichier introuvable, permission refusée…). `pwd` et `ls` te disent où tu es et ce qu'il y a autour.",
+              "callout": "Une commande échoue ? Lis le message d'erreur en entier, puis vérifie avec `pwd` et `ls`.",
               "tone": "tip"
             }
           ]
@@ -1251,7 +1259,7 @@
               "explanation": "`sort` regroupe les valeurs identiques, puis `uniq -c` les compte."
             },
             {
-              "q": "Pour installer Linux sous Windows, quelle commande lancez-vous dans PowerShell administrateur ?",
+              "q": "Quelle commande installe Linux sous Windows, dans PowerShell administrateur ?",
               "options": [
                 "`wsl --install`",
                 "`apt install linux`",

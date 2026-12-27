@@ -13,6 +13,9 @@ BEGIN
     format('INSERT INTO course_progress (user_id, course_slug) VALUES (%L, ''linux'')', a), 'row-level security');
   v := pg_temp.t_touchees(b, format('UPDATE course_progress SET last_step = ''x'' WHERE user_id = %L', a));
   PERFORM pg_temp.t_attendu('Bob ne peut pas modifier la progression d''Alice', v = '0', v);
+  v := pg_temp.t_touchees(a, format('UPDATE course_progress SET started_at = ''2000-01-01'' WHERE user_id = %L', a));
+  SELECT count(*)::text INTO v FROM course_progress WHERE user_id = a AND started_at < '2020-01-01';
+  PERFORM pg_temp.t_attendu('la date de premiere ouverture ne se falsifie pas (69)', v = '0', v);
   v := pg_temp.t_touchees(a, format('DELETE FROM course_progress WHERE user_id = %L', a));
   PERFORM pg_temp.t_attendu('pas de suppression depuis le site (aucune regle DELETE)', v = '0', v);
   v := pg_temp.t_anon('SELECT count(*) FROM public.course_progress');

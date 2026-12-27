@@ -6,6 +6,15 @@
 # Active par : git config core.hooksPath .githooks
 # Contourner exceptionnellement : git commit --no-verify
 
+# Formation modifiee mais pas envoyee en base : elle ne changerait pas en ligne.
+if git diff --cached --name-only | grep -qE '^src/data/(courses|labs|en)/'; then
+  node scripts/publish-courses.mjs --check
+  if [ $? -eq 1 ]; then
+    echo "Commit bloque : lancer d'abord  node scripts/publish-courses.mjs"
+    exit 1
+  fi
+fi
+
 if ! git diff --cached --name-only | grep -qE '^(supabase/|scripts/(test-|lib/securite))'; then
   exit 0
 fi

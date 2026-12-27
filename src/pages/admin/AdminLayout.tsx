@@ -3,7 +3,7 @@ import { Navigate, NavLink, Outlet } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { useLanguage } from "../../i18n";
 import { ADMIN_T } from "../adminI18n";
-import { actionableCount, computeAlerts } from "../../lib/adminAlerts";
+import { actionableCount, alertsFrom } from "../../lib/adminAlerts";
 import { isCached, useCached } from "../../lib/pageCache";
 import { prefetchPages } from "../../lib/pages";
 import { supabase } from "../../lib/supabase";
@@ -40,7 +40,7 @@ const COLLAPSED_KEY = "lampasai-admin-sidebar-collapsed";
 
 export default function AdminLayout() {
   const { user, ready, profileReady, isAdmin, signOut } = useAuth();
-  const { lang } = useLanguage();
+  const { lang, setLang } = useLanguage();
   const a = ADMIN_T[lang];
 
   const [data, setData] = useCached<AdminData>("admin", EMPTY_ADMIN_DATA);
@@ -106,9 +106,11 @@ export default function AdminLayout() {
   }
 
   const { theme, toggle: toggleTheme } = useAdminTheme();
+  const other = lang === "fr" ? "en" : "fr";
+  const langLabel = lang === "fr" ? "Switch to English" : "Passer en français";
   const themeLabel = theme === "dark" ? a.switchToLight : a.switchToDark;
 
-  const alerts = useMemo(() => computeAlerts(data), [data]);
+  const alerts = useMemo(() => alertsFrom(data.counts), [data]);
   const alertBadge = actionableCount(alerts);
 
   // Wait for the server to answer am_i_admin before deciding to redirect.
@@ -179,14 +181,17 @@ export default function AdminLayout() {
             {collapsed ? <IconPanelOpen /> : <IconPanelClose />}
           </button>
           <div className="flex items-center gap-3 text-xs lg:hidden">
-            <NavLink to="/formations" className="text-muted hover:text-ink">
-              {a.backToSite}
+            <NavLink to="/formations" aria-label={a.backToSite} title={a.backToSite} className="p-1 text-muted hover:text-ink">
+              <IconHome />
             </NavLink>
-            <button type="button" onClick={toggleTheme} aria-label={themeLabel} title={themeLabel} className="text-muted hover:text-ink">
+            <button type="button" onClick={() => setLang(other)} aria-label={langLabel} title={langLabel} className="p-1 font-bold text-muted uppercase hover:text-ink">
+              {other}
+            </button>
+            <button type="button" onClick={toggleTheme} aria-label={themeLabel} title={themeLabel} className="p-1 text-muted hover:text-ink">
               {theme === "dark" ? <IconSun /> : <IconMoon />}
             </button>
-            <button type="button" onClick={() => signOut()} className="text-muted hover:text-ink">
-              {a.logout}
+            <button type="button" onClick={() => signOut()} aria-label={a.logout} title={a.logout} className="p-1 text-danger-ink">
+              <IconLogout />
             </button>
           </div>
         </div>
@@ -220,9 +225,20 @@ export default function AdminLayout() {
             <IconHome />
             <span className={label}>{a.backToSite}</span>
           </NavLink>
-          {/* Same layout as the Wonjo back office: two equal bordered buttons
+          {/* Same layout as the Wonjo back office: equal bordered buttons
               across the full width (stacked and centred when folded). */}
           <div className={`flex gap-2 pt-1 ${collapsed ? "flex-col items-center" : ""}`}>
+            <button
+              type="button"
+              onClick={() => setLang(other)}
+              title={langLabel}
+              aria-label={langLabel}
+              className={`flex h-[34px] items-center justify-center rounded-[10px] border border-black/10 bg-white text-xs font-bold text-muted uppercase transition hover:border-teal hover:bg-black/[0.04] hover:text-teal-dark ${
+                collapsed ? "w-[34px] flex-none" : "flex-1"
+              }`}
+            >
+              {other}
+            </button>
             <button
               type="button"
               onClick={toggleTheme}

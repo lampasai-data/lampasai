@@ -8,6 +8,7 @@ import lampasLogo from "../assets/lampas-logo.webp";
 import UserMenu from "./UserMenu";
 import { USER_T } from "../userAreaI18n";
 import ThemeSwitch from "./ThemeSwitch";
+import LangSwitch from "./LangSwitch";
 
 function PersonIcon({ className }: { className: string }) {
   return (
@@ -20,8 +21,10 @@ function PersonIcon({ className }: { className: string }) {
 
 export default function Nav() {
   const [open, setOpen] = useState(false);
-  const { lang, setLang, t } = useLanguage();
-  const { user, isAdmin, signOut, openAuthModal } = useAuth();
+  const { lang, t } = useLanguage();
+  const { user, ready, isAdmin, signOut, openAuthModal } = useAuth();
+  // Signed in, language and theme are set in the profile (Preferences).
+  const showSwitches = ready && !user;
 
   const { pathname } = useLocation();
   const onHome = pathname === "/" || pathname === "/en";
@@ -117,15 +120,21 @@ export default function Nav() {
               {t.nav.login}
             </button>
           )}
-          <div className="flex items-center gap-2 border-l border-black/10 pl-4">
-            <LangSwitch lang={lang} setLang={setLang} />
-            <ThemeSwitch lang={lang} />
-          </div>
+          {showSwitches && (
+            <div className="flex items-center gap-2 border-l border-black/10 pl-4">
+              <LangSwitch />
+              <ThemeSwitch lang={lang} />
+            </div>
+          )}
         </div>
 
         <div className="ml-auto flex items-center gap-2 xl:hidden">
-          <LangSwitch lang={lang} setLang={setLang} />
-          <ThemeSwitch lang={lang} />
+          {showSwitches && (
+            <>
+              <LangSwitch />
+              <ThemeSwitch lang={lang} />
+            </>
+          )}
           <button
             type="button"
             aria-label="Menu"
@@ -221,44 +230,3 @@ export default function Nav() {
     </nav>
   );
 }
-
-function LangSwitch({
-  lang,
-  setLang,
-}: {
-  lang: "fr" | "en";
-  setLang: (lang: "fr" | "en") => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={() => setLang(lang === "fr" ? "en" : "fr")}
-      title={lang === "fr" ? "Switch to English" : "Passer en français"}
-      aria-pressed={lang === "en"}
-      className="relative inline-flex h-8 w-[4.5rem] items-center rounded-full border border-teal/25 bg-teal/[0.08] p-1"
-    >
-      <span
-        className="absolute top-1 h-6 w-8 rounded-full bg-teal shadow-sm transition-transform duration-200 ease-out"
-        style={{ transform: lang === "en" ? "translateX(100%)" : "translateX(0)" }}
-      />
-      <span
-        className={`relative z-10 flex-1 text-center text-[11px] font-bold uppercase transition-colors ${
-          lang === "fr" ? "keep-light-colors text-white" : "text-teal-dark"
-        }`}
-      >
-        fr
-      </span>
-      <span
-        className={`relative z-10 flex-1 text-center text-[11px] font-bold uppercase transition-colors ${
-          lang === "en" ? "keep-light-colors text-white" : "text-teal-dark"
-        }`}
-      >
-        en
-      </span>
-    </button>
-  );
-}
-
-// Light/dark, styled like LangSwitch: the knob slides under the active icon.
-// On small screens (compact) it is a single round button showing the theme
-// it switches to, so the row still fits next to the logo.

@@ -1,7 +1,10 @@
-import { useState, type ReactNode } from "react";
+/** @jsxImportSource ../../lib/words */
+import { tr } from "../../lib/words/words";
+import { useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { DiagramArrow, FlowArrow } from "./Arrows";
 import { Choices, Demo } from "./DataDiagrams";
 import { Named } from "./People";
+import { smoothPath } from "./smooth";
 
 // Drawings of the Git, Linux and Power BI courses: each one shows the idea the
 // text next to it explains, most of them by trying it.
@@ -85,7 +88,7 @@ export function PullRequest() {
         <p className="bg-green/10 px-3 text-ink">+ &lt;p&gt;Écris-nous à bonjour@exemple.fr&lt;/p&gt;</p>
       </div>
       <div className="flex items-center gap-4">
-        <Named who="alice" name="Alice" size={44} />
+        <Named who="alice" name="Alice" size={56} />
         <p className="flex-1 rounded-2xl bg-black/[0.04] px-4 py-3 text-sm text-ink/85">
           {step === 0 ? "Je relis tes changements avant qu'ils arrivent dans main." : "C'est clair, j'approuve."}
         </p>
@@ -120,38 +123,75 @@ const BRANCH_STEPS = [
   ["git branch -d feature/contact", "La branche a servi, on retire son étiquette. Les commits restent."],
 ] as const;
 
+// The commits and their labels on the left, what the folder holds on the right.
+// C sits on its own lane until the merge brings it onto the line of main.
 export function BranchStory() {
   const [step, setStep] = useState(0);
   const committed = step >= 1;
-  const mainX = step >= 3 ? 250 : 150;
-  const featX = committed ? 250 : 150;
+  const merged = step >= 3;
   const onMain = step >= 2;
+  const contact = step === 1 || merged;
+  const cy = merged ? 140 : 70;
+  const move = "transition-all duration-500 motion-reduce:transition-none";
+  const at = (x: number, y: number) => ({ transform: `translate(${x}px, ${y}px)` });
+  const link = committed ? `M240 140C320 140 320 ${cy} 400 ${cy}` : "M240 140C240 140 240 140 240 140";
   const label = (x: number, y: number, text: string, w: number, head: boolean, tone: "teal" | "brown") => (
-    <g style={{ transform: `translate(${x}px, ${y}px)` }} className="transition-transform duration-500">
-      <rect x={-w / 2} y="-12" width={w} height="24" rx="7" className={tone === "teal" ? "fill-teal/20" : "fill-brown/20"} />
-      <text y="4" textAnchor="middle" fontSize="12" fontWeight="600" className={`font-mono ${tone === "teal" ? "fill-teal-dark" : "fill-brown-ink"}`}>{text}</text>
-      {head && (
-        <>
-          <rect x={w / 2 + 5} y="-12" width="44" height="24" rx="7" className="fill-ink" />
-          <text x={w / 2 + 27} y="4" textAnchor="middle" fontSize="12" fontWeight="600" className="fill-white font-mono">HEAD</text>
-        </>
-      )}
+    <g style={at(x, y)} className={move}>
+      <path d={tone === "teal" ? "M0 -13V-26" : "M0 13V26"} className={tone === "teal" ? "stroke-teal" : "stroke-brown"} strokeWidth="2" />
+      <rect x={-w / 2} y="-13" width={w} height="26" rx="8" className={tone === "teal" ? "fill-teal/20" : "fill-brown/20"} />
+      <text y="4.5" textAnchor="middle" fontSize="13" fontWeight="600" className={`font-mono ${tone === "teal" ? "fill-teal-dark" : "fill-brown-ink"}`}>{text}</text>
+      <g className={`${move} ${head ? "" : "opacity-0"}`}>
+        <rect x={w / 2 + 6} y="-13" width="48" height="26" rx="8" className="fill-ink" />
+        <text x={w / 2 + 30} y="4.5" textAnchor="middle" fontSize="13" fontWeight="600" className="fill-white font-mono">HEAD</text>
+      </g>
     </g>
+  );
+  const commit = (name: string, x: number, y: number, tone: string, shown = true) => (
+    <g style={at(x, y)} className={`${move} ${shown ? "" : "opacity-0"}`}>
+      <circle r="21" className={`${move} ${tone}`} />
+      <text y="5" textAnchor="middle" fontSize="15" fontWeight="600" fill="#fff" className="font-mono">{name}</text>
+    </g>
+  );
+  const file = (name: string, there: boolean) => (
+    <li className={`flex items-center gap-2 rounded-lg border px-3 py-2 ${mono} ${move} ${there ? "border-black/12 bg-white text-ink" : "border-dashed border-black/20 text-ink/35"}`}>
+      <svg viewBox="0 0 16 16" className="size-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" aria-hidden="true"><path d="M3.5 1.5h6l3 3v10h-9zM9.5 1.5v3h3" /></svg>
+      {name}
+    </li>
   );
   return (
     <Demo>
-      <Choices label="Commande" value={String(step)} onChange={(k) => setStep(Number(k))} options={BRANCH_STEPS.map(([cmd], i) => [String(i), cmd])} />
-      <svg viewBox="0 0 400 170" className="mx-auto w-full max-w-xl" role="img" aria-label={BRANCH_STEPS[step][1]}>
-        <path d={`M50 85H${committed ? 250 : 150}`} className="stroke-ink/30" strokeWidth="3" />
-        {["A", "B", ...(committed ? ["C"] : [])].map((c, i) => (
-          <g key={c}>
-            <circle cx={50 + i * 100} cy="85" r="17" className={c === "C" ? "fill-brown" : "fill-teal"} />
-            <text x={50 + i * 100} y="90" textAnchor="middle" fontSize="13" fontWeight="600" fill="#fff" className="font-mono">{c}</text>
-          </g>
+      <div role="group" aria-label={tr("Commande")} className="flex flex-wrap gap-2 xl:flex-nowrap xl:justify-between xl:gap-1">
+        {BRANCH_STEPS.map(([cmd], i) => (
+          <button
+            key={cmd}
+            type="button"
+            aria-pressed={step === i}
+            onClick={() => setStep(i)}
+            className={`rounded-full border px-2 py-1.5 font-mono text-xs font-semibold whitespace-nowrap transition xl:text-[11px] ${step === i ? "border-teal bg-teal/15 text-teal-dark" : "border-black/12 text-ink/75 hover:border-teal/50"}`}
+          >
+            {cmd}
+          </button>
         ))}
-        {label(mainX, 45, "main", 50, onMain, "teal")}
-        {step < 4 && label(featX, 128, "feature/contact", 126, !onMain, "brown")}
-      </svg>
+      </div>
+      <div className="grid items-center gap-4 md:grid-cols-[1fr_13rem]">
+        <svg viewBox="40 0 500 212" className="w-full" role="img" aria-label={tr(BRANCH_STEPS[step][1])}>
+          <path d="M80 140H240" className="stroke-teal/50" strokeWidth="4" />
+          <path d={link} style={{ d: `path("${link}")` } as CSSProperties} fill="none" className={`${move} ${merged ? "stroke-teal/50" : "stroke-brown/50"}`} strokeWidth="4" />
+          {commit("C", committed ? 400 : 240, committed ? cy : 140, merged ? "fill-teal" : "fill-brown", committed)}
+          {commit("A", 80, 140, "fill-teal")}
+          {commit("B", 240, 140, "fill-teal")}
+          {label(merged ? 400 : 240, 186, "main", 56, onMain, "teal")}
+          <g className={`${move} ${step === 4 ? "opacity-0" : ""}`}>{label(committed ? 400 : 240, (committed ? cy : 140) - 46, "feature/contact", 138, !onMain, "brown")}</g>
+        </svg>
+        <div className="rounded-xl bg-black/[0.04] p-4">
+          <p className="text-sm font-semibold text-ink">Ton dossier</p>
+          <p className={`mt-1 ${mono} ${onMain ? "text-teal-dark" : "text-brown-ink"}`}>{onMain ? "main" : "feature/contact"}</p>
+          <ul className="mt-3 space-y-2">
+            {file("index.html", true)}
+            {file("contact.html", contact)}
+          </ul>
+        </div>
+      </div>
       <p className={note} aria-live="polite">{BRANCH_STEPS[step][1]}</p>
     </Demo>
   );
@@ -289,7 +329,7 @@ export function ChmodCalc() {
                   key={l}
                   type="button"
                   aria-pressed={on}
-                  aria-label={`${who} : ${verb}`}
+                  aria-label={`${tr(who)} : ${tr(verb)}`}
                   onClick={() => setMode(mode.map((n, k) => (k === i ? n ^ v : n)))}
                   className={`flex w-full max-w-36 items-center justify-between rounded-lg border px-2.5 py-1.5 text-sm transition ${on ? "border-teal bg-teal/15 text-teal-dark" : "border-black/12 text-muted"}`}
                 >
@@ -352,7 +392,7 @@ export function PipeSteps() {
   return (
     <Demo>
       <Choices label="Étape" value={String(step)} onChange={(k) => setStep(Number(k))} options={PIPE.map(([cmd], i) => [String(i), cmd])} />
-      <pre className="min-h-44 overflow-x-auto rounded-xl border border-black/12 px-4 py-3 font-mono text-sm leading-6 text-ink">{PIPE[step][1].join("\n")}</pre>
+      <pre className="min-h-44 overflow-x-auto rounded-xl border border-black/12 px-4 py-3 font-mono text-sm leading-6 text-ink">{PIPE[step][1].map(tr).join("\n")}</pre>
       <p className={note} aria-live="polite">{PIPE[step][2]}</p>
     </Demo>
   );
@@ -361,7 +401,8 @@ export function PipeSteps() {
 /* ---------- Power BI ---------- */
 
 const SALES = [20, 21, 19, 22, 21, 38, 43, 47];
-const salesLine = SALES.map((v, i) => `${i ? "L" : "M"}${18 + i * 30} ${128 - v * 2}`).join("");
+const salesPoints = SALES.map((v, i): [number, number] => [18 + i * 30, 128 - v * 2]);
+const salesLine = smoothPath(salesPoints);
 
 /** The same curve: shown, then told. */
 export function ShowOrTell() {
@@ -371,7 +412,7 @@ export function ShowOrTell() {
         <svg viewBox="0 0 250 140" className="w-full" role="img" aria-label="Une courbe de ventes sans explication">
           <text x="125" y="14" textAnchor="middle" fontSize="11" className="fill-ink">Ventes par mois</text>
           {[48, 88, 128].map((y) => <path key={y} d={`M10 ${y}H240`} className="stroke-ink/15" />)}
-          <path d={salesLine} fill="none" className="stroke-teal" strokeWidth="3" strokeLinejoin="round" />
+          <path d={salesLine} fill="none" className="stroke-teal" strokeWidth="1.8" strokeLinecap="round" />
         </svg>
         <figcaption className={note}><b className="font-semibold text-ink">Dataviz : </b>je vois que ça monte.</figcaption>
       </figure>
@@ -381,8 +422,8 @@ export function ShowOrTell() {
           <path d="M10 128H240" className="stroke-ink/25" />
           <path d="M138 34V128" className="stroke-brown" strokeDasharray="3 4" strokeWidth="1.5" />
           <text x="132" y="44" textAnchor="end" fontSize="10.5" className="fill-brown-ink">Livraison gratuite</text>
-          <path d={salesLine} fill="none" className="stroke-ink/30" strokeWidth="3" strokeLinejoin="round" />
-          <path d={salesLine.slice(salesLine.split("L").slice(0, 4).join("L").length).replace("L", "M")} fill="none" className="stroke-teal" strokeWidth="3.5" strokeLinejoin="round" />
+          <path d={salesLine} fill="none" className="stroke-ink/30" strokeWidth="1.8" strokeLinecap="round" />
+          <path d={smoothPath(salesPoints, 4)} fill="none" className="stroke-teal" strokeWidth="2.2" strokeLinecap="round" />
           <text x="240" y="28" textAnchor="end" fontSize="12" fontWeight="700" className="fill-teal-dark">47 k€</text>
         </svg>
         <figcaption className={note}><b className="font-semibold text-ink">Storytelling : </b>je sais pourquoi, et quoi en faire.</figcaption>
@@ -398,7 +439,7 @@ function Drawn({ items }: { items: [string, string, ReactNode][] }) {
         <li key={title} className={panel}>
           <svg viewBox="0 0 160 90" className="h-28 w-full" aria-hidden="true">{art}</svg>
           <p className="mt-3 font-display font-semibold text-ink">{title}</p>
-          <p className="mt-1 text-[0.95rem] leading-relaxed text-ink/80">{text}</p>
+          <p className="mt-1 text-[0.9375rem] leading-relaxed text-ink/80">{text}</p>
         </li>
       ))}
     </ul>
@@ -445,61 +486,140 @@ export function ThreeMistakes() {
   );
 }
 
+type SlideItem = { tab: string; title: string; text: string; art: ReactNode };
+
+/**
+ * Drawings gone through one at a time, sideways (swipe, buttons, or arrow keys
+ * once inside), the last view showing them all together.
+ */
+function Slides({ items, label, box = "0 0 160 90" }: { items: SlideItem[]; label: string; box?: string }) {
+  const track = useRef<HTMLDivElement>(null);
+  const [at, setAt] = useState(0);
+  const last = items.length;
+  // A summary on two rows leaves more height to each drawing.
+  const tall = items.length > 4;
+
+  function show(i: number) {
+    const el = track.current;
+    if (!el) return;
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollTo({ left: Math.min(last, Math.max(0, i)) * el.clientWidth, behavior: calm ? "auto" : "smooth" });
+  }
+
+  // Past either end, the arrow is left to the course: previous or next page.
+  function onKey(e: KeyboardEvent) {
+    const next = e.key === "ArrowRight" ? at + 1 : e.key === "ArrowLeft" ? at - 1 : -1;
+    if (next < 0 || next > last) return;
+    e.preventDefault();
+    e.stopPropagation();
+    show(next);
+  }
+
+  const button = "flex h-9 w-9 items-center justify-center rounded-full border border-teal/40 text-teal-dark transition enabled:hover:bg-teal/10 disabled:opacity-35";
+  return (
+    <div data-no-zone role="group" aria-label={label} onKeyDown={onKey} className="overflow-hidden rounded-2xl border border-black/10 bg-white shadow-sm">
+      <div className="flex items-center justify-between gap-3 px-4 pt-4 sm:px-5">
+        <div className="hidden sm:block">
+          <Choices label={label} value={String(at)} onChange={(k) => show(Number(k))} options={[...items.map((x, i): [string, string] => [String(i), x.tab]), [String(last), "En résumé"]]} />
+        </div>
+        <p className="text-sm font-medium text-ink/80 sm:hidden">{at < last ? items[at].tab : "En résumé"}</p>
+        <div className="flex shrink-0 items-center gap-2">
+          <button type="button" aria-label="Précédent" disabled={at === 0} onClick={() => show(at - 1)} className={button}>
+            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg>
+          </button>
+          <button type="button" aria-label="Suivant" disabled={at === last} onClick={() => show(at + 1)} className={button}>
+            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
+          </button>
+        </div>
+      </div>
+      <div
+        ref={track}
+        onScroll={(e) => setAt(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}
+        className="course-noscrollbar flex snap-x snap-mandatory overflow-x-auto"
+      >
+        {items.map((x) => (
+          <section key={x.title} className="flex w-full shrink-0 snap-start snap-always flex-col items-center justify-center gap-3 px-5 pt-4 pb-5 text-center">
+            <svg viewBox={box} className={`h-40 w-full ${tall ? "sm:h-60" : "sm:h-[clamp(6rem,17dvh,12rem)]"}`} aria-hidden="true">{x.art}</svg>
+            <div>
+              <p className="font-display text-xl font-semibold text-ink">{x.title}</p>
+              <p className="mt-1 leading-relaxed text-ink/80">{x.text}</p>
+            </div>
+          </section>
+        ))}
+        <ul className={`grid w-full shrink-0 snap-start snap-always grid-cols-2 gap-3 p-4 sm:px-5 ${tall ? "lg:grid-cols-3" : "lg:grid-cols-4"}`}>
+          {items.map((x) => (
+            <li key={x.title} className="rounded-xl border border-black/10 p-3 text-center">
+              <svg viewBox={box} className="h-16 w-full" aria-hidden="true">{x.art}</svg>
+              <p className="mt-2 font-display text-sm font-semibold text-ink">{x.title}</p>
+              <p className="mt-0.5 hidden text-[0.8rem] leading-snug text-ink/80 sm:block">{x.text}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
 export function EyeSignals() {
   return (
-    <Drawn
+    <Slides
+      label="Attributs pré-attentifs"
       items={[
-        ["Position et longueur", "Les plus précises. Parfaites pour comparer des valeurs : barres, courbes.", (
+        { tab: "Position", title: "Position et longueur", text: "Les plus précises. Parfaites pour comparer des valeurs : barres, courbes.", art: (
           <>{[130, 96, 74, 52].map((w, i) => <rect key={w} x="12" y={10 + i * 19} width={w} height="13" rx="2" className={i ? "fill-teal/40" : "fill-teal"} />)}</>
-        )],
-        ["Couleur", "Idéale pour attirer l'œil ou distinguer des groupes. Peu précise pour lire une quantité.", (
+        ) },
+        { tab: "Couleur", title: "Couleur", text: "Idéale pour attirer l'œil ou distinguer des groupes. Peu précise pour lire une quantité.", art: (
           <>{Array.from({ length: 18 }, (_, i) => <circle key={i} cx={20 + (i % 6) * 24} cy={20 + Math.floor(i / 6) * 25} r="8" className={i === 9 ? "fill-amber" : "fill-ink/20"} />)}</>
-        )],
-        ["Taille", "Fait ressortir l'important : un grand chiffre se lit en premier.", (
+        ) },
+        { tab: "Taille", title: "Taille", text: "Fait ressortir l'important : le grand chiffre se lit en premier, les comparaisons ensuite.", art: (
           <>
-            <text x="58" y="62" textAnchor="middle" fontSize="50" fontWeight="700" className="fill-ink">27</text>
-            {[30, 44, 58].map((y, i) => <text key={y} x="112" y={y} fontSize="10" className="fill-muted">{["hier 24", "objectif 25", "mai 22"][i]}</text>)}
+            <path d="M7 1h146a6 6 0 0 1 6 6v9H1V7a6 6 0 0 1 6-6z" fill="#2d5864" />
+            <text x="8" y="11.8" fontSize="8.5" fontWeight="600" fill="#ffffff">Commandes du jour</text>
+            {frame}
+            <text x="80" y="61" textAnchor="middle" fontSize="50" fontWeight="700" className="fill-teal-dark">27</text>
+            <text x="8" y="81" fontSize="9" className="fill-ink/70">Hier : 24</text>
+            <path d="m66 81 4.5-7.5L75 81z" className="fill-green" />
+            <text x="78" y="81" fontSize="9" fontWeight="700" className="fill-green-ink">+3</text>
+            <text x="152" y="81" textAnchor="end" fontSize="9" className="fill-ink/70">Objectif : 25</text>
           </>
-        )],
-        ["Forme et orientation", "Utiles pour distinguer quelques catégories ou montrer un sens.", (
+        ) },
+        { tab: "Forme", title: "Forme et orientation", text: "Utiles pour distinguer quelques catégories ou montrer un sens.", art: (
           <>{Array.from({ length: 18 }, (_, i) => {
             const x = 20 + (i % 6) * 24, y = 20 + Math.floor(i / 6) * 25;
             return <path key={i} d={i === 10 ? `M${x - 7} ${y - 7}l14 14` : `M${x} ${y - 9}v18`} className="stroke-teal" strokeWidth="4" strokeLinecap="round" />;
           })}</>
-        )],
+        ) },
       ]}
     />
   );
 }
 
-// Profit by sub-category in the course workbook (ventes-magasin.xlsx).
-const PROFIT: [string, number][] = [["Téléphones", 42658], ["Imprimantes", 20666], ["Bibliothèques", 18157], ["Chaises", 12663], ["Accessoires", 11109], ["Lampes", 7795], ["Rangement", 6233], ["Papier", 4413], ["Classeurs", 3128], ["Stylos", 1932], ["Tables", -38841]];
-const K = (v: number) => `${v < 0 ? "−" : ""}${(Math.abs(v) / 1000).toFixed(1).replace(".", ",")} k€`;
-
-export function ProfitBars() {
-  const span = 42658 + 38841;
-  const zero = (38841 / span) * 100;
-  return (
-    <figure className={`${panel} p-5`}>
-      <p className="text-sm font-semibold text-ink">Somme de Profit par Sous-catégorie</p>
-      <ul className="mt-3 flex flex-col gap-1.5">
-        {PROFIT.map(([name, v]) => (
-          <li key={name} className="flex items-center gap-3 text-xs sm:text-sm">
-            <span className="w-24 shrink-0 text-right text-ink/80">{name}</span>
-            <span className="relative h-5 flex-1">
-              <span className="absolute inset-y-[-3px] w-px bg-ink/30" style={{ left: `${zero}%` }} />
-              <span
-                className={`absolute inset-y-0 ${v < 0 ? "rounded-l bg-brown" : "rounded-r bg-teal"}`}
-                style={{ left: `${v < 0 ? zero - (-v / span) * 100 : zero}%`, width: `${(Math.abs(v) / span) * 100}%` }}
-              />
-            </span>
-            <span className="w-16 shrink-0 text-right font-medium text-ink tabular-nums">{K(v)}</span>
-          </li>
-        ))}
-      </ul>
-      <figcaption className="mt-3 text-sm leading-relaxed text-muted">Ce que tu dois obtenir, trié du plus grand au plus petit. Une seule sous-catégorie perd de l'argent, et beaucoup.</figcaption>
-    </figure>
-  );
+export function Gestalt() {
+  const dot = (x: number, y: number, cls = "fill-teal") => <circle key={`${x}-${y}`} cx={x} cy={y} r="5" className={cls} />;
+  const grid = (xs: number[], ys: number[], cls?: (i: number) => string) => xs.flatMap((x, i) => ys.map((y) => dot(x, y, cls?.(i))));
+  const items: SlideItem[] = [
+    { tab: "Proximité", title: "Proximité", text: "Ce qui est proche va ensemble. Place chaque titre près de son graphique.", art: grid([20, 36, 52, 84, 100, 116], [22, 38, 54]) },
+    { tab: "Similarité", title: "Similarité", text: "Ce qui se ressemble va ensemble. Garde la même couleur pour la même donnée, sur toutes les pages.", art: grid([28, 48, 68, 88, 108], [22, 38, 54], (i) => (i % 2 ? "fill-brown" : "fill-teal")) },
+    { tab: "Région", title: "Région commune", text: "Ce qui partage un cadre ou un fond forme un groupe. Réunis tes indicateurs dans une même zone.", art: (
+      <>
+        <rect x="16" y="10" width="54" height="56" rx="8" className="fill-teal/15 stroke-teal/50" />
+        {grid([32, 54, 86, 108], [24, 38, 52])}
+      </>
+    ) },
+    { tab: "Continuité", title: "Continuité", text: "L'œil suit les alignements. Range tes visuels sur une grille.", art: (
+      <>{[16, 30, 44, 58, 72, 86, 100, 114].map((x, i) => dot(x, 38 + Math.round(18 * Math.sin(i * 0.8))))}</>
+    ) },
+    { tab: "Clôture", title: "Clôture", text: "Le cerveau complète une forme inachevée. Inutile de tout encadrer.", art: (
+      <circle key="ring" cx="68" cy="38" r="24" fill="none" strokeWidth="5" strokeDasharray="26 12" className="stroke-teal" />
+    ) },
+    { tab: "Fond", title: "Figure et fond", text: "L'œil sépare le sujet du décor. Fond neutre, donnée importante en couleur.", art: (
+      <>
+        {[18, 38, 78, 98].map((x, i) => <rect key={x} x={x} y={[38, 30, 34, 42][i]} width="14" height={[28, 36, 32, 24][i]} rx="2" className="fill-black/15" />)}
+        <rect x="58" y="12" width="14" height="54" rx="2" className="fill-teal" />
+      </>
+    ) },
+  ];
+  return <Slides label="Principes de Gestalt" box="0 0 136 76" items={items} />;
 }
 
 export function PublishFlow() {

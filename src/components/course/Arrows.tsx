@@ -1,3 +1,4 @@
+/** @jsxImportSource ../../lib/words */
 // Hand-drawn arrows for the courses, in place of text arrow characters: a
 // fine teal line with a rounded head. One shape, turned for each direction.
 
@@ -33,14 +34,11 @@ export function FlowArrow({ back = false, both = false }: { back?: boolean; both
   );
 }
 
-/** Small arrow between the steps of a sequence written in the text. */
-export function InlineArrow() {
+/** Small grey chevron of the courses: breadcrumb, menu paths, steps of a sequence in the text. */
+export function Chevron({ className = "" }: { className?: string }) {
   return (
-    <span className="mx-1.5 inline-flex h-5 w-6 translate-y-[-1px] items-center justify-center rounded-full bg-teal/10 align-middle text-teal-dark">
-      <svg viewBox="0 0 16 16" className="h-3 w-3" fill="none" aria-hidden="true">
-        <path d="M3 8h9" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
-        <path d="M9 4.5 12.5 8 9 11.5" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    </span>
+    <svg viewBox="0 0 24 24" className={`mx-[0.4em] inline-block h-[1em] w-[1em] shrink-0 align-[-0.15em] text-muted opacity-60 ${className}`} fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M9.5 6l6 6-6 6" />
+    </svg>
   );
 }
