@@ -6,6 +6,9 @@ export interface EmailTemplate {
   body: string;
   subject_en: string | null;
   body_en: string | null;
+  cta_label: string | null;
+  cta_label_en: string | null;
+  cta_url: string | null;
   created_at: string;
   updated_at: string;
   trashed_at: string | null;
@@ -23,6 +26,10 @@ export interface EmailCampaign {
   cta_label_en: string | null;
   language_filter: string | null;
   segment: string;
+  status: "scheduled" | "sending" | "sent" | "failed" | "cancelled";
+  scheduled_at: string | null;
+  sent_at: string | null;
+  recipient_ids: string[];
   recipients: number;
   sent: number;
   failed: number;
@@ -30,9 +37,17 @@ export interface EmailCampaign {
   trashed_at: string | null;
 }
 
+/** People who opened the site from an e-mail, in total and per page. */
+export interface EmailClicks {
+  campaign_id: string;
+  people: number;
+  pages: Record<string, number>;
+}
+
 export interface EmailsApi {
   templates: EmailTemplate[];
   campaigns: EmailCampaign[];
+  clicks: EmailClicks[];
   trashedTemplates: EmailTemplate[];
   trashedCampaigns: EmailCampaign[];
   /** How many people; the list itself is read by its tab. */

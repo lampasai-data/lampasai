@@ -103,7 +103,7 @@ ${row(c.rows.date, escapeHtml(fields.purchaseDate))}
 ${row(c.rows.until, escapeHtml(fields.until))}
 </table>
 <p style="margin:0 0 22px;font-size:12px;line-height:1.6;color:#9CA3AF;">${c.gumroad}</p>
-<table cellpadding="0" cellspacing="0" role="presentation"><tr><td style="border-radius:999px;background-color:#4A8896;">
+<table cellpadding="0" cellspacing="0" role="presentation"><tr><td style="border-radius:999px;background-color:#3F7987;background-image:linear-gradient(135deg,#3F7987,#7D4E2E);">
   <a href="${SITE_URL}/formations?onglet=certifications" style="display:inline-block;padding:12px 28px;color:#ffffff;text-decoration:none;font-size:14px;font-weight:600;">${c.button}</a>
 </td></tr></table>`;
 

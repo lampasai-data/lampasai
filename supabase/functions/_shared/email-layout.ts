@@ -37,7 +37,7 @@ export function emailSalutation(firstName?: string | null, lang: "fr" | "en" = "
   const hello = lang === "en" ? "Hello" : "Bonjour";
   return `<h1 style="margin:0 0 14px;font-size:20px;font-weight:700;color:#14142B;">${
     name ? `${hello} ${name}` : hello
-  }</h1>`;
+  },</h1>`;
 }
 
 export function emailHeader(): string {
@@ -62,12 +62,7 @@ export function emailHeader(): string {
                     </table>
                   </td>
                   <td valign="middle" style="padding:0;text-align:left;">
-                    <p style="margin:0 0 4px 0;font-family:${BRAND_FONT};font-size:24px;font-weight:700;color:#ffffff;letter-spacing:1px;line-height:1;">Lampas .ai</p>
-                    <table cellpadding="0" cellspacing="0" role="presentation">
-                      <tr>
-                        <td style="font-size:9px;color:#ffffff;letter-spacing:2px;text-transform:uppercase;white-space:nowrap;">Certifications Data &amp; IA</td>
-                      </tr>
-                    </table>
+                    <p style="margin:0;font-family:${BRAND_FONT};font-size:24px;font-weight:700;color:#ffffff;letter-spacing:1px;line-height:1;">Lampas .ai</p>
                   </td>
                 </tr>
               </table>
@@ -88,16 +83,18 @@ ${contentHtml}
                   </tr>`;
 }
 
-/** Card: white outer table, rounded corners. Carries the header full-width, then the gradient frame beneath it. */
+/** Card: white outer table, rounded corners, narrower than 520px on a phone (Outlook gets a fixed width). Carries the header full-width, then the gradient frame beneath it. */
 export function emailCardOpen(): string {
   return `
+        <!--[if mso]><table width="520" align="center" cellpadding="0" cellspacing="0"><tr><td><![endif]-->
         <table width="520" cellpadding="0" cellspacing="0" role="presentation"
-               style="background-color:#ffffff;border-radius:20px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,0.08);">`;
+               style="width:100%;max-width:520px;background-color:#ffffff;border-radius:20px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,0.08);">`;
 }
 
 export function emailCardClose(): string {
   return `
-        </table>`;
+        </table>
+        <!--[if mso]></td></tr></table><![endif]-->`;
 }
 
 /**
@@ -123,6 +120,96 @@ export function emailFrameClose(): string {
           </tr>`;
 }
 
+// Teal to brown, one colour per letter: mail clients that ignore
+// background-clip:text would show a gradient text as invisible. Takes escaped
+// HTML: tags are kept as they are and an entity counts as one letter. Past 80
+// letters the colour changes per word, to keep the mail light.
+function gradientHtml(html: string): string {
+  const letters = html.replace(/<[^>]+>/g, "").replace(/&#?\w+;/g, "x").length;
+  const token = letters > 80 ? /<[^>]+>|\s+|(?:&#?\w+;|[^\s<&])+/gu : /<[^>]+>|\s+|&#?\w+;|./gu;
+  let at = 0;
+  return html.replace(token, (part) => {
+    if (part[0] === "<") return part;
+    const ratio = letters > 1 ? Math.min(at / (letters - 1), 1) : 0;
+    at += part.replace(/&#?\w+;/g, "x").length;
+    if (!part.trim()) return part;
+    const hex = [[0x4a, 0x7d], [0x88, 0x4e], [0x96, 0x2e]]
+      .map(([from, to]) => Math.round(from + (to - from) * ratio).toString(16).padStart(2, "0"))
+      .join("");
+    return `<span style="color:#${hex};">${part}</span>`;
+  });
+}
+
+const BRAND_GRADIENT_NAME = gradientHtml("Lampas .ai");
+
+/**
+ * **bold**, ~~italic~~, __underlined__, ==gradient==, [link](https://...) in an
+ * already escaped text (same marks as the admin preview).
+ */
+export function richText(html: string): string {
+  const m = /\[([^[\]]+)\]\((https:\/\/[^\s)]+)\)|(\*\*|~~|__|==)(?=\S)(.+?)\3/.exec(html);
+  if (!m) return html;
+  const inner = richText(m[1] ?? m[4]);
+  const styled = m[1]
+    ? `<a href="${m[2]}" style="color:#4A8896;text-decoration:underline;">${inner}</a>`
+    : m[3] === "**"
+      ? `<b>${inner}</b>`
+      : m[3] === "~~"
+      ? `<i>${inner}</i>`
+      : m[3] === "__"
+        ? `<span style="text-decoration:underline;">${inner}</span>`
+        : gradientHtml(inner);
+  return html.slice(0, m.index) + styled + richText(html.slice(m.index + m[0].length));
+}
+
+/** Gradient button. Label and link must already be escaped. */
+export function emailButton(label: string, url: string, margin = "0", center = false): string {
+  return `<table${center ? ' align="center"' : ""} cellpadding="0" cellspacing="0" role="presentation" style="margin:${margin};"><tr><td style="border-radius:999px;background-color:#3F7987;background-image:linear-gradient(135deg,#3F7987,#7D4E2E);">
+  <a href="${url}" style="display:inline-block;padding:12px 28px;color:#ffffff;text-decoration:none;font-size:14px;font-weight:600;">${label}</a>
+</td></tr></table>`;
+}
+
+/**
+ * One paragraph of a message (already escaped), read line by line like the
+ * admin preview: "---" is a rule, "# " a heading, [Text](https://...) alone a
+ * button, and ":: " in front centres the line.
+ */
+export function messageParagraph(para: string): string {
+  let out = "";
+  let lines: string[] = [];
+  let centered = false;
+  const flush = () => {
+    if (lines.length) {
+      out += `<p style="margin:0 0 14px;font-size:14px;line-height:1.6;color:#5B5B70;${centered ? "text-align:center;" : ""}">${lines.map(richText).join("<br>")}</p>`;
+    }
+    lines = [];
+  };
+  for (const raw of para.split("\n")) {
+    const center = raw.startsWith(":: ");
+    const line = center ? raw.slice(3) : raw;
+    const align = center ? "text-align:center;" : "";
+    const button = /^\s*\[([^[\]]+)\]\((https:\/\/[^\s)]+)\)\s*$/.exec(line);
+    if (/^-{3,}\s*$/.test(line)) {
+      flush();
+      out += '<div style="margin:8px 0 22px;border-top:1px solid #E5E7EB;font-size:0;line-height:0;">&nbsp;</div>';
+    } else if (line.startsWith("# ")) {
+      flush();
+      out += `<h2 style="margin:6px 0 10px;font-size:17px;line-height:1.4;font-weight:700;color:#14142B;${align}">${richText(line.slice(2))}</h2>`;
+    } else if (button) {
+      flush();
+      out += emailButton(button[1].replace(/\*\*|~~|__|==/g, ""), button[2], center ? "4px auto 16px" : "4px 0 16px", center);
+      // An aligned table floats: what follows must start below it.
+      if (center) out += '<div style="clear:both;font-size:0;line-height:0;">&nbsp;</div>';
+    } else {
+      if (center !== centered) flush();
+      centered = center;
+      lines.push(line);
+    }
+  }
+  flush();
+  return out;
+}
+
 /** Shared footer. White background (not the page's off-white) so the top rule reads as the card's own edge, not a line floating below it. */
 // `replyable`: the mail carries a reply-to address (campaigns), so the
 // "please do not reply" line would be wrong.
@@ -138,7 +225,7 @@ export function emailFooter(lang: "fr" | "en" = "fr", replyable = false): string
                   <tr>
                     <td style="background-color:#ffffff;padding:20px 30px 24px;text-align:center;border-top:1px solid #F0F0F0;">
                       <p style="margin:0;font-size:12px;color:#9CA3AF;">
-                        © 2026 <a href="https://lampasai.com" style="color:#4A8896;text-decoration:none;font-weight:700;">Lampas .ai</a>
+                        © 2026 <a href="https://lampasai.com" style="color:#4A8896;text-decoration:none;font-weight:700;white-space:nowrap;">${BRAND_GRADIENT_NAME}</a>
                         · <a href="mailto:contact@lampasai.com" style="color:#4A8896;text-decoration:none;">${contact}</a>${automatic && `<br>
                         ${automatic}`}
                       </p>

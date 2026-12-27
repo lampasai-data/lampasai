@@ -41,6 +41,7 @@ const REGLES = {
   'redeem-exam-voucher': [...UTILISATEUR, /record_and_count_rate_limit|rate_limited/],
   'gumroad-reconcile': secret('X-Reconcile-Secret', 'GUMROAD_RECONCILE_SECRET'),
   'send-expiry-reminders': secret('X-Reminder-Secret', 'EXPIRY_REMINDER_SECRET'),
+  'send-scheduled-emails': secret('X-Reminder-Secret', 'EXPIRY_REMINDER_SECRET'),
   'notify-feedback': secret('X-Feedback-Secret', 'FEEDBACK_NOTIFY_SECRET'),
   // Appels sans compte : une preuve propre a chaque cas.
   'stripe-webhook': [/Stripe-Signature/, /if\s*\(\s*!signature\s*\)/, /Invalid signature/],

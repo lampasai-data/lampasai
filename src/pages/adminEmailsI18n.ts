@@ -49,6 +49,15 @@ export interface EmailStrings {
     service: string;
     empty: string;
     sentOf: (sent: number, total: number, failed: number) => string;
+    colStatus: string;
+    status: Record<"scheduled" | "sending" | "sent" | "failed" | "cancelled", string>;
+    colClicks: string;
+    clicksOf: (people: number, sent: number) => string;
+    clicksByPage: string;
+    clicksHint: string;
+    edit: string;
+    cancelSend: string;
+    tooLate: string;
     manual: string;
   };
   composer: {
@@ -95,6 +104,17 @@ export interface EmailStrings {
     noEnglishWarning: (n: number) => string;
     sendTestIn: (lang: "fr" | "en") => string;
     sentEnglish: (n: number) => string;
+    when: string;
+    whenNow: string;
+    whenLater: string;
+    whenHint: string;
+    whenPast: string;
+    schedule: string;
+    confirmSchedule: (date: string, n: number) => string;
+    scheduled: (date: string) => string;
+    draftBack: string;
+    startOver: string;
+    draftKept: string;
   };
   templates: {
     intro: string;
@@ -109,6 +129,8 @@ export interface EmailStrings {
     edit: string;
     newTitle: string;
     englishVersion: string;
+    draftBack: string;
+    savedVersion: string;
   };
   app: {
     intro: string;
@@ -126,6 +148,7 @@ export interface EmailStrings {
   };
   unsub: { intro: string; colName: string; colEmail: string; colDate: string; empty: string };
   trash: { intro: string; templates: string; campaigns: string; empty: string };
+  format: { italic: string; heading: string; center: string; rule: string; mobile: string; desktop: string; toolbar: string; bold: string; underline: string; gradient: string; list: string; button: string; buttonText: string; buttonLink: string; add: string; hint: string };
   preview: { hello: string; unsubscribe: string; unsubscribeFooter: string; example: string };
 }
 
@@ -184,6 +207,15 @@ export const EMAIL_T: Record<Lang, EmailStrings> = {
       empty: "Aucun e-mail envoyé pour l'instant.",
       sentOf: (s, t, f) => `${s} / ${t}${f ? ` (${f} échec${f > 1 ? "s" : ""})` : ""}`,
       manual: "Sélection manuelle",
+      colStatus: "État",
+      status: { scheduled: "Programmé", sending: "Envoi en cours", sent: "Envoyé", failed: "Échec", cancelled: "Annulé" },
+      colClicks: "Clics",
+      clicksOf: (n, s) => `${n} personne${n > 1 ? "s" : ""}${s ? ` (${Math.round((n / s) * 100)} %)` : ""}`,
+      clicksByPage: "Clics par page",
+      clicksHint: "Seuls les liens vers lampasai.com sont comptés, sans savoir qui a cliqué.",
+      edit: "Modifier",
+      cancelSend: "Annuler l'envoi",
+      tooLate: "Trop tard : cet e-mail est déjà parti ou annulé.",
     },
     composer: {
       title: "Nouvel e-mail",
@@ -230,6 +262,17 @@ export const EMAIL_T: Record<Lang, EmailStrings> = {
       split: (fr, en) => `${fr} en français · ${en} en anglais`,
       noEnglishWarning: (n) =>
         `${n} destinataire${n > 1 ? "s utilisent" : " utilise"} le site en anglais mais ${n > 1 ? "recevront" : "recevra"} la version française : la version anglaise reste à écrire.`,
+      when: "Envoi",
+      whenNow: "Maintenant",
+      whenLater: "Programmer",
+      whenHint: "Heure de cet appareil. La liste des destinataires est établie au moment du départ.",
+      whenPast: "Choisir une date et une heure à venir.",
+      schedule: "Programmer l'envoi",
+      confirmSchedule: (d, n) => `Programmer cet e-mail pour le ${d}, à environ ${n} destinataire(s) ? Il reste possible de le modifier ou de l'annuler avant le départ.`,
+      scheduled: (d) => `E-mail programmé pour le ${d}.`,
+      draftBack: "Brouillon repris.",
+      startOver: "Repartir de zéro",
+      draftKept: "Le brouillon est gardé sur cet appareil.",
       sendTestIn: (l) => (l === "en" ? "Test en anglais" : "Test en français"),
       sentEnglish: (n) => `dont ${n} en anglais`,
     },
@@ -246,6 +289,8 @@ export const EMAIL_T: Record<Lang, EmailStrings> = {
       edit: "Modifier le modèle",
       newTitle: "Nouveau modèle",
       englishVersion: "Version anglaise (facultative)",
+      draftBack: "Modifications non enregistrées reprises.",
+      savedVersion: "Revenir à la version enregistrée",
     },
     app: {
       intro: "Les e-mails que Lampas envoie automatiquement, avec ce qui les déclenche et un aperçu.",
@@ -301,6 +346,24 @@ export const EMAIL_T: Record<Lang, EmailStrings> = {
       templates: "Modèles",
       campaigns: "Messages envoyés",
       empty: "La corbeille est vide.",
+    },
+    format: {
+      toolbar: "Mise en forme",
+      bold: "Gras",
+      italic: "Italique",
+      heading: "Titre",
+      center: "Centrer",
+      rule: "Ligne de séparation",
+      mobile: "Mobile",
+      desktop: "Ordinateur",
+      underline: "Souligné",
+      gradient: "Dégradé",
+      list: "Liste à points",
+      button: "Ajouter un bouton",
+      buttonText: "Texte du bouton",
+      buttonLink: "Lien du bouton (https://…)",
+      add: "Ajouter",
+      hint: "Sélectionner du texte, puis cliquer sur un style. Un second clic l'enlève.",
     },
     preview: {
       hello: "Bonjour",
@@ -363,6 +426,15 @@ export const EMAIL_T: Record<Lang, EmailStrings> = {
       empty: "No e-mail sent yet.",
       sentOf: (s, t, f) => `${s} / ${t}${f ? ` (${f} failed)` : ""}`,
       manual: "Hand-picked",
+      colStatus: "Status",
+      status: { scheduled: "Scheduled", sending: "Sending", sent: "Sent", failed: "Failed", cancelled: "Cancelled" },
+      colClicks: "Clicks",
+      clicksOf: (n, s) => `${n} ${n === 1 ? "person" : "people"}${s ? ` (${Math.round((n / s) * 100)}%)` : ""}`,
+      clicksByPage: "Clicks per page",
+      clicksHint: "Only links to lampasai.com are counted, without knowing who clicked.",
+      edit: "Edit",
+      cancelSend: "Cancel sending",
+      tooLate: "Too late: this e-mail has already left or was cancelled.",
     },
     composer: {
       title: "New e-mail",
@@ -409,6 +481,17 @@ export const EMAIL_T: Record<Lang, EmailStrings> = {
       split: (fr, en) => `${fr} in French · ${en} in English`,
       noEnglishWarning: (n) =>
         `${n} recipient${n > 1 ? "s use" : " uses"} the site in English but will get the French version: write the English version.`,
+      when: "Sending",
+      whenNow: "Now",
+      whenLater: "Schedule",
+      whenHint: "Time of this device. The recipient list is worked out when the e-mail leaves.",
+      whenPast: "Choose a date and time in the future.",
+      schedule: "Schedule the e-mail",
+      confirmSchedule: (d, n) => `Schedule this e-mail for ${d}, to about ${n} recipient(s)? It can still be edited or cancelled before it leaves.`,
+      scheduled: (d) => `E-mail scheduled for ${d}.`,
+      draftBack: "Draft restored.",
+      startOver: "Start over",
+      draftKept: "The draft is kept on this device.",
       sendTestIn: (l) => (l === "en" ? "Test in English" : "Test in French"),
       sentEnglish: (n) => `${n} in English`,
     },
@@ -425,6 +508,8 @@ export const EMAIL_T: Record<Lang, EmailStrings> = {
       edit: "Edit template",
       newTitle: "New template",
       englishVersion: "English version (optional)",
+      draftBack: "Unsaved changes restored.",
+      savedVersion: "Back to the saved version",
     },
     app: {
       intro: "The e-mails Lampas sends on its own, with what triggers them and a preview.",
@@ -480,6 +565,24 @@ export const EMAIL_T: Record<Lang, EmailStrings> = {
       templates: "Templates",
       campaigns: "Sent messages",
       empty: "The trash is empty.",
+    },
+    format: {
+      toolbar: "Formatting",
+      bold: "Bold",
+      italic: "Italic",
+      heading: "Heading",
+      center: "Center",
+      rule: "Separator line",
+      mobile: "Phone",
+      desktop: "Computer",
+      underline: "Underlined",
+      gradient: "Gradient",
+      list: "Bullet list",
+      button: "Add a button",
+      buttonText: "Button text",
+      buttonLink: "Button link (https://…)",
+      add: "Add",
+      hint: "Select some text, then click a style. A second click removes it.",
     },
     preview: {
       hello: "Hello",

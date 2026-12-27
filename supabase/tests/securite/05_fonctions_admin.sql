@@ -23,6 +23,7 @@ BEGIN
     'SELECT public.admin_set_feedback_handled(gen_random_uuid(), true)',
     'SELECT public.admin_count_email_recipients(''all'', NULL, ''service'')',
     'SELECT * FROM public.admin_email_segment_members(''all'', NULL, ''service'')',
+    'SELECT * FROM public.admin_email_clicks()',
     'SELECT public.admin_course_stats(''[]'')',
     'SELECT public.admin_course_followers(''[]'')',
     'SELECT public.admin_counts()',

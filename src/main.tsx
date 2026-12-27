@@ -7,6 +7,7 @@ import { LanguageProvider } from './i18n.tsx'
 import { AuthProvider } from './context/AuthContext.tsx'
 import AppErrorBoundary from './components/AppErrorBoundary.tsx'
 import { isPrefetching } from './lib/pages.ts'
+import { recordMailClick } from './lib/mailClick.ts'
 import { clearChunkReloadFlag, reloadOnceForNewVersion } from './lib/chunkReload.ts'
 
 // A page bundle from before the last deploy can no longer be fetched: reload
@@ -17,6 +18,8 @@ window.addEventListener('vite:preloadError', (event) => {
 })
 // The page has been working for a while: a later failure may reload again.
 setTimeout(clearChunkReloadFlag, 10_000)
+
+recordMailClick()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

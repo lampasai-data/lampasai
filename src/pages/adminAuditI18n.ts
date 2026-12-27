@@ -145,6 +145,7 @@ export const AUDIT_T: Record<Lang, AuditStrings> = {
       actions: {
         email_sent: "a envoyé un e-mail",
         email_test_sent: "a envoyé un e-mail de test",
+        email_scheduled: "a programmé un e-mail",
         accounts_deleted: "a supprimé des comptes",
         account_self_deleted: "Un utilisateur a supprimé son propre compte",
         gumroad_sale_linked: "a rattaché une vente Gumroad à un compte",
@@ -180,6 +181,8 @@ export const AUDIT_T: Record<Lang, AuditStrings> = {
         switch (action) {
           case "email_sent":
             return `${d.type === "promotion" ? "Promotion" : "Service"} · ${c.segment ?? d.segment} · ${num(d.sent)} envoyé(s) sur ${num(d.recipients)}${num(d.failed) ? `, ${num(d.failed)} échec(s)` : ""}`;
+          case "email_scheduled":
+            return `${d.type === "promotion" ? "Promotion" : "Service"} · ${c.segment ?? d.segment}${d.scheduled_at ? ` · départ le ${when(d.scheduled_at, c.locale)}` : ""}`;
           case "email_test_sent":
             return `Version ${d.language === "en" ? "anglaise" : "française"}, envoyé à l'administrateur`;
           case "account_self_deleted":
@@ -391,6 +394,7 @@ export const AUDIT_T: Record<Lang, AuditStrings> = {
       actions: {
         email_sent: "sent an e-mail",
         email_test_sent: "sent a test e-mail",
+        email_scheduled: "scheduled an e-mail",
         accounts_deleted: "deleted accounts",
         account_self_deleted: "A user deleted their own account",
         gumroad_sale_linked: "linked a Gumroad sale to an account",
@@ -426,6 +430,8 @@ export const AUDIT_T: Record<Lang, AuditStrings> = {
         switch (action) {
           case "email_sent":
             return `${d.type === "promotion" ? "Promotion" : "Service"} · ${c.segment ?? d.segment} · ${num(d.sent)} sent out of ${num(d.recipients)}${num(d.failed) ? `, ${num(d.failed)} failed` : ""}`;
+          case "email_scheduled":
+            return `${d.type === "promotion" ? "Promotion" : "Service"} · ${c.segment ?? d.segment}${d.scheduled_at ? ` · leaves on ${when(d.scheduled_at, c.locale)}` : ""}`;
           case "email_test_sent":
             return `${d.language === "en" ? "English" : "French"} version, sent to you`;
           case "account_self_deleted":

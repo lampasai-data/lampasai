@@ -80,7 +80,7 @@ function renderEmailHtml(firstName: string | null, body: string, ctaUrl: string,
   const content = `
 ${emailSalutation(firstName, lang)}
 <p style="margin:0 0 20px;font-size:14px;line-height:1.6;color:#5B5B70;">${body}</p>
-<table cellpadding="0" cellspacing="0" role="presentation"><tr><td style="border-radius:999px;background-color:#4A8896;">
+<table cellpadding="0" cellspacing="0" role="presentation"><tr><td style="border-radius:999px;background-color:#3F7987;background-image:linear-gradient(135deg,#3F7987,#7D4E2E);">
   <a href="${ctaUrl}" style="display:inline-block;padding:12px 28px;color:#ffffff;text-decoration:none;font-size:14px;font-weight:600;">${BUTTON[lang]}</a>
 </td></tr></table>`;
 

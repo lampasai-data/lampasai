@@ -13,7 +13,7 @@ BEGIN
   SELECT string_agg(c.relname, ', ' ORDER BY c.relname) INTO v FROM pg_class c
    WHERE c.relnamespace = 'public'::regnamespace AND c.relkind IN ('r', 'p')
      AND NOT EXISTS (SELECT 1 FROM pg_policies p WHERE p.schemaname = 'public' AND p.tablename = c.relname)
-     AND c.relname <> ALL (ARRAY['rate_limit_events', 'course_content', 'lab_locks']);
+     AND c.relname <> ALL (ARRAY['rate_limit_events', 'course_content', 'lab_locks', 'email_link_tokens', 'email_link_clicks']);
   PERFORM pg_temp.t_attendu('toute table a des regles (sauf celles volontairement fermees)', v IS NULL, 'sans regle : ' || v);
 
   -- 3. Aucune regle d'ecriture sans condition (USING / WITH CHECK = true).
@@ -44,7 +44,7 @@ BEGIN
   -- 7. Fonctions appelables par l'anonyme : liste fermee.
   SELECT string_agg(p.oid::regprocedure::text, ', ' ORDER BY p.proname) INTO v FROM pg_proc p
    WHERE p.pronamespace = 'public'::regnamespace AND p.prokind = 'f' AND has_function_privilege('anon', p.oid, 'EXECUTE')
-     AND p.proname <> ALL (ARRAY['get_certification_leaderboard_preview',
+     AND p.proname <> ALL (ARRAY['get_certification_leaderboard_preview', 'record_email_click',
                                  'handle_new_user', 'fn_audit_log_immutable', 'trg_audit_email_campaigns', 'trg_audit_email_templates']);
   PERFORM pg_temp.t_attendu('aucune nouvelle fonction appelable par l''anonyme', v IS NULL, v);
 
@@ -68,6 +68,7 @@ BEGIN
        'admin_counts', 'admin_stats', 'admin_list', 'course_content', 'course_answer', 'lab_locks_of', 'admin_set_lab_lock',
        'my_class_assessments', 'open_assessment', 'save_assessment_copy', 'can_use_copy_file',
        'get_certification_leaderboard_preview', 'get_certification_period_leaderboard', 'get_my_attempt_summary',
+       'record_email_click', 'admin_email_clicks',
        'set_my_language', 'submit_feedback', 'update_my_avatar', 'update_my_first_name',
        'handle_new_user', 'fn_audit_log_immutable', 'trg_audit_email_campaigns', 'trg_audit_email_templates']);
   PERFORM pg_temp.t_attendu('aucune nouvelle fonction appelable par un membre connecte', v IS NULL, v);

@@ -1,13 +1,16 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useAuth } from "../../../context/AuthContext";
 import { useLanguage } from "../../../i18n";
 import { loadList, loadListIds, personLabel, usePeople, type Person } from "../../../lib/adminData";
 import { supabase } from "../../../lib/supabase";
-import { ADMIN_T } from "../../adminI18n";
+import { ADMIN_T, adminLocale } from "../../adminI18n";
 import { EMAIL_T, SEGMENT_IDS, type SegmentId } from "../../adminEmailsI18n";
+import Tooltip from "../../../components/Tooltip";
 import FilterSelect from "../FilterSelect";
-import EmailPreview from "./EmailPreview";
-import { toParagraphs, type EmailTemplate } from "./types";
+import { clearDraft, loadDraft, saveDraft } from "./draft";
+import { EmailPreviewPane } from "./EmailPreview";
+import MessageEditor from "./MessageEditor";
+import { toParagraphs, type EmailCampaign, type EmailTemplate } from "./types";
 
 const fieldClass = "w-full rounded-lg border border-black/12 bg-white px-3 py-2 text-sm text-ink";
 /** Recipients listed on screen; everyone gets the e-mail, shown or not. */
@@ -22,15 +25,64 @@ interface Counts {
   unsubscribed_excluded: number;
 }
 
+interface Text {
+  subject: string;
+  message: string;
+  cta: string;
+}
+export const COMPOSER_DRAFT = "composer";
+export interface ComposerDraft {
+  /** Closed on purpose, or still on screen when the page went away. */
+  open: boolean;
+  /** Visit it was started from, see `initialKey`. */
+  from: string;
+  type: "service" | "promotion";
+  segment: SegmentId;
+  ids: string[];
+  language: "" | Lang;
+  content: { fr: Text; en: Text };
+  templateId: string;
+  ctaUrl: string;
+  /** Sending time, as typed (local time), or empty for now. */
+  when: string;
+}
+const EMPTY = { fr: { subject: "", message: "", cta: "" }, en: { subject: "", message: "", cta: "" } };
+
+/** A date in the format of <input type="datetime-local">, in local time. */
+const localInput = (d: Date) => new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+
+const fromCampaign = (c: EmailCampaign, from: string): ComposerDraft => ({
+  open: true,
+  from,
+  type: c.type,
+  segment: c.segment as SegmentId,
+  ids: c.recipient_ids ?? [],
+  language: (c.language_filter as Lang | null) ?? "",
+  content: {
+    fr: { subject: c.subject, message: c.message, cta: c.cta_label ?? "" },
+    en: { subject: c.subject_en ?? "", message: c.message_en ?? "", cta: c.cta_label_en ?? "" },
+  },
+  templateId: "",
+  ctaUrl: c.cta_url ?? "",
+  when: c.scheduled_at ? localInput(new Date(c.scheduled_at)) : "",
+});
+
 export default function Composer({
   templates,
   initial,
+  initialKey,
+  edited,
   onClose,
   onSent,
 }: {
   templates: EmailTemplate[];
   // Pre-filled targeting, e.g. people picked in the Users table.
   initial?: { segment?: SegmentId; ids?: string[] };
+  // Identifies the visit that brought `initial`: reloading the same visit keeps
+  // the draft's own targeting, a new one applies `initial`.
+  initialKey: string;
+  // A scheduled e-mail to change, instead of the draft.
+  edited?: EmailCampaign | null;
   onClose: () => void;
   onSent: () => void;
 }) {
@@ -39,10 +91,15 @@ export default function Composer({
   const c = t.composer;
   const { profile } = useAuth();
 
-  const [type, setType] = useState<"service" | "promotion">("service");
-  const [segment, setSegment] = useState<SegmentId>(initial?.ids?.length ? "selection" : (initial?.segment ?? "dormant"));
-  const [ids, setIds] = useState<string[]>(initial?.ids ?? []);
-  const [language, setLanguage] = useState<"" | Lang>("");
+  const [draft] = useState(() => (edited ? fromCampaign(edited, initialKey) : loadDraft<ComposerDraft>(COMPOSER_DRAFT)));
+  const [restored, setRestored] = useState(Boolean(draft) && !edited);
+  const target = initial && draft?.from !== initialKey ? initial : null;
+  const [type, setType] = useState<"service" | "promotion">(draft?.type ?? "service");
+  const [segment, setSegment] = useState<SegmentId>(
+    target ? (target.ids?.length ? "selection" : (target.segment ?? "dormant")) : (draft?.segment ?? "dormant")
+  );
+  const [ids, setIds] = useState<string[]>(target ? (target.ids ?? []) : (draft?.ids ?? []));
+  const [language, setLanguage] = useState<"" | Lang>(draft?.language ?? "");
   const [showMembers, setShowMembers] = useState(false);
   const [members, setMembers] = useState<Person[] | null>(null);
   const [search, setSearch] = useState("");
@@ -50,12 +107,13 @@ export default function Composer({
   const [tab, setTab] = useState<Lang>("fr");
   // Confirmation d'un envoi reel dans une fenetre de l'admin, pas la boite native du navigateur (window.confirm).
   const [confirmation, setConfirmation] = useState(false);
-  const [content, setContent] = useState({
-    fr: { subject: "", message: "", cta: "" },
-    en: { subject: "", message: "", cta: "" },
-  });
-  const [templateId, setTemplateId] = useState("");
-  const [ctaUrl, setCtaUrl] = useState("");
+  const [content, setContent] = useState(draft?.content ?? EMPTY);
+  const [templateId, setTemplateId] = useState(draft?.templateId ?? "");
+  const [ctaUrl, setCtaUrl] = useState(draft?.ctaUrl ?? "");
+  // Empty: leaves as soon as it is confirmed.
+  const [when, setWhen] = useState(draft?.when ?? "");
+  const whenPast = when !== "" && !(new Date(when).getTime() > Date.now());
+  const whenLabel = when && new Date(when).toLocaleString(adminLocale(lang), { dateStyle: "long", timeStyle: "short" });
   const [count, setCount] = useState<Counts | null>(null);
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
@@ -63,6 +121,23 @@ export default function Composer({
   const cur = content[tab];
   const setCur = (patch: Partial<typeof cur>) => setContent((prev) => ({ ...prev, [tab]: { ...prev[tab], ...patch } }));
   const hasEnglish = content.en.subject.trim() !== "" && content.en.message.trim() !== "";
+
+  // Everything typed is kept as a draft until the e-mail is sent.
+  const hasText = [content.fr, content.en].some((x) => x.subject.trim() || x.message.trim());
+  const done = useRef(false);
+  const keepDraft = (open: boolean) => {
+    if (done.current) return;
+    if (!hasText) return clearDraft(COMPOSER_DRAFT);
+    saveDraft(COMPOSER_DRAFT, { open, from: initialKey, type, segment, ids, language, content, templateId, ctaUrl, when } satisfies ComposerDraft);
+  };
+  useEffect(() => {
+    keepDraft(true);
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
+  }, [type, segment, ids, language, content, templateId, ctaUrl, when]);
+  function close() {
+    keepDraft(false);
+    onClose();
+  }
 
   // Live "n recipients" for the current targeting, with the French / English
   // split (counts only, never addresses).
@@ -118,7 +193,7 @@ export default function Composer({
     (segment !== "selection" || ids.length > 0);
 
   async function send(test: boolean, testLanguage?: Lang, confirme = false) {
-    if (!supabase || !ready) return;
+    if (!supabase || !ready || (!test && whenPast)) return;
     if (!test && !confirme) { setConfirmation(true); return; }
     setConfirmation(false);
     setBusy(true);
@@ -127,7 +202,7 @@ export default function Composer({
     const token = sessionData.session?.access_token;
     const { data: res, error } = await supabase.functions.invoke("admin-send-email", {
       body: {
-        type,
+        ...(!test && when ? { scheduled: { type, at: new Date(when).toISOString() } } : { type }),
         segment,
         ids,
         language: language || null,
@@ -155,6 +230,16 @@ export default function Composer({
       setFeedback({ ok: false, text });
       return;
     }
+    if (!test) {
+      done.current = true;
+      clearDraft(COMPOSER_DRAFT);
+    }
+    if (!test && when) {
+      setFeedback({ ok: true, text: c.scheduled(whenLabel) });
+      onSent();
+      setTimeout(onClose, 1500);
+      return;
+    }
     setFeedback({
       ok: res.failed === 0,
       text: test ? c.testSent : `${c.sentResult(res.sent, res.recipients, res.failed)}${res.english ? ` (${c.sentEnglish(res.english)})` : ""}`,
@@ -176,6 +261,9 @@ export default function Composer({
       body: content.fr.message,
       subject_en: hasEnglish ? content.en.subject : null,
       body_en: hasEnglish ? content.en.message : null,
+      cta_label: content.fr.cta.trim() || null,
+      cta_label_en: content.en.cta.trim() || null,
+      cta_url: ctaUrl.trim() || null,
     });
     setFeedback(error ? { ok: false, text: error.message } : { ok: true, text: t.templates.newTitle + " ✓" });
     if (!error) onSent();
@@ -204,6 +292,24 @@ export default function Composer({
     <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,420px)]">
       <div className="space-y-4 rounded-2xl border border-black/8 bg-white p-5 shadow-sm">
         <h3 className="font-display text-base font-semibold text-ink">{c.title}</h3>
+        {restored && (
+          <p className="-mt-2 text-xs text-muted">
+            {c.draftBack}{" "}
+            <button
+              type="button"
+              className="font-semibold text-teal-dark hover:underline"
+              onClick={() => {
+                setContent(EMPTY);
+                setCtaUrl("");
+                setTemplateId("");
+                setWhen("");
+                setRestored(false);
+              }}
+            >
+              {c.startOver}
+            </button>
+          </p>
+        )}
 
         <div>
           <span className={labelClass}>{c.type}</span>
@@ -345,9 +451,10 @@ export default function Composer({
               const tpl = templates.find((x) => x.id === id);
               if (tpl) {
                 setContent({
-                  fr: { subject: tpl.subject, message: tpl.body, cta: "" },
-                  en: { subject: tpl.subject_en ?? "", message: tpl.body_en ?? "", cta: "" },
+                  fr: { subject: tpl.subject, message: tpl.body, cta: tpl.cta_label ?? "" },
+                  en: { subject: tpl.subject_en ?? "", message: tpl.body_en ?? "", cta: tpl.cta_label_en ?? "" },
                 });
+                setCtaUrl(tpl.cta_url ?? "");
               }
             }}
             listClassName="max-w-full"
@@ -378,8 +485,8 @@ export default function Composer({
         </div>
         <div>
           <label className={labelClass}>{c.message}</label>
-          <textarea value={cur.message} rows={8} maxLength={5000} onChange={(e) => setCur({ message: e.target.value })} className={fieldClass} />
-          <p className="mt-1 text-xs text-muted">{c.messageHint}</p>
+          <MessageEditor key={tab} value={cur.message} textLang={tab} onChange={(message) => setCur({ message })} />
+          <p className="mt-1 text-xs text-muted">{t.format.hint} {c.messageHint}</p>
         </div>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
@@ -390,6 +497,47 @@ export default function Composer({
             <label className={labelClass}>{c.ctaUrl}</label>
             <input value={ctaUrl} onChange={(e) => setCtaUrl(e.target.value)} placeholder="https://lampasai.com/academy" className={fieldClass} />
           </div>
+        </div>
+
+        <div>
+          <span className={labelClass}>{c.when}</span>
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex gap-0.5 rounded-xl border border-black/8 p-1">
+              {([false, true] as const).map((later) => (
+                <button
+                  key={String(later)}
+                  type="button"
+                  aria-pressed={(when !== "") === later}
+                  onClick={() => {
+                    if (!later) setWhen("");
+                    else if (!when) {
+                      // Tomorrow at 9, the most likely choice.
+                      const d = new Date();
+                      d.setDate(d.getDate() + 1);
+                      d.setHours(9, 0, 0, 0);
+                      setWhen(localInput(d));
+                    }
+                  }}
+                  className={`rounded-lg px-4 py-1.5 text-[13px] font-bold transition ${
+                    (when !== "") === later ? "bg-teal/13 text-teal-dark" : "text-muted hover:text-ink"
+                  }`}
+                >
+                  {later ? c.whenLater : c.whenNow}
+                </button>
+              ))}
+            </div>
+            {when !== "" && (
+              <input
+                type="datetime-local"
+                aria-label={c.whenLater}
+                value={when}
+                min={localInput(new Date())}
+                onChange={(e) => e.target.value && setWhen(e.target.value)}
+                className="rounded-lg border border-black/12 bg-white px-3 py-2 text-sm text-ink"
+              />
+            )}
+          </div>
+          {when !== "" && <p className={`mt-1 text-xs ${whenPast ? "text-danger-ink" : "text-muted"}`}>{whenPast ? c.whenPast : c.whenHint}</p>}
         </div>
 
         {englishRecipients > 0 && !hasEnglish && (
@@ -406,9 +554,11 @@ export default function Composer({
             {c.saveAsTemplate}
           </button>
           <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={onClose} disabled={busy} className="rounded-full border border-black/12 px-4 py-2 text-sm font-medium text-ink hover:bg-black/[0.04]">
-              {t.cancel}
-            </button>
+            <Tooltip label={c.draftKept} side="top">
+              <button type="button" onClick={close} disabled={busy} className="rounded-full border border-black/12 px-4 py-2 text-sm font-medium text-ink hover:bg-black/[0.04]">
+                {t.close}
+              </button>
+            </Tooltip>
             <button type="button" onClick={() => send(true, "fr")} disabled={busy || !ready} className="rounded-full border border-teal/40 px-4 py-2 text-sm font-medium text-teal-dark hover:bg-teal/5 disabled:opacity-40">
               {c.sendTestIn("fr")}
             </button>
@@ -420,27 +570,23 @@ export default function Composer({
             <button
               type="button"
               onClick={() => send(false)}
-              disabled={busy || !ready || !count || count.recipients === 0}
+              disabled={busy || !ready || done.current || whenPast || !count || (count.recipients === 0 && !when)}
               className="brand-gradient rounded-full px-5 py-2 text-sm font-medium text-[#ffffff] hover:opacity-90 disabled:opacity-40"
             >
-              {busy ? c.sending : c.send}
+              {busy ? c.sending : when ? c.schedule : c.send}
             </button>
           </div>
         </div>
       </div>
 
-      <div>
-        <p className="mb-2 text-xs font-bold tracking-wide text-muted uppercase">
-          {c.previewTitle} · {tab === "fr" ? c.tabFrench : c.tabEnglish}
-        </p>
-        <EmailPreview
-          firstName={sampleName}
-          paragraphs={preview}
-          ctaLabel={cur.cta.trim() || undefined}
-          promotion={type === "promotion"}
-          emailLang={tab}
-        />
-      </div>
+      <EmailPreviewPane
+        title={`${c.previewTitle} · ${tab === "fr" ? c.tabFrench : c.tabEnglish}`}
+        firstName={sampleName}
+        paragraphs={preview}
+        ctaLabel={cur.cta.trim() || undefined}
+        promotion={type === "promotion"}
+        emailLang={tab}
+      />
     </div>
       {confirmation && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4" onClick={() => setConfirmation(false)}>
@@ -451,8 +597,8 @@ export default function Composer({
             className="w-full max-w-md overflow-hidden rounded-2xl border border-black/10 bg-white shadow-2xl"
           >
             <div className="px-5 py-4">
-              <h2 className="font-display text-lg font-semibold text-ink">{c.send}</h2>
-              <p className="mt-2 text-sm text-ink">{c.confirmSend(count?.recipients ?? 0)}</p>
+              <h2 className="font-display text-lg font-semibold text-ink">{when ? c.schedule : c.send}</h2>
+              <p className="mt-2 text-sm text-ink">{when ? c.confirmSchedule(whenLabel, count?.recipients ?? 0) : c.confirmSend(count?.recipients ?? 0)}</p>
             </div>
             <div className="flex justify-end gap-2 border-t border-black/8 px-5 py-3">
               <button type="button" onClick={() => setConfirmation(false)} className="rounded-full border border-black/12 px-4 py-2 text-sm font-medium text-ink hover:bg-black/[0.04]">
@@ -460,7 +606,7 @@ export default function Composer({
               </button>
               <button type="button" autoFocus onClick={() => send(false, undefined, true)} disabled={busy}
                       className="brand-gradient rounded-full px-5 py-2 text-sm font-medium text-[#ffffff] hover:opacity-90 disabled:opacity-40">
-                {c.send}
+                {when ? c.schedule : c.send}
               </button>
             </div>
           </div>

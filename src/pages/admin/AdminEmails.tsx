@@ -9,7 +9,7 @@ import SentTab from "./emails/SentTab";
 import TemplatesTab from "./emails/TemplatesTab";
 import TrashTab from "./emails/TrashTab";
 import UnsubTab from "./emails/UnsubTab";
-import type { EmailCampaign, EmailsApi, EmailTemplate } from "./emails/types";
+import type { EmailCampaign, EmailClicks, EmailsApi, EmailTemplate } from "./emails/types";
 import { IconTrash } from "./AdminIcons";
 
 const TABS = ["sent", "templates", "app", "unsubscribed", "trash"] as const;
@@ -26,6 +26,7 @@ export default function AdminEmails() {
   const [state, setState] = useCached<Omit<EmailsApi, "reload">>("emails", {
     templates: [],
     campaigns: [],
+    clicks: [],
     trashedTemplates: [],
     trashedCampaigns: [],
     unsubscribed: 0,
@@ -34,10 +35,11 @@ export default function AdminEmails() {
 
   const reload = useCallback(async () => {
     if (!supabase) return;
-    const [tpl, camp, unsub] = await Promise.all([
+    const [tpl, camp, unsub, clicks] = await Promise.all([
       supabase.from("admin_email_templates").select("*").order("updated_at", { ascending: false }),
       supabase.from("admin_email_campaigns").select("*").order("created_at", { ascending: false }),
       supabase.from("email_unsubscribes").select("user_id", { count: "exact", head: true }),
+      supabase.rpc("admin_email_clicks"),
     ]);
     const templates = (tpl.data as EmailTemplate[]) ?? [];
     const campaigns = (camp.data as EmailCampaign[]) ?? [];
@@ -46,8 +48,9 @@ export default function AdminEmails() {
       trashedTemplates: templates.filter((x) => x.trashed_at),
       campaigns: campaigns.filter((x) => !x.trashed_at),
       trashedCampaigns: campaigns.filter((x) => x.trashed_at),
+      clicks: Array.isArray(clicks.data) ? (clicks.data as EmailClicks[]) : [],
       unsubscribed: unsub.count ?? 0,
-      error: tpl.error?.message ?? camp.error?.message ?? unsub.error?.message ?? null,
+      error: tpl.error?.message ?? camp.error?.message ?? unsub.error?.message ?? clicks.error?.message ?? null,
     });
     setLoaded(true);
   }, [setState]);
@@ -75,7 +78,7 @@ export default function AdminEmails() {
           <button
             key={id}
             type="button"
-            onClick={() => setParams(id === "sent" ? {} : { tab: id })}
+            onClick={() => id !== tab && setParams(id === "sent" ? {} : { tab: id })}
             className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-[13px] font-bold whitespace-nowrap transition ${
               tab === id ? "bg-teal/13 text-teal-dark" : "text-muted hover:text-ink"
             }`}

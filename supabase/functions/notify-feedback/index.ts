@@ -75,7 +75,7 @@ Deno.serve(async (req) => {
 <p style="margin:0 0 20px;font-size:13px;color:#5B5B70;">${
     profile?.email ? "Réponds directement à cet e-mail pour écrire à la personne." : "Adresse de la personne introuvable."
   }</p>
-<table cellpadding="0" cellspacing="0" role="presentation"><tr><td style="border-radius:999px;background-color:#4A8896;">
+<table cellpadding="0" cellspacing="0" role="presentation"><tr><td style="border-radius:999px;background-color:#3F7987;background-image:linear-gradient(135deg,#3F7987,#7D4E2E);">
   <a href="${ADMIN_URL}" style="display:inline-block;padding:10px 24px;color:#ffffff;text-decoration:none;font-size:13px;font-weight:600;">Ouvrir dans l'admin</a>
 </td></tr></table>`;
 
