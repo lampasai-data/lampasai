@@ -36,7 +36,7 @@ export function useCheckoutSuccessPoll(
           const next = new URLSearchParams(prev);
           next.delete("checkout");
           // On the Academy page, stay on the certifications tab.
-          if (/\/formations\/?$/.test(window.location.pathname)) next.set("onglet", "certifications");
+          if (/\/(academy|formations)\/?$/.test(window.location.pathname)) next.set("onglet", "certifications");
           return next;
         },
         { replace: true }

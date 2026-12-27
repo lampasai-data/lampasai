@@ -214,7 +214,7 @@ const manifestFile = join(dist, ".vite", "manifest.json");
 const manifest = existsSync(manifestFile) ? JSON.parse(readFileSync(manifestFile, "utf8")) : {};
 const pageSource = (path) => {
   const p = frOf(path);
-  if (p === "/formations") return "src/pages/Formations.tsx";
+  if (p === "/academy") return "src/pages/Formations.tsx";
   if (p.startsWith("/formations/")) return "src/pages/CertificationQuiz.tsx";
   if (p.startsWith("/questions/")) return "src/pages/FreeQuestions.tsx";
   if (p.startsWith("/guides/")) return "src/pages/Guide.tsx";
@@ -232,7 +232,7 @@ function preloads(path) {
   };
   visit(source);
   // The Academy opens on the courses, whose files it reads at once.
-  if (frOf(path) === "/formations") visit(`src/data/outlines/${langOf(path)}.json`);
+  if (frOf(path) === "/academy") visit(`src/data/outlines/${langOf(path)}.json`);
   return [...files].filter((f) => !html.includes(f)).map((f) => `<link rel="modulepreload" crossorigin href="/${f}" />`);
 }
 
@@ -276,7 +276,7 @@ function renderPage(path) {
     const prefix = lang === "en" ? "/en" : "";
     const crumbs = [{ name: L.home, item: `${ORIGIN}${prefix}/` }];
     if (base.startsWith("/formations/") || base.startsWith("/questions/") || base.startsWith("/guides/"))
-      crumbs.push({ name: L.courses, item: `${ORIGIN}${prefix}/formations/` });
+      crumbs.push({ name: L.courses, item: `${ORIGIN}${prefix}/academy/` });
     crumbs.push({ name: page.h1, item: url });
     ld.push({
       "@context": "https://schema.org",
@@ -351,6 +351,12 @@ for (const p of paths) {
   const dir = join(dist, p);
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, "index.html"), renderPage(p));
+}
+
+// The Academy page used to be /formations: the old address still answers 200,
+// names the new one as canonical, and the router moves the visitor there.
+for (const prefix of ["", "/en"]) {
+  writeFileSync(join(dist, prefix, "formations", "index.html"), renderPage(`${prefix}/academy`));
 }
 
 // Fresh <lastmod> on every deploy, so the sitemap never advertises stale dates.

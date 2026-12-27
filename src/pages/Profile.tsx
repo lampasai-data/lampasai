@@ -55,7 +55,7 @@ export default function Profile() {
   }, [user]);
 
   if (!ready) return null;
-  if (!user) return <Navigate to="/formations" replace />;
+  if (!user) return <Navigate to="/academy" replace />;
 
   const unlockAt = changedAt ? new Date(new Date(changedAt).getTime() + WEEK_MS) : null;
   const locked = unlockAt !== null && unlockAt.getTime() > Date.now() && !isAdmin;
@@ -116,7 +116,7 @@ export default function Profile() {
 
   return (
     <section className="mx-auto w-full max-w-4xl px-6 pt-8 pb-20">
-      <BackLink to="/formations" label={t.back} />
+      <BackLink to="/academy" label={t.back} />
 
       <header className="mt-8 flex items-center gap-5 sm:gap-6">
         <button

@@ -329,7 +329,7 @@ export default function AssessmentPage() {
     return (
       <section className={`${page} pt-20`}>
         <p className="leading-relaxed text-ink">{t.notFound}</p>
-        <Link to={`${localePath("/formations", lang)}?onglet=cours`} className="mt-4 inline-block font-medium text-teal-dark underline underline-offset-4">{t.back}</Link>
+        <Link to={`${localePath("/academy", lang)}?onglet=formations`} className="mt-4 inline-block font-medium text-teal-dark underline underline-offset-4">{t.back}</Link>
       </section>
     );
 

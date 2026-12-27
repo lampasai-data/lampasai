@@ -168,7 +168,7 @@ export default function AdminGumroad() {
   if (!ready || !profileReady) return null;
 
   if (!user || !isAdmin) {
-    return <Navigate to="/formations" replace />;
+    return <Navigate to="/academy" replace />;
   }
 
   return (

@@ -128,8 +128,8 @@ export default function UpgradeModal() {
       const origin = window.location.origin;
       const url = await createCheckoutSession(
         Array.from(selected),
-        `${origin}/formations?checkout=success`,
-        `${origin}/formations?checkout=cancelled`
+        `${origin}/academy?checkout=success`,
+        `${origin}/academy?checkout=cancelled`
       );
       window.location.href = url;
     } catch {

@@ -117,7 +117,7 @@ export default function AdminLayout() {
   if (!ready || !profileReady) {
     return <div className="grid min-h-screen place-items-center text-sm text-muted">{a.loading}</div>;
   }
-  if (!user || !isAdmin) return <Navigate to="/formations" replace />;
+  if (!user || !isAdmin) return <Navigate to="/academy" replace />;
 
   const links = [
     { to: "/admin", label: a.navStats, icon: <IconDashboard />, end: true, badge: alertBadge },
@@ -181,7 +181,7 @@ export default function AdminLayout() {
             {collapsed ? <IconPanelOpen /> : <IconPanelClose />}
           </button>
           <div className="flex items-center gap-3 text-xs lg:hidden">
-            <NavLink to="/formations" aria-label={a.backToSite} title={a.backToSite} className="p-1 text-muted hover:text-ink">
+            <NavLink to="/academy" aria-label={a.backToSite} title={a.backToSite} className="p-1 text-muted hover:text-ink">
               <IconHome />
             </NavLink>
             <button type="button" onClick={() => setLang(other)} aria-label={langLabel} title={langLabel} className="p-1 font-bold text-muted uppercase hover:text-ink">
@@ -216,7 +216,7 @@ export default function AdminLayout() {
 
         <div className="hidden space-y-1 px-3 pb-5 text-sm lg:absolute lg:inset-x-0 lg:bottom-0 lg:block">
           <NavLink
-            to="/formations"
+            to="/academy"
             title={collapsed ? a.backToSite : undefined}
             className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-muted hover:bg-black/[0.04] hover:text-ink ${
               collapsed ? "justify-center" : ""

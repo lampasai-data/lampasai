@@ -9,6 +9,7 @@ import { listCertifications, type CertificationSummary } from "../lib/quizData";
 import { localize } from "../lib/i18nText";
 import { useLanguage } from "../i18n";
 import Badge from "./admin/Badge";
+import FilterSelect from "./admin/FilterSelect";
 import DataTable, { type Column } from "./admin/DataTable";
 
 
@@ -202,7 +203,7 @@ export default function AdminVouchers() {
 
   if (!ready || !profileReady) return null;
   if (!user || !isAdmin) {
-    return <Navigate to="/formations" replace />;
+    return <Navigate to="/academy" replace />;
   }
 
   return (
@@ -215,17 +216,12 @@ export default function AdminVouchers() {
       <div className="mt-6 flex flex-wrap items-end gap-3 rounded-2xl border border-black/8 bg-white px-6 py-5 shadow-sm">
         <div className="flex flex-col gap-1">
           <label className="text-xs font-medium text-muted">{a.certification}</label>
-          <select
+          <FilterSelect
+            label={a.certification}
             value={certificationId}
-            onChange={(e) => setCertificationId(e.target.value)}
-            className="rounded-xl border border-black/12 bg-white px-3 py-2 text-sm outline-none transition focus:border-teal focus:ring-2 focus:ring-teal/20"
-          >
-            {certs.map((c) => (
-              <option key={c.id} value={c.id}>
-                {localize(c.name, lang)}
-              </option>
-            ))}
-          </select>
+            onChange={setCertificationId}
+            options={certs.map((c) => ({ value: c.id, label: localize(c.name, lang) }))}
+          />
         </div>
         <div className="flex flex-col gap-1">
           <label className="text-xs font-medium text-muted">
@@ -251,17 +247,12 @@ export default function AdminVouchers() {
         </div>
         <div className="flex flex-col gap-1">
           <label className="text-xs font-medium text-muted">{a.vouchersAccessDays}</label>
-          <select
-            value={accessDays}
-            onChange={(e) => setAccessDays(Number(e.target.value))}
-            className="rounded-xl border border-black/12 bg-white px-3 py-2 text-sm outline-none transition focus:border-teal focus:ring-2 focus:ring-teal/20"
-          >
-            {ACCESS_DAY_OPTIONS.map((d) => (
-              <option key={d} value={d}>
-                {a.vouchersDays(d)}
-              </option>
-            ))}
-          </select>
+          <FilterSelect
+            label={a.vouchersAccessDays}
+            value={String(accessDays)}
+            onChange={(d) => setAccessDays(Number(d))}
+            options={ACCESS_DAY_OPTIONS.map((d) => ({ value: String(d), label: a.vouchersDays(d) }))}
+          />
         </div>
         <button
           type="button"

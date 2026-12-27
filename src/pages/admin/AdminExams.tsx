@@ -16,6 +16,7 @@ import {
   type Part,
   type Question,
 } from "../../lib/assessments";
+import FilterSelect from "./FilterSelect";
 import { commandsMatch, totalPoints } from "../../lib/autograde";
 import { fmtPoints } from "../../components/assessment/CopyView";
 import { printAssessment } from "../../lib/printAssessment";
@@ -191,18 +192,16 @@ function QuestionEditor({ q, n, k, locked, t, onChange, onKey, onDelete, onMove 
     <div className="border-t border-black/8 py-6">
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
         <span className="font-display font-semibold text-teal-dark">{n}</span>
-        <select
-          aria-label={t.kind}
+        <FilterSelect
+          label={t.kind}
           value={q.kind}
           disabled={locked}
-          onChange={(e) => {
-            const kind = e.target.value as Question["kind"];
+          onChange={(value) => {
+            const kind = value as Question["kind"];
             onChange({ ...q, kind, options: kind === "choice" ? (options.length ? options : ["", ""]) : undefined });
           }}
-          className="rounded-lg border border-black/12 bg-white px-2.5 py-1.5 text-sm text-ink disabled:opacity-60"
-        >
-          {(Object.keys(t.kinds) as Question["kind"][]).map((x) => <option key={x} value={x}>{t.kinds[x]}</option>)}
-        </select>
+          options={(Object.keys(t.kinds) as Question["kind"][]).map((x) => ({ value: x, label: t.kinds[x] }))}
+        />
         <label className="flex items-center gap-2 text-sm text-ink">
           {t.points}
           <input

@@ -126,7 +126,7 @@ export interface EmailStrings {
   };
   unsub: { intro: string; colName: string; colEmail: string; colDate: string; empty: string };
   trash: { intro: string; templates: string; campaigns: string; empty: string };
-  preview: { hello: string; footer: string; unsubscribe: string; unsubscribeFooter: string; example: string };
+  preview: { hello: string; unsubscribe: string; unsubscribeFooter: string; example: string };
 }
 
 export const EMAIL_T: Record<Lang, EmailStrings> = {
@@ -304,7 +304,6 @@ export const EMAIL_T: Record<Lang, EmailStrings> = {
     },
     preview: {
       hello: "Bonjour",
-      footer: "Il est possible de répondre directement à cet e-mail.",
       unsubscribe: "Ne plus recevoir les offres",
       unsubscribeFooter: "Cet e-mail est envoyé aux titulaires d'un compte Lampas .ai.",
       example: "Le message apparaîtra ici.",
@@ -484,7 +483,6 @@ export const EMAIL_T: Record<Lang, EmailStrings> = {
     },
     preview: {
       hello: "Hello",
-      footer: "You can reply to this e-mail directly.",
       unsubscribe: "Stop receiving our offers",
       unsubscribeFooter: "You are receiving this e-mail because you have a Lampas .ai account.",
       example: "The message will appear here.",

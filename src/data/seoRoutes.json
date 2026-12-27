@@ -28,12 +28,12 @@
           "label": "Questions SnowPro Core corrigées"
         },
         {
-          "href": "/formations",
+          "href": "/academy",
           "label": "Toutes les formations"
         }
       ]
     },
-    "/formations": {
+    "/academy": {
       "title": "Formations data gratuites et quiz de certification Power BI, Snowflake | Lampas .ai",
       "description": "Formations gratuites Git, Linux et Power BI, et entraînement aux certifications PL-300 et SnowPro Core COF-C03 : questions corrigées, 20 gratuites par certification, mode examen chronométré.",
       "h1": "Formations data et entraînement aux certifications",
@@ -90,7 +90,7 @@
           "label": "Quiz Snowflake SnowPro Core COF-C03"
         },
         {
-          "href": "/formations",
+          "href": "/academy",
           "label": "Toutes les formations"
         }
       ]
@@ -121,7 +121,7 @@
           "label": "Quiz Power BI PL-300"
         },
         {
-          "href": "/formations",
+          "href": "/academy",
           "label": "Toutes les formations"
         }
       ]
@@ -145,7 +145,7 @@
           "label": "Questions SnowPro Core"
         },
         {
-          "href": "/formations",
+          "href": "/academy",
           "label": "Toutes les formations"
         }
       ]
@@ -165,7 +165,7 @@
           "label": "Questions PL-300"
         },
         {
-          "href": "/formations",
+          "href": "/academy",
           "label": "Toutes les formations"
         }
       ]
@@ -197,12 +197,12 @@
           "label": "SnowPro Core questions with answers"
         },
         {
-          "href": "/en/formations",
+          "href": "/en/academy",
           "label": "All courses"
         }
       ]
     },
-    "/en/formations": {
+    "/en/academy": {
       "title": "Free data courses and Power BI, Snowflake practice tests | Lampas .ai",
       "description": "Free Git, Linux and Power BI courses, and practice for the PL-300 and SnowPro Core COF-C03 certifications: explained questions, 20 free per certification, timed exam mode.",
       "h1": "Data courses and certification practice tests",
@@ -259,7 +259,7 @@
           "label": "Snowflake SnowPro Core COF-C03 practice test"
         },
         {
-          "href": "/en/formations",
+          "href": "/en/academy",
           "label": "All courses"
         }
       ]
@@ -290,7 +290,7 @@
           "label": "PL-300 Power BI practice test"
         },
         {
-          "href": "/en/formations",
+          "href": "/en/academy",
           "label": "All courses"
         }
       ]
@@ -314,7 +314,7 @@
           "label": "SnowPro Core questions"
         },
         {
-          "href": "/en/formations",
+          "href": "/en/academy",
           "label": "All courses"
         }
       ]
@@ -334,7 +334,7 @@
           "label": "PL-300 questions"
         },
         {
-          "href": "/en/formations",
+          "href": "/en/academy",
           "label": "All courses"
         }
       ]
@@ -355,7 +355,7 @@
           "label": "Quiz PL-300 complet ({powerbi} questions)"
         },
         {
-          "href": "/formations",
+          "href": "/academy",
           "label": "Toutes les formations"
         }
       ]
@@ -376,7 +376,7 @@
           "label": "Full PL-300 practice test ({powerbi} questions)"
         },
         {
-          "href": "/en/formations",
+          "href": "/en/academy",
           "label": "All courses"
         }
       ]

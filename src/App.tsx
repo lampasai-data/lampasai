@@ -58,6 +58,13 @@ const AdminStats = lazy(PAGES.AdminStats);
 // Deliberately plain: every split route already renders its own loading state
 // once mounted, so this only covers the few hundred milliseconds of fetching
 // the chunk itself. Anything more elaborate would flash in and out.
+// The Academy page used to be /formations: links in e-mails sent, payment
+// returns and search results still use it. The query (?checkout=, ?onglet=) is kept.
+function OldAcademy({ to }: { to: string }) {
+  const { search, hash } = useLocation();
+  return <Navigate to={to + search + hash} replace />;
+}
+
 function RouteFallback() {
   // A full screen high, so the footer doesn't jump up and down meanwhile.
   return <section className="mx-auto min-h-screen max-w-3xl px-6 py-24 text-muted">Chargement…</section>;
@@ -86,7 +93,8 @@ function App() {
       <Suspense fallback={<RouteFallback />}>
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/formations" element={<Formations />} />
+          <Route path="/academy" element={<Formations />} />
+          <Route path="/formations" element={<OldAcademy to="/academy" />} />
           <Route path="/formations/:slug" element={<CertificationQuiz />} />
           <Route path="/formations/:slug/classement" element={<CertificationLeaderboard />} />
           <Route path="/questions/:slug" element={<FreeQuestions />} />
@@ -96,7 +104,8 @@ function App() {
           <Route path="/classe/:id" element={<ClassSpace />} />
           <Route path="/examen/:id" element={<AssessmentPage />} />
           <Route path="/en" element={<Home />} />
-          <Route path="/en/formations" element={<Formations />} />
+          <Route path="/en/academy" element={<Formations />} />
+          <Route path="/en/formations" element={<OldAcademy to="/en/academy" />} />
           <Route path="/en/formations/:slug" element={<CertificationQuiz />} />
           <Route path="/en/questions/:slug" element={<FreeQuestions />} />
           <Route path="/en/guides/:slug" element={<Guide />} />

@@ -35,7 +35,7 @@ export default function ResetPassword() {
             <p className="mt-3 text-sm text-green">{t.auth.resetPasswordDone}</p>
             <button
               type="button"
-              onClick={() => navigate("/formations")}
+              onClick={() => navigate("/academy")}
               className="brand-gradient mt-5 rounded-full px-5 py-3 text-sm font-medium text-white transition hover:opacity-90"
             >
               {t.auth.resetPasswordContinue}
@@ -66,7 +66,7 @@ export default function ResetPassword() {
       </div>
 
       <div className="mt-6">
-        <BackLink to="/formations" label={t.auth.resetPasswordBack} />
+        <BackLink to="/academy" label={t.auth.resetPasswordBack} />
       </div>
     </section>
   );

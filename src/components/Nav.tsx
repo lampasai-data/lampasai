@@ -98,8 +98,8 @@ export default function Nav() {
           ))}
           <li className="whitespace-nowrap">
             <Link
-              to={localePath("/formations", lang)}
-              className={`nav-link ${pathname.startsWith("/formations") || pathname.startsWith("/en/formations") ? "is-active" : ""}`}
+              to={localePath("/academy", lang)}
+              className={`nav-link ${/^(\/en)?\/(academy|formations)(\/|$)/.test(pathname) ? "is-active" : ""}`}
             >
               {t.nav.formations}
             </Link>
@@ -168,7 +168,7 @@ export default function Nav() {
           ))}
           <li>
             <Link
-              to={localePath("/formations", lang)}
+              to={localePath("/academy", lang)}
               onClick={() => setOpen(false)}
               className="block rounded-lg px-2 py-3 hover:bg-black/[0.03]"
             >

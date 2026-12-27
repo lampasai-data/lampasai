@@ -19,10 +19,10 @@ export default function GumroadReturnHandler() {
     if (!user) return;
     if (!sessionStorage.getItem(PENDING_GUMROAD_PURCHASE_KEY)) return;
     sessionStorage.removeItem(PENDING_GUMROAD_PURCHASE_KEY);
-    if (location.pathname === "/formations" && new URLSearchParams(location.search).get("checkout")) {
+    if (/^(\/en)?\/(academy|formations)\/?$/.test(location.pathname) && new URLSearchParams(location.search).get("checkout")) {
       return;
     }
-    navigate("/formations?checkout=success", { replace: true });
+    navigate("/academy?checkout=success", { replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
 

@@ -6,6 +6,7 @@ import { EMAIL_T, TEMPLATE_CATEGORIES } from "../../adminEmailsI18n";
 import { IconPencil, IconTrash } from "../AdminIcons";
 import Badge from "../Badge";
 import DataTable, { type Column } from "../DataTable";
+import FilterSelect from "../FilterSelect";
 import EmailPreview from "./EmailPreview";
 import { btnDanger, btnGhost, btnPrimary } from "./SentTab";
 import { toParagraphs, type EmailsApi, type EmailTemplate } from "./types";
@@ -133,13 +134,13 @@ export default function TemplatesTab({ api }: { api: EmailsApi }) {
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
                 <label className={labelClass}>{t.templates.category}</label>
-                <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} className={fieldClass}>
-                  {TEMPLATE_CATEGORIES.map((c) => (
-                    <option key={c} value={c}>
-                      {t.categories[c]}
-                    </option>
-                  ))}
-                </select>
+                <FilterSelect
+                  label={t.templates.category}
+                  value={form.category}
+                  onChange={(category) => setForm({ ...form, category })}
+                  listClassName="max-w-full"
+                  options={TEMPLATE_CATEGORIES.map((c) => ({ value: c, label: t.categories[c] }))}
+                />
               </div>
               <div>
                 <label className={labelClass}>{t.templates.name}</label>

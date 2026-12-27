@@ -36,7 +36,7 @@ function Catalogue() {
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
         <p className="text-sm font-medium text-muted">{s.courses}</p>
         <Link
-          to={localePath("/formations", lang)}
+          to={localePath("/academy", lang)}
           className="brand-gradient rounded-full px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90"
         >
           {s.cardLink}

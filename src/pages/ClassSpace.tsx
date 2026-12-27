@@ -149,7 +149,7 @@ function Space() {
   }, [userId, id, lang, setCls, setCourses, setLabs, setCerts, setSeen, setExams]);
 
   const wrap = "mx-auto max-w-3xl px-6 pt-10 pb-24";
-  const back = <BackLink to={`${localePath("/formations", lang)}?onglet=cours`} label={t.back} />;
+  const back = <BackLink to={`${localePath("/academy", lang)}?onglet=formations`} label={t.back} />;
   if (ready && !user)
     return (
       <section className={wrap}>

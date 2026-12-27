@@ -566,7 +566,7 @@ export default function CourseViewer() {
     return (
       <div className="px-6 py-24 text-center">
         <p className="text-muted">{t.notFound}</p>
-        <Link to={`${localePath("/formations", lang)}?onglet=cours`} className="mt-4 inline-block text-teal-dark underline">
+        <Link to={`${localePath("/academy", lang)}?onglet=formations`} className="mt-4 inline-block text-teal-dark underline">
           {t.back}
         </Link>
       </div>
@@ -752,7 +752,7 @@ export default function CourseViewer() {
               </svg>
             </button>
           )}
-          <Link to={`${localePath("/formations", lang)}?onglet=cours`} className="flex shrink-0 items-center gap-2 text-sm text-muted transition hover:text-ink">
+          <Link to={`${localePath("/academy", lang)}?onglet=formations`} className="flex shrink-0 items-center gap-2 text-sm text-muted transition hover:text-ink">
             {/* Round white badge, as in the admin header, so the mark reads on both themes. */}
             {/* The drawing only fills part of the image: the image is drawn larger than the
                 badge (overflow hidden) so the mark itself reads at this size. */}
@@ -876,7 +876,7 @@ export default function CourseViewer() {
             <div className={presenting ? "[zoom:1.15]" : undefined}>
             {welcome && !presenting && (
               <div className="mb-4">
-                <BackLink to={localePath("/formations", lang)} label={t.allCourses} />
+                <BackLink to={localePath("/academy", lang)} label={t.allCourses} />
               </div>
             )}
             {finished ? (
@@ -884,7 +884,7 @@ export default function CourseViewer() {
                 course={course}
                 results={quizResults}
                 lang={lang}
-                backHref={`${localePath("/formations", lang)}?onglet=cours`}
+                backHref={`${localePath("/academy", lang)}?onglet=formations`}
                 onRestart={() => go(0)}
                 onLab={lab ? openLab : undefined}
                 onChapter={(c) => go(steps.findIndex((x) => x.chapterIndex === c))}

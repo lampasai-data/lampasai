@@ -52,7 +52,7 @@ export default function EmailConfirmed() {
             </p>
             <button
               type="button"
-              onClick={() => navigate("/formations")}
+              onClick={() => navigate("/academy")}
               className="brand-gradient mt-6 rounded-full px-6 py-3 text-sm font-medium text-white transition hover:opacity-90"
             >
               {t.auth.emailConfirmedCta}

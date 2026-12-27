@@ -19,6 +19,7 @@ export default function FilterSelect({
   align = "left",
   className = "",
   listClassName = "max-w-[80vw]",
+  disabled = false,
 }: {
   label: string;
   options: FilterOption[];
@@ -28,6 +29,7 @@ export default function FilterSelect({
   className?: string;
   /** Widest the list may get. */
   listClassName?: string;
+  disabled?: boolean;
 }) {
   const id = useId();
   const root = useRef<HTMLDivElement>(null);
@@ -83,6 +85,7 @@ export default function FilterSelect({
       <button
         type="button"
         role="combobox"
+        disabled={disabled}
         aria-label={label}
         aria-haspopup="listbox"
         aria-expanded={open}
@@ -91,8 +94,8 @@ export default function FilterSelect({
         onClick={() => (open ? setOpen(false) : show())}
         onKeyDown={onKeyDown}
         onBlur={() => setOpen(false)}
-        className={`flex h-10 w-full items-center gap-2 rounded-lg border bg-white px-3 text-sm font-medium text-ink shadow-sm transition ${
-          open ? "border-teal/60 ring-2 ring-teal/15" : "border-black/12 hover:border-teal/40"
+        className={`flex h-10 w-full items-center gap-2 rounded-lg border bg-white px-3 text-sm font-medium text-ink shadow-sm transition disabled:opacity-60 ${
+          open ? "border-teal/60 ring-2 ring-teal/15" : "border-black/12 enabled:hover:border-teal/40"
         }`}
       >
         {current?.mark}

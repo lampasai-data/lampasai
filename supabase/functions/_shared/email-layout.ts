@@ -128,10 +128,9 @@ export function emailFrameClose(): string {
 // "please do not reply" line would be wrong.
 export function emailFooter(lang: "fr" | "en" = "fr", replyable = false): string {
   const contact = lang === "en" ? "Contact us" : "Contact";
+  // Nothing to say on an e-mail that can be answered.
   const automatic = replyable
-    ? lang === "en"
-      ? "You can reply to this e-mail directly."
-      : "Il est possible de répondre directement à cet e-mail."
+    ? ""
     : lang === "en"
       ? "Automatic e-mail, please do not reply."
       : "Email automatique, merci de ne pas y répondre.";
@@ -140,8 +139,8 @@ export function emailFooter(lang: "fr" | "en" = "fr", replyable = false): string
                     <td style="background-color:#ffffff;padding:20px 30px 24px;text-align:center;border-top:1px solid #F0F0F0;">
                       <p style="margin:0;font-size:12px;color:#9CA3AF;">
                         © 2026 <a href="https://lampasai.com" style="color:#4A8896;text-decoration:none;font-weight:700;">Lampas .ai</a>
-                        · <a href="mailto:contact@lampasai.com" style="color:#4A8896;text-decoration:none;">${contact}</a><br>
-                        ${automatic}
+                        · <a href="mailto:contact@lampasai.com" style="color:#4A8896;text-decoration:none;">${contact}</a>${automatic && `<br>
+                        ${automatic}`}
                       </p>
                     </td>
                   </tr>`;

@@ -58,7 +58,7 @@ export default function Footer() {
               </li>
             ))}
             <li>
-              <Link to={localePath("/formations", lang)} className="transition hover:text-white">
+              <Link to={localePath("/academy", lang)} className="transition hover:text-white">
                 {t.nav.formations}
               </Link>
             </li>

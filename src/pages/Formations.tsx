@@ -38,7 +38,7 @@ const SM_COL_SPAN: Record<number, string> = { 2: "sm:col-span-2", 3: "sm:col-spa
 export default function Formations() {
   const { user, profile, openAuthModalForUpgrade } = useAuth();
   const [certs, setCerts] = useState<CertificationSummary[]>([]);
-  // The tab lives in the URL (?onglet=certifications, sur-mesure, tarifs) and the
+  // The tab lives in the URL (?onglet=formations, certifications, sur-mesure, tarifs) and the
   // courses open by default. A checkout return (?checkout=...) always lands on
   // the certifications: that is what was just paid for.
   const [params, setParams] = useSearchParams();
@@ -52,7 +52,7 @@ export default function Formations() {
           ? "custom"
           : "formations";
   function setTab(next: Tab) {
-    setParams(next === "certifications" ? { onglet: "certifications" } : next === "custom" ? { onglet: "sur-mesure" } : next === "pricing" ? { onglet: "tarifs" } : {}, { replace: true });
+    setParams(next === "certifications" ? { onglet: "certifications" } : next === "custom" ? { onglet: "sur-mesure" } : next === "pricing" ? { onglet: "tarifs" } : { onglet: "formations" }, { replace: true });
   }
   const [downloadingSlug, setDownloadingSlug] = useState<string | null>(null);
   const [pricingSlug, setPricingSlug] = useState<string>("power-bi");

@@ -5,6 +5,7 @@ import { loadList, loadListIds, personLabel, usePeople, type Person } from "../.
 import { supabase } from "../../../lib/supabase";
 import { ADMIN_T } from "../../adminI18n";
 import { EMAIL_T, SEGMENT_IDS, type SegmentId } from "../../adminEmailsI18n";
+import FilterSelect from "../FilterSelect";
 import EmailPreview from "./EmailPreview";
 import { toParagraphs, type EmailTemplate } from "./types";
 
@@ -53,6 +54,7 @@ export default function Composer({
     fr: { subject: "", message: "", cta: "" },
     en: { subject: "", message: "", cta: "" },
   });
+  const [templateId, setTemplateId] = useState("");
   const [ctaUrl, setCtaUrl] = useState("");
   const [count, setCount] = useState<Counts | null>(null);
   const [busy, setBusy] = useState(false);
@@ -214,21 +216,22 @@ export default function Composer({
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_200px]">
           <div>
             <label className={labelClass}>{c.target}</label>
-            <select value={segment} onChange={(e) => setSegment(e.target.value as SegmentId)} className={fieldClass}>
-              {SEGMENT_IDS.map((id) => (
-                <option key={id} value={id}>
-                  {t.segments[id].label}
-                </option>
-              ))}
-            </select>
+            <FilterSelect
+              label={c.target}
+              value={segment}
+              onChange={(id) => setSegment(id as SegmentId)}
+              options={SEGMENT_IDS.map((id) => ({ value: id, label: t.segments[id].label }))}
+            />
           </div>
           <div>
             <label className={labelClass}>{c.language}</label>
-            <select value={language} onChange={(e) => setLanguage(e.target.value as "" | Lang)} className={fieldClass}>
-              <option value="">{c.langAll}</option>
-              <option value="fr">{c.langFr}</option>
-              <option value="en">{c.langEn}</option>
-            </select>
+            <FilterSelect
+              label={c.language}
+              value={language}
+              onChange={(l) => setLanguage(l as "" | Lang)}
+              listClassName="max-w-full"
+              options={[{ value: "", label: c.langAll }, { value: "fr", label: c.langFr }, { value: "en", label: c.langEn }]}
+            />
           </div>
         </div>
         <p className="-mt-2 text-xs text-muted">
@@ -334,10 +337,12 @@ export default function Composer({
 
         <div>
           <label className={labelClass}>{c.template}</label>
-          <select
-            value=""
-            onChange={(e) => {
-              const tpl = templates.find((x) => x.id === e.target.value);
+          <FilterSelect
+            label={c.template}
+            value={templateId}
+            onChange={(id) => {
+              setTemplateId(id);
+              const tpl = templates.find((x) => x.id === id);
               if (tpl) {
                 setContent({
                   fr: { subject: tpl.subject, message: tpl.body, cta: "" },
@@ -345,16 +350,9 @@ export default function Composer({
                 });
               }
             }}
-            className={fieldClass}
-          >
-            <option value="">{c.noTemplate}</option>
-            {templates.map((tpl) => (
-              <option key={tpl.id} value={tpl.id}>
-                {tpl.name}
-                {tpl.body_en ? " · FR/EN" : ""}
-              </option>
-            ))}
-          </select>
+            listClassName="max-w-full"
+            options={[{ value: "", label: c.noTemplate }, ...templates.map((tpl) => ({ value: tpl.id, label: tpl.name + (tpl.body_en ? " · FR/EN" : "") }))]}
+          />
         </div>
 
         <div className="flex gap-0.5 rounded-xl border border-black/8 p-1 w-fit">
@@ -390,7 +388,7 @@ export default function Composer({
           </div>
           <div>
             <label className={labelClass}>{c.ctaUrl}</label>
-            <input value={ctaUrl} onChange={(e) => setCtaUrl(e.target.value)} placeholder="https://lampasai.com/formations" className={fieldClass} />
+            <input value={ctaUrl} onChange={(e) => setCtaUrl(e.target.value)} placeholder="https://lampasai.com/academy" className={fieldClass} />
           </div>
         </div>
 

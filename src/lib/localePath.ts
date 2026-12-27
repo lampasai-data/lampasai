@@ -2,14 +2,14 @@ import { useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useLanguage, type Lang } from "../i18n";
 
-// English pages live under /en (/en, /en/formations, /en/formations/:slug,
+// English pages live under /en (/en, /en/academy, /en/formations/:slug,
 // /en/questions/:slug, /en/guides/:slug) so search engines can index them: the FR/EN switch
 // alone changed the text but not the URL, and a crawler (no stored choice)
 // only ever saw French. Every other page has a single, language-neutral URL.
 
 export const isEnPath = (path: string) => path === "/en" || path.startsWith("/en/");
 
-const HAS_EN_PAIR = /^\/(?:formations(?:\/[^/]+)?|questions\/[^/]+|guides\/[^/]+|cours\/[^/]+|classe\/[^/]+|rejoindre(?:\/[^/]+)?)\/?$/;
+const HAS_EN_PAIR = /^\/(?:academy|formations\/[^/]+|questions\/[^/]+|guides\/[^/]+|cours\/[^/]+|classe\/[^/]+|rejoindre(?:\/[^/]+)?)\/?$/;
 
 /** The /en twin of a French path, or null when the page has no English URL. */
 export function toEnPath(path: string): string | null {
@@ -30,7 +30,7 @@ export function localePath(path: string, lang: Lang): string {
 
 /** The Academy page opens on the courses; this one opens its Certifications tab. */
 export function certificationsPath(lang: Lang): string {
-  return `${localePath("/formations", lang)}?onglet=certifications`;
+  return `${localePath("/academy", lang)}?onglet=certifications`;
 }
 
 // Keeps the language and the URL in step:
