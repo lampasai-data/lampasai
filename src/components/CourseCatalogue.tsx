@@ -1,16 +1,14 @@
-import { useEffect } from "react";
+import { useEffect, useId } from "react";
 import { Link } from "react-router-dom";
 import { useLanguage } from "../i18n";
 import { useAuth } from "../context/AuthContext";
 import { supabase } from "../lib/supabase";
 import { localePath } from "../lib/localePath";
-import { COURSE_PASS_RATIO, flattenSteps, courseOutline, quizPassed, readProgress, readQuizResults, type Course, type QuizResults } from "../lib/courses";
+import { COURSE_PASS_RATIO, coursePercent, flattenSteps, courseOutline, quizPassed, readProgress, readQuizResults, type Course, type QuizResults } from "../lib/courses";
 import { useCached } from "../lib/pageCache";
 import { claimLocalProgress } from "../lib/courseSync";
 import { myClasses, type JoinedClass } from "../lib/classes";
-import gitLogo from "../assets/icons8-git-96.png";
-import linuxLogo from "../assets/icons8-linux-96.png";
-import powerBiLogo from "../assets/icons8-puissance-bi-2021-96.png";
+import { COURSE_LOGOS } from "./course/logos";
 import CourseArt from "./CourseArt";
 
 // The course catalogue (Formations page, "Formations" tab): the learner's class if
@@ -18,9 +16,9 @@ import CourseArt from "./CourseArt";
 // is new, started or passed, from this browser and, signed in, the account.
 
 const CATALOGUE = [
-  { slug: "power-bi", logo: powerBiLogo },
-  { slug: "git", logo: gitLogo },
-  { slug: "linux", logo: linuxLogo },
+  { slug: "power-bi", logo: COURSE_LOGOS["power-bi"] },
+  { slug: "git", logo: COURSE_LOGOS.git },
+  { slug: "linux", logo: COURSE_LOGOS.linux },
 ];
 
 const T = {
@@ -32,6 +30,7 @@ const T = {
     review: "Revoir",
     passed: "Formation réussie",
     ongoing: "Formation en cours",
+    progress: (n: number) => `Avancement : ${n} %`,
     notStarted: "Pas encore commencée",
     loading: "Chargement des formations…",
     yourClass: "Ma classe",
@@ -45,6 +44,7 @@ const T = {
     review: "Review",
     passed: "Course passed",
     ongoing: "In progress",
+    progress: (n: number) => `Progress: ${n}%`,
     notStarted: "Not started yet",
     loading: "Loading courses…",
     yourClass: "Your class",
@@ -64,7 +64,37 @@ function status(course: Course, remote?: Remote) {
   const passed = quizzes.every((s) => quizPassed(quiz[s.step.id])) && total > 0 && score / total >= COURSE_PASS_RATIO;
   // Opening the course's home page isn't starting it.
   const seen = [...(readProgress(course.slug)?.seen ?? []), ...(remote?.seen ?? [])];
-  return { passed, started: seen.some((id) => id !== steps[0].step.id) };
+  return { passed, started: seen.some((id) => id !== steps[0].step.id), percent: coursePercent(course, seen, quiz, passed) };
+}
+
+/**
+ * How far the course is: a ring that fills up in the brand colours, green once
+ * the course is passed. It rises a little above the button beside it, and its
+ * negative margins keep the card at the same height.
+ */
+function ProgressRing({ percent, label }: { percent: number; label: string }) {
+  const id = useId();
+  const done = percent === 100;
+  return (
+    <span role="img" aria-label={label} title={label} className="relative -my-2 flex h-[3.25rem] w-[3.25rem] shrink-0 -translate-y-1.5 items-center justify-center">
+      <svg viewBox="0 0 52 52" className="absolute inset-0 h-full w-full -rotate-90" fill="none" strokeWidth="5" aria-hidden="true">
+        <defs>
+          <linearGradient id={id} x1="1" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor={done ? "#3cc795" : "#5fa9b8"} />
+            <stop offset="1" stopColor={done ? "#178a64" : "#b8764a"} />
+          </linearGradient>
+        </defs>
+        <circle cx="26" cy="26" r="23" className={done ? "fill-green/10 stroke-green/15" : "fill-teal/[0.06] stroke-teal/15"} />
+        {percent > 0 && (
+          <circle cx="26" cy="26" r="23" pathLength="100" strokeDasharray={`${percent} 100`} strokeLinecap={done ? "butt" : "round"} stroke={`url(#${id})`} className="transition-[stroke-dasharray] duration-700" />
+        )}
+      </svg>
+      <span className={`flex items-baseline gap-px font-display leading-none font-bold tabular-nums ${done ? "text-green-ink" : "text-ink"}`}>
+        <span className={done ? "text-[0.8125rem]" : "text-[0.9375rem]"}>{percent}</span>
+        <span className="text-[0.5625rem] font-semibold opacity-70">%</span>
+      </span>
+    </span>
+  );
 }
 
 export default function CourseCatalogue() {
@@ -155,7 +185,7 @@ export default function CourseCatalogue() {
                       <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#ffffff] p-2 ring-1 ring-black/[0.08]">
                         <img src={logo} alt="" className="h-full w-full object-contain" />
                       </span>
-                      <h2 className="font-display text-2xl font-semibold text-ink">{course.title}</h2>
+                      <h2 className="font-display text-xl font-semibold whitespace-nowrap text-ink sm:text-2xl">{course.title}</h2>
                       {/* Where the account stands: only once signed in. */}
                       {user && (
                         <span
@@ -168,10 +198,11 @@ export default function CourseCatalogue() {
                       )}
                     </div>
                     <p className="mt-4 leading-relaxed text-ink/80">{course.subtitle}</p>
-                    <span className="mt-auto pt-6">
+                    <span className="mt-auto flex items-center justify-between gap-4 pt-6">
                       <span className="brand-gradient inline-flex rounded-full px-6 py-2.5 text-sm font-semibold text-white transition group-hover:opacity-90">
                         {cta}
                       </span>
+                      {user && <ProgressRing percent={s.percent} label={t.progress(s.percent)} />}
                     </span>
                   </div>
                 </Link>

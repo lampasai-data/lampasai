@@ -17,14 +17,14 @@ import {
 import { listClasses, type ClassRow } from "../../../lib/classes";
 import type { Course } from "../../../lib/courses";
 import { addDays, bucketTitle, endOfDay, startOfDay, timeBuckets } from "../../../lib/dateRange";
-import { ADMIN_T, adminLocale, labelled, percent } from "../../adminI18n";
-import { IconSearch, IconSort } from "../AdminIcons";
-import FilterSelect from "../FilterSelect";
-import Badge, { type BadgeTone } from "../Badge";
+import { ADMIN_T, adminLocale, labelled, percent } from "../../../i18n/admin";
+import { IconSearch, IconSort } from "../../../components/admin/AdminIcons";
+import FilterSelect from "../../../components/admin/FilterSelect";
+import Badge, { type BadgeTone } from "../../../components/admin/Badge";
 import gitLogo from "../../../assets/icons8-git-96.png";
 import linuxLogo from "../../../assets/icons8-linux-96.png";
 import powerBiLogo from "../../../assets/icons8-puissance-bi-2021-96.png";
-import { Card, HBars, Kpi, KpiGrid, TimeLine } from "../charts";
+import { Card, HBars, Kpi, KpiGrid, TimeLine } from "../../../components/admin/charts";
 
 // Do the courses draw people in, and how far do they get? The situation right
 // now, so no period to pick. People sent by a class and people who came on
@@ -32,14 +32,16 @@ import { Card, HBars, Kpi, KpiGrid, TimeLine } from "../charts";
 
 const T = {
   fr: {
-    people: "Personnes ayant ouvert une formation",
-    now: "En train de suivre",
-    nowHint: `Venues ces ${ACTIVE_DAYS} derniers jours`,
+    // Cards: one short line under the number, the detail on hover.
+    people: "Participants",
+    peopleHint: "Ont ouvert une formation",
+    now: "En cours",
+    nowHint: `Vus ces ${ACTIVE_DAYS} derniers jours`,
     paused: "En pause",
-    pausedHint: `Pas de visite depuis plus de ${ACTIVE_DAYS} jours`,
-    done: "Formations réussies",
-    doneHint: (pct: number) => `${pct} % des formations commencées`,
-    own: "Venues d'elles-mêmes",
+    pausedHint: `Pas vus depuis ${ACTIVE_DAYS} jours`,
+    done: "Réussies",
+    doneHint: (pct: number) => `${pct} % des commencées`,
+    own: "Hors classe",
     ownHint: (n: number) => `${n} par une classe`,
     labs: "TP commencés",
     starts: "Nouvelles ouvertures",
@@ -77,14 +79,16 @@ const T = {
     status: { opened: "Ouverte", active: "En cours", paused: "En pause", done: "Réussie" } as Record<CourseStatus, string>,
   },
   en: {
-    people: "People who opened a course",
-    now: "Learning now",
-    nowHint: `Visited in the last ${ACTIVE_DAYS} days`,
+    // Cards: one short line under the number, the detail on hover.
+    people: "Participants",
+    peopleHint: "Opened a course",
+    now: "In progress",
+    nowHint: `Seen in the last ${ACTIVE_DAYS} days`,
     paused: "Paused",
-    pausedHint: `No visit for more than ${ACTIVE_DAYS} days`,
-    done: "Courses passed",
-    doneHint: (pct: number) => `${pct}% of courses started`,
-    own: "Came on their own",
+    pausedHint: `Not seen for ${ACTIVE_DAYS} days`,
+    done: "Passed",
+    doneHint: (pct: number) => `${pct}% of those started`,
+    own: "No class",
     ownHint: (n: number) => `${n} through a class`,
     labs: "Labs started",
     starts: "New openings",
@@ -208,12 +212,12 @@ export default function CoursesTab() {
     <>
       {filter}
       <KpiGrid>
-        <Kpi label={t.people} value={stats.people} />
-        <Kpi label={t.now} value={stats.active} hint={t.nowHint} />
-        <Kpi label={t.paused} value={stats.paused} hint={t.pausedHint} />
-        <Kpi label={t.done} value={stats.done} hint={stats.started ? t.doneHint(Math.round((stats.done / stats.started) * 100)) : undefined} />
+        <Kpi label={t.people} value={stats.people} detail={t.peopleHint} />
+        <Kpi label={t.now} value={stats.active} detail={t.nowHint} detailAlign="end" />
+        <Kpi label={t.paused} value={stats.paused} detail={t.pausedHint} />
+        <Kpi label={t.done} value={stats.done} detail={stats.started ? t.doneHint(Math.round((stats.done / stats.started) * 100)) : undefined} detailAlign="end" />
         <Kpi label={t.labs} value={stats.labs} />
-        {scope === "all" && <Kpi label={t.own} value={stats.people - stats.in_class} hint={t.ownHint(stats.in_class)} />}
+        {scope === "all" && <Kpi label={t.own} value={stats.people - stats.in_class} detail={t.ownHint(stats.in_class)} detailAlign="end" />}
       </KpiGrid>
       <p className="mt-3 text-xs text-muted">{t.note}</p>
 

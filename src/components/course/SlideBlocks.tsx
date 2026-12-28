@@ -1,4 +1,6 @@
 /** @jsxImportSource ../../lib/words */
+import CardArt from "./CardArt";
+import HistoryStrip from "./HistoryStrip";
 import { Fragment, useState, type CSSProperties, type ReactNode } from "react";
 import type { Block, FileLink } from "../../lib/courses";
 import Diagram from "./Diagrams";
@@ -95,12 +97,12 @@ export function Rich({ text }: { text: string }) {
 export function Panel({ title, children, copy }: { title: string; children: ReactNode; copy?: string }) {
   const [copied, setCopied] = useState(false);
   return (
-    <div className="overflow-hidden rounded-2xl border border-[#2a2b3d] bg-[#151624] shadow-sm">
-      <div className="flex items-center gap-2 border-b border-white/[0.07] px-4 py-2.5">
+    <div className="overflow-hidden rounded-2xl border border-code-line bg-code shadow-sm">
+      <div className="flex items-center gap-2 border-b border-code-line px-4 py-2.5">
         <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f57]" />
         <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e]" />
         <span className="h-2.5 w-2.5 rounded-full bg-[#28c840]" />
-        <span className="ml-2 font-mono text-xs text-[#9b9db3]">{title}</span>
+        <span className="ml-2 font-mono text-xs text-code-soft">{title}</span>
         {copy && (
           <button
             type="button"
@@ -112,8 +114,8 @@ export function Panel({ title, children, copy }: { title: string; children: Reac
             }}
             aria-label={copied ? "Copié" : "Copier les commandes"}
             title={copied ? "Copié" : "Copier les commandes"}
-            className={`ml-auto flex h-7 w-7 items-center justify-center rounded-md transition hover:bg-white/10 ${
-              copied ? "text-[#28c840]" : "text-[#9b9db3] hover:text-white"
+            className={`ml-auto flex h-7 w-7 items-center justify-center rounded-md transition hover:bg-black/[0.07] ${
+              copied ? "text-green-ink" : "text-code-soft hover:text-code-ink"
             }`}
           >
             {copied ? (
@@ -187,6 +189,8 @@ function Readers({ cols }: { cols: { title: string; reader?: Job; items: string[
 }
 
 export function SlideBlock({ block }: { block: Block }) {
+  // First: a list ("ul", "cmds") next to a diagram is only shown by a version of the site that does not know the diagram yet.
+  if ("diagram" in block) return <Diagram name={block.diagram} />;
   if ("photo" in block)
     return (
       <div className="@container">
@@ -260,15 +264,15 @@ export function SlideBlock({ block }: { block: Block }) {
           {block.terminal.map((line, i) =>
             "cmd" in line ? (
               line.cmd.startsWith("#") ? (
-                <div key={i} className="text-[#7c7f99] italic">{line.cmd}</div>
+                <div key={i} className="text-code-soft italic">{line.cmd}</div>
               ) : (
-                <div key={i} className="text-[#f1f1f7]">
-                  <span className="mr-2 select-none text-[#6fc3d1]">$</span>
+                <div key={i} className="text-code-ink">
+                  <span className="mr-2 select-none text-code-mark">$</span>
                   {line.cmd}
                 </div>
               )
             ) : (
-              <div key={i} className="whitespace-pre text-[#a3a6bf]">{line.out}</div>
+              <div key={i} className="whitespace-pre text-code-soft">{line.out}</div>
             )
           )}
         </pre>
@@ -281,7 +285,7 @@ export function SlideBlock({ block }: { block: Block }) {
       <Panel title={block.title ?? "code"}>
         <pre className="font-mono text-[0.85rem] leading-relaxed">
           {block.code.split("\n").map((line, i) => (
-            <div key={i} className={CONFLICT_MARK.test(line) ? "font-semibold text-[#febc2e]" : "text-[#f1f1f7]"}>
+            <div key={i} className={CONFLICT_MARK.test(line) ? "font-semibold text-code-warn" : "text-code-ink"}>
               {line || " "}
             </div>
           ))}
@@ -322,7 +326,8 @@ export function SlideBlock({ block }: { block: Block }) {
     );
   }
 
-  if ("timeline" in block)
+  if ("timeline" in block) {
+    if (block.timeline.some((t) => t.art)) return <HistoryStrip items={block.timeline} />;
     return (
       <ol className="relative space-y-5 border-l-2 border-teal/25 pl-6">
         {block.timeline.map((t) => (
@@ -334,12 +339,14 @@ export function SlideBlock({ block }: { block: Block }) {
         ))}
       </ol>
     );
+  }
 
   if ("cards" in block)
     return (
       <div className={`grid gap-4 sm:grid-cols-2 ${block.cards.length === 3 ? "lg:grid-cols-3" : ""}`}>
         {block.cards.map((card) => (
           <div key={card.title} className="rounded-2xl border border-black/8 bg-white p-5 shadow-sm">
+            {card.art && <CardArt name={card.art} />}
             <p className="font-display text-base font-semibold text-ink">{card.title}</p>
             <p className="mt-2 text-[0.9375rem] leading-relaxed text-ink/80"><Rich text={card.text} /></p>
           </div>
@@ -351,7 +358,7 @@ export function SlideBlock({ block }: { block: Block }) {
     const warn = block.tone === "warn";
     return (
       <div
-        className={`flex gap-3 rounded-2xl border px-5 py-4 ${
+        className={`flex gap-3 rounded-xl border px-4 py-2.5 ${
           warn ? "border-amber-500/30 bg-amber-500/[0.08]" : "border-teal/25 bg-teal/[0.06]"
         }`}
       >
@@ -369,7 +376,6 @@ export function SlideBlock({ block }: { block: Block }) {
   }
 
   if ("download" in block) return <Download file={block.download} />;
-  if ("diagram" in block) return <Diagram name={block.diagram} />;
   if ("shot" in block) return <ShotFigure shot={block.shot} />;
   if ("shots" in block) return <ShotTabs shots={block.shots} />;
   if ("slides" in block) return <ShotSlides shots={block.slides} />;

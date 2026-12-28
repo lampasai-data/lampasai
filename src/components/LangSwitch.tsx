@@ -8,7 +8,7 @@ export default function LangSwitch() {
     <button
       type="button"
       onClick={() => setLang(lang === "fr" ? "en" : "fr")}
-      title={lang === "fr" ? "Switch to English" : "Passer en français"}
+      aria-label={lang === "fr" ? "Switch to English" : "Passer en français"}
       aria-pressed={lang === "en"}
       className="relative inline-flex h-8 w-[4.5rem] shrink-0 items-center rounded-full border border-teal/25 bg-teal/[0.08] p-1"
     >

@@ -1,10 +1,10 @@
 import { useLanguage } from "../../../i18n";
 import { localize } from "../../../lib/i18nText";
-import { adminLocale, labelled } from "../../adminI18n";
-import { AUDIT_T } from "../../adminAuditI18n";
-import { EMAIL_T, type SegmentId, type TemplateCategory } from "../../adminEmailsI18n";
-import DataTable, { type Column } from "../DataTable";
-import { useAdminContext } from "../useAdminContext";
+import { adminLocale, labelled } from "../../../i18n/admin";
+import { AUDIT_T } from "../../../i18n/adminAudit";
+import { EMAIL_T, type SegmentId, type TemplateCategory } from "../../../i18n/adminEmails";
+import DataTable, { type Column } from "../../../components/admin/DataTable";
+import { useAdminContext } from "../../../hooks/useAdminContext";
 
 interface JournalRow {
   id: number;

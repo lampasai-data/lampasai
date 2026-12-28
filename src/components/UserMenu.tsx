@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../i18n";
-import { USER_T } from "../userAreaI18n";
+import { USER_T } from "../i18n/userArea";
 import Avatar from "./Avatar";
 
 

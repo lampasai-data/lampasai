@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { useLanguage } from "../../../i18n";
 import { supabase } from "../../../lib/supabase";
-import { adminLocale } from "../../adminI18n";
-import { EMAIL_T, type SegmentId } from "../../adminEmailsI18n";
-import { IconRestore, IconTrash } from "../AdminIcons";
-import DataTable, { type Column } from "../DataTable";
+import { adminLocale } from "../../../i18n/admin";
+import { EMAIL_T, type SegmentId } from "../../../i18n/adminEmails";
+import { IconRestore, IconTrash } from "../../../components/admin/AdminIcons";
+import DataTable, { type Column } from "../../../components/admin/DataTable";
 import { btnDanger, btnGhost } from "./SentTab";
 import type { EmailCampaign, EmailsApi, EmailTemplate } from "./types";
 

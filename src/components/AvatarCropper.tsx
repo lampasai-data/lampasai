@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { USER_T } from "../userAreaI18n";
+import { USER_T } from "../i18n/userArea";
 import { useLanguage } from "../i18n";
 
 const VIEW = 260; // size of the round frame on screen

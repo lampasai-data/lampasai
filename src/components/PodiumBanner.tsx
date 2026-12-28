@@ -1,6 +1,6 @@
 import { motion } from "motion/react";
 import { useLanguage } from "../i18n";
-import { USER_T } from "../userAreaI18n";
+import { USER_T } from "../i18n/userArea";
 
 // "Well done, you are 2nd" - the congratulation shown on the dashboard and on
 // the end-of-exam screen.

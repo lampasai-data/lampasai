@@ -30,6 +30,8 @@ export interface Lab {
   title: string;
   /** The question to answer. With it, the page gets a mission card and a step bar. */
   mission?: string;
+  /** Drawing beside the mission (MissionArt). */
+  art?: string;
   intro: string;
   /** File to download before starting. */
   file?: FileLink;

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { useLanguage } from "../i18n";
 import { setTheme, useTheme } from "../lib/theme";
-import { USER_T } from "../userAreaI18n";
+import { USER_T } from "../i18n/userArea";
 import { MoonIcon, SunIcon } from "./ThemeSwitch";
 
 function Choice<V extends string>({

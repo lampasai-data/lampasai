@@ -16,7 +16,7 @@ import {
   type Part,
   type Question,
 } from "../../lib/assessments";
-import FilterSelect from "./FilterSelect";
+import FilterSelect from "../../components/admin/FilterSelect";
 import { commandsMatch, totalPoints } from "../../lib/autograde";
 import { fmtPoints } from "../../components/assessment/CopyView";
 import { printAssessment } from "../../lib/printAssessment";

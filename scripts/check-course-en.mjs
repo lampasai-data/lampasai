@@ -2,7 +2,7 @@
 //   node scripts/check-course-en.mjs
 import { readFileSync } from "node:fs";
 
-const RAW = new Set(["id", "slug", "course", "src", "diagram", "art", "tone", "kind", "lang", "layout", "part", "reader", "href"]);
+const RAW = new Set(["id", "slug", "course", "src", "diagram", "art", "arts", "tone", "kind", "lang", "layout", "part", "reader", "href"]);
 const read = (f) => JSON.parse(readFileSync(new URL(`../src/data/${f}`, import.meta.url), "utf8"));
 let missing = 0;
 for (const slug of ["git", "linux", "power-bi"]) {

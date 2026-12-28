@@ -1,4 +1,4 @@
-import { clearGoogleFallback, completeGoogleSignIn, googleFallbackUsed, markGoogleFallbackUsed } from "../lib/googleAuth";
+import { clearGoogleFallback, completeGoogleSignIn, googleFallbackUsed, hasGoogleCallback, markGoogleFallbackUsed } from "../lib/googleAuth";
 import {
   createContext,
   useContext,
@@ -62,6 +62,11 @@ interface AuthState {
    * For display only: `user` stays the truth for everything else.
    */
   identity: Identity | null;
+  /**
+   * Someone is signing in and `identity` is about to be set: neither the
+   * signed-out nor the signed-in version of a screen should be shown yet.
+   */
+  identityPending: boolean;
   /** Re-reads the profile (after the person changed their name or picture). */
   reloadProfile: () => Promise<void>;
   passwordRecovery: boolean;
@@ -95,6 +100,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const { lang, t } = useLanguage();
   const navigate = useNavigate();
   const [ready, setReady] = useState(!isSupabaseConfigured);
+  // Back from Google, sign-in being completed: who is there isn't known yet.
+  const [completingGoogle, setCompletingGoogle] = useState(hasGoogleCallback);
   const [profileReady, setProfileReady] = useState(!isSupabaseConfigured);
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
@@ -201,16 +208,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }
 
-  // Back from Google's account chooser with an ID token in the URL: finish the
-  // sign-in, then return to the page the person was on. If the exchange fails,
-  // the Supabase redirect flow takes over once, so Google sign-in never dead-ends.
+  // Back from Google's account chooser with an ID token: finish the sign-in,
+  // already on the page the person was on (takeGoogleCallback). If the exchange
+  // fails, the Supabase redirect flow takes over once, so it never dead-ends.
   useEffect(() => {
+    if (!hasGoogleCallback()) return;
+    // No answer: show the page signed out rather than hold it.
+    const giveUp = setTimeout(() => setCompletingGoogle(false), 8000);
     completeGoogleSignIn(() => {
       if (googleFallbackUsed()) return;
       markGoogleFallbackUsed();
       void signInWithGoogle();
-    }).then((path) => {
-      if (path) navigate(path, { replace: true });
+    }).finally(() => {
+      clearTimeout(giveUp);
+      setCompletingGoogle(false);
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -532,13 +543,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   return (
     <AuthContext.Provider
       value={{
-        ready,
+        ready: ready && !completingGoogle,
         profileReady,
         isAdmin,
         user: session?.user ?? null,
         profile,
         // Until the session is read, trust what this browser remembers.
         identity: !ready || identity?.id === session?.user.id ? identity : null,
+        identityPending: completingGoogle || (Boolean(session) && identity?.id !== session?.user.id && !authModalOpen),
         reloadProfile: async () => {
           if (session?.user) await loadProfile(session.user.id, true);
         },

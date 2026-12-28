@@ -1,5 +1,5 @@
 {
-  "_comment": "Per-page SEO: written into the static HTML of each sitemap route at build time (scripts/prerender-routes.mjs) and applied on client-side navigation (src/lib/useSeo.ts). {powerbi} and {snowflake} are replaced with EXAM_QUESTION_COUNTS from src/data/certificationDomains.ts. English pages live under /en (see src/lib/localePath.ts); each French page and its /en twin are linked with hreflang. Entries with \"questions\" get that certification's free questions (exam_only = false) written into the page (the first 10).",
+  "_comment": "Per-page SEO: written into the static HTML of each sitemap route at build time (scripts/prerender-routes.mjs) and applied on client-side navigation (src/hooks/useSeo.ts). {powerbi} and {snowflake} are replaced with EXAM_QUESTION_COUNTS from src/data/certificationDomains.ts. English pages live under /en (see src/lib/localePath.ts); each French page and its /en twin are linked with hreflang. Entries with \"questions\" get that certification's free questions (exam_only = false) written into the page (the first 10).",
   "routes": {
     "/": {
       "title": "Lampas .ai - Entraînement aux certifications Power BI et Snowflake | Data & IA",

@@ -4,6 +4,9 @@
   "subtitle": "Versionner son code et travailler à plusieurs",
   "level": "Débutant à avancé",
   "duration": "3 h",
+  "practice": {
+    "text": "Livrer une nouvelle version d'un petit projet, avec le corrigé."
+  },
   "chapters": [
     {
       "id": "pourquoi",
@@ -15,16 +18,24 @@
           "title": "Git : versionner son code et travailler à plusieurs",
           "blocks": [
             {
-              "p": "Git garde l'historique d'un projet, permet de revenir en arrière et de travailler en équipe sur le même code sans se marcher dessus."
+              "p": "Git garde l'historique d'un projet : on revient en arrière quand on veut, et on travaille à plusieurs sur le même code."
             },
             {
               "ul": [
-                "Comprendre ce qu'est un gestionnaire de versions",
+                "Comprendre la gestion de versions",
                 "Installer et configurer Git",
-                "Les commandes du quotidien : `add`, `commit`, `push`, `pull`",
-                "Les branches, le merge et les conflits",
-                "Git avancé : `stash`, `rebase`, `revert`, `reset` et les tags",
-                "Les bonnes pratiques et un TP complet"
+                "Enregistrer et partager son code",
+                "Créer des branches et les fusionner",
+                "Revenir en arrière sans rien perdre",
+                "Adopter les bonnes pratiques"
+              ],
+              "arts": [
+                "history",
+                "install",
+                "share",
+                "branch",
+                "undo",
+                "team"
               ]
             }
           ],
@@ -36,10 +47,10 @@
           "blocks": [
             {
               "goals": [
-                "Comprendre ce qu'est un gestionnaire de versions",
-                "Distinguer VCS centralisé et décentralisé",
+                "Comprendre le versioning",
+                "Distinguer les types de VCS",
                 "Savoir d'où vient Git",
-                "Ne plus confondre Git et GitHub"
+                "Distinguer Git et GitHub"
               ]
             },
             {
@@ -114,18 +125,22 @@
             {
               "timeline": [
                 {
+                  "art": "closed",
                   "when": "2002",
                   "text": "Le noyau Linux, cœur du système, utilise BitKeeper : un VCS propriétaire mais gratuit."
                 },
                 {
+                  "art": "commits",
                   "when": "2005",
                   "text": "BitKeeper n'est plus gratuit. Linus Torvalds crée Git en quelques semaines pour le remplacer."
                 },
                 {
+                  "art": "hosting",
                   "when": "2008",
                   "text": "Lancement de GitHub, qui popularise Git bien au-delà de Linux."
                 },
                 {
+                  "art": "most",
                   "when": "2022",
                   "text": "Près de 94 % des développeurs interrogés par Stack Overflow utilisent Git."
                 }
@@ -136,21 +151,24 @@
         },
         {
           "id": "points-cles",
-          "title": "Git en trois idées",
+          "title": "Git en trois points",
           "blocks": [
             {
               "cards": [
                 {
+                  "art": "local",
                   "title": "Local",
                   "text": "Presque toutes les opérations se font sur ta machine : rapide, et possible sans réseau."
                 },
                 {
+                  "art": "hash",
                   "title": "Intègre",
-                  "text": "Chaque version reçoit une empreinte unique calculée à partir de son contenu, une sorte de code-barres (on dit un *hash*). Toute modification, même d'un octet, est détectée."
+                  "text": "Chaque version a une empreinte unique, son *hash*, qui change au moindre octet."
                 },
                 {
+                  "art": "keep",
                   "title": "Prudent",
-                  "text": "Git ajoute de l'information sans en effacer : l'historique est conservé, même quand tu reviens en arrière."
+                  "text": "Git ajoute de l'information sans en effacer. Même un retour en arrière garde tout."
                 }
               ]
             },
@@ -159,7 +177,7 @@
               "tone": "warn"
             }
           ],
-          "nav": "Trois idées clés"
+          "nav": "Trois points clés"
         },
         {
           "id": "git-github",
@@ -181,7 +199,7 @@
                   "items": [
                     "Des sites qui hébergent des dépôts Git en ligne",
                     "Servent à partager et sauvegarder le code",
-                    "Ajoutent la collaboration : *pull requests* (demandes de merge que l'équipe relit avant de les accepter), revues, tickets",
+                    "Ajoutent les *pull requests*, relues par l'équipe",
                     "Gratuits pour un usage de base"
                   ]
                 }
@@ -292,7 +310,8 @@
                     "`sudo apt install git`"
                   ]
                 }
-              ]
+              ],
+              "diagram": "install-git"
             }
           ],
           "nav": "Installer Git"
@@ -350,6 +369,12 @@
                   "cmd": "git config --global init.defaultBranch main"
                 }
               ]
+            },
+            {
+              "p": "Chacun de tes commits portera cette signature :"
+            },
+            {
+              "diagram": "commit-card"
             },
             {
               "try": {
@@ -430,7 +455,7 @@
             {
               "goals": [
                 "Comprendre les trois zones de Git",
-                "Maîtriser `init`, `status`, `add`, `commit` et `log`",
+                "Maîtriser les commandes de base",
                 "Faire ton premier commit"
               ]
             },
@@ -669,7 +694,7 @@
                 },
                 {
                   "cmd": "git pull --rebase origin main",
-                  "desc": "Récupère les commits distants et replace les tiens après"
+                  "desc": "Récupère les commits distants, puis met les tiens après"
                 }
               ]
             },
@@ -691,7 +716,7 @@
                   "title": "git pull --rebase",
                   "items": [
                     "Récupère les commits distants",
-                    "Replace tes commits après ceux récupérés",
+                    "Met tes commits après ceux récupérés",
                     "Historique en ligne droite, plus lisible"
                   ]
                 }
@@ -778,7 +803,7 @@
             },
             {
               "steps": [
-                "Récupère son travail et replace tes commits après → `git pull --rebase origin main`",
+                "Récupère son travail et mets tes commits après → `git pull --rebase origin main`",
                 "Résous les conflits s'il y en a",
                 "Envoie à nouveau → `git push`"
               ]
@@ -830,7 +855,7 @@
                 "Aucune, ce sont deux noms pour la même commande",
                 "`--rebase` supprime vos commits locaux",
                 "`--rebase` envoie vos commits sur le dépôt distant",
-                "`--rebase` replace vos commits locaux après les commits distants, sans commit de merge"
+                "`--rebase` met vos commits locaux après les commits distants, sans commit de merge"
               ],
               "answer": [
                 3
@@ -852,8 +877,8 @@
           "blocks": [
             {
               "goals": [
-                "Comprendre commits, branches, HEAD et tags",
-                "Créer une branche, la merger et la supprimer",
+                "Comprendre commits, branches et tags",
+                "Créer, merger et supprimer une branche",
                 "Résoudre un conflit"
               ]
             },
@@ -977,7 +1002,8 @@
             },
             {
               "code": "<<<<<<< HEAD\n<h1>Bienvenue</h1>\n=======\n<h1>Bienvenue sur notre site</h1>\n>>>>>>> feature/accueil",
-              "title": "index.html"
+              "title": "index.html",
+              "diagram": "conflict-picker"
             },
             {
               "p": "Un seul mot modifié suffit : pour Git, c'est toute la ligne qui a changé."
@@ -1072,9 +1098,9 @@
             {
               "goals": [
                 "Mettre ton travail de côté",
-                "Choisir entre merge et rebase",
-                "Revenir en arrière sans rien casser",
-                "Marquer une version avec un tag"
+                "Choisir merge ou rebase",
+                "Revenir en arrière",
+                "Marquer une version"
               ]
             },
             {
@@ -1131,54 +1157,138 @@
           "title": "Merge ou rebase",
           "blocks": [
             {
+              "p": "Tu crées la branche `feature/contact` à partir de B. Pendant ce temps, `main` avance d'un commit."
+            },
+            {
               "diagram": "merge-vs-rebase"
+            },
+            {
+              "callout": "Une branche est une suite de commits, pas une personne : D et E sont tes deux commits.",
+              "tone": "tip"
             },
             {
               "compare": [
                 {
                   "title": "git merge main",
                   "items": [
-                    "Crée un commit de merge",
-                    "Conserve l'historique tel qu'il s'est passé",
+                    "Ajoute un commit de merge : M",
+                    "Garde D et E tels quels",
+                    "Montre les deux chemins dans l'historique",
                     "Sans risque sur une branche partagée"
                   ]
                 },
                 {
                   "title": "git rebase main",
                   "items": [
-                    "Replace tes commits après ceux de `main`",
-                    "Donne un historique linéaire, plus lisible",
-                    "Réécrit tes commits",
+                    "N'ajoute pas de commit de merge",
+                    "Refait D et E après C : D' et E'",
+                    "Donne un historique en ligne droite",
                     "À éviter sur une branche partagée"
                   ]
                 }
               ]
             },
             {
-              "p": "Pourquoi pas sur une branche partagée ? Imagine un rapport Word écrit à deux :"
+              "p": "Dans les deux cas, `main` est encore sur C. Pour y ajouter ton travail :"
             },
             {
-              "steps": [
-                "Tu écris la page 3 et tu l'envoies à ta collègue",
-                "Elle écrit sa page 4 à la suite de ta page 3",
-                "Tu remplaces ta page 3 par une nouvelle, avec le même texte : c'est le rebase",
-                "Elle réunit les deux versions : ta page 3 s'y trouve en double"
+              "terminal": [
+                {
+                  "cmd": "git switch main"
+                },
+                {
+                  "cmd": "git merge feature/contact"
+                }
               ]
             },
             {
-              "p": "Si personne n'a encore reçu ta page 3, tu peux la remplacer sans risque."
+              "p": "`main` avance alors jusqu'à M, ou jusqu'à E' après un rebase."
             },
             {
-              "p": "`git pull --rebase` suit la même idée : tes commits passent après ceux du dépôt distant."
+              "p": "Au quotidien, le même choix revient quand tu récupères le travail d'Alice depuis GitHub :"
+            },
+            {
+              "diagram": "pull-rebase"
+            },
+            {
+              "callout": "Ici, le rebase est sans risque : ton commit D n'est que chez toi, personne ne l'a encore.",
+              "tone": "tip"
+            },
+            {
+              "p": "Alice a envoyé le bouton « Valider » sur GitHub. Que donne `git pull --rebase` ?"
+            },
+            {
+              "diagram": "pull-cases"
+            },
+            {
+              "p": "En cas de conflit, reprends la méthode de la page **Les conflits**."
             },
             {
               "reveal": {
-                "q": "Ta collègue a déjà récupéré ta branche `feature/export`. Peux-tu encore la rebaser ?",
-                "a": "Mieux vaut éviter : sa copie ne correspondrait plus à la tienne. Utilise `git merge`."
+                "q": "Après le rebase, D' contient-il le menu ajouté en C ?",
+                "a": "Oui : D' est refait par-dessus C. L'ancien D partait de B : il ne connaissait pas le menu."
               }
             }
           ],
           "nav": "Merge ou rebase"
+        },
+        {
+          "id": "rebase-partage",
+          "title": "Le rebase à plusieurs",
+          "blocks": [
+            {
+              "p": "Que se passe-t-il quand Alice a déjà tes commits ? Tout part du hash."
+            },
+            {
+              "p": "Git reconnaît un commit à son **hash**, calculé avec son contenu et son parent."
+            },
+            {
+              "diagram": "commit-hash"
+            },
+            {
+              "p": "Alice a pris ta branche et ajouté un commit F. Compare les deux cas :"
+            },
+            {
+              "diagram": "shared-branch"
+            },
+            {
+              "p": "Dans le cas 2, l'historique affiche deux fois la page contact et le formulaire :"
+            },
+            {
+              "terminal": [
+                {
+                  "cmd": "git log --oneline"
+                },
+                {
+                  "out": "9d4e2a Réunion des deux versions\nc5b8f1 Formulaire\nf7e8d9 Page contact\n4a7c30 Commit d'Alice\n8e1f6b Menu\nb3d9e4 Formulaire\na1b2c3 Page contact"
+                }
+              ],
+              "diagram": "git-log-row"
+            },
+            {
+              "p": "Le doublon est dans l'historique, pas dans le site : la page contact n'y est qu'une fois."
+            },
+            {
+              "p": "À plusieurs, le rebase peut aussi créer un conflit, ou effacer un commit :"
+            },
+            {
+              "diagram": "rebase-risks"
+            },
+            {
+              "p": "Git ne regarde pas les dates. F a pour parent E, et E n'est plus dans ta branche."
+            },
+            {
+              "callout": "Rebase une branche que personne d'autre n'utilise. Sinon, fais un merge.",
+              "tone": "warn"
+            },
+            {
+              "reveal": {
+                "q": "Alice travaille sur ta branche, et `main` a avancé. Merge ou rebase ?",
+                "a": "Un merge : D et E gardent leur hash, et le travail d'Alice suit sans problème."
+              }
+            }
+          ],
+          "nav": "Rebase à plusieurs"
         },
         {
           "id": "revenir",
@@ -1228,6 +1338,9 @@
           "id": "tags",
           "title": "Marquer une version : les tags",
           "blocks": [
+            {
+              "diagram": "tag-line"
+            },
             {
               "terminal": [
                 {
@@ -1323,18 +1436,22 @@
             {
               "cards": [
                 {
+                  "art": "atomic",
                   "title": "Des commits atomiques",
                   "text": "Un commit = une seule modification logique. Plus facile à relire et à annuler."
                 },
                 {
+                  "art": "message",
                   "title": "Des messages clairs",
                   "text": "Dis ce que fait le commit : « Corrige le calcul de la TVA », pas « modifs »."
                 },
                 {
+                  "art": "branches",
                   "title": "Une branche par sujet",
                   "text": "`feature/…` pour une fonctionnalité, `fix/…` pour une correction. `main` reste stable."
                 },
                 {
+                  "art": "ignore",
                   "title": "Un .gitignore",
                   "text": "Exclus ce qui ne doit pas être versionné : `node_modules/`, `.env`, fichiers de données lourds."
                 }
@@ -1380,7 +1497,7 @@
                 "Dans `tp-git-copie`, crée une branche et ajoute un fichier → `git switch -c feature/contact` → crée `contact.md` → `git add contact.md` → `git commit`",
                 "Pousse la branche → `git push -u origin feature/contact`",
                 "Sur GitHub, ouvre une *pull request* de `feature/contact` vers `main` → relis-la → merge-la",
-                "Reviens dans `tp-git` et récupère le travail de ta « collègue » → `git pull`. Le fichier `contact.md` apparaît",
+                "Reviens dans `tp-git` et récupère le travail d'Alice → `git pull`. Le fichier `contact.md` apparaît",
                 "Provoque un conflit → modifie la même ligne du `README.md` des deux côtés → commite",
                 "Résous-le → `git push` depuis `tp-git-copie` → `git pull --rebase` dans `tp-git` → corrige le fichier → `git add README.md` → `git rebase --continue` → `git push`"
               ]
@@ -1401,6 +1518,9 @@
           "id": "resume",
           "title": "En résumé",
           "blocks": [
+            {
+              "diagram": "git-cycle"
+            },
             {
               "takeaways": [
                 "Git historise ton projet : chaque commit est une version à laquelle tu peux revenir",

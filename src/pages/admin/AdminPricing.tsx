@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ADMIN_T, adminLocale } from "../adminI18n";
+import { ADMIN_T, adminLocale } from "../../i18n/admin";
 import { supabase } from "../../lib/supabase";
 import { listCertifications, type CertificationSummary } from "../../lib/quizData";
 import { refreshCertPrices } from "../../lib/certPrices";

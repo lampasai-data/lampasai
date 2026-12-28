@@ -2,17 +2,17 @@ import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useLanguage } from "../../../i18n";
 import { supabase } from "../../../lib/supabase";
-import { adminLocale } from "../../adminI18n";
-import { EMAIL_T, TEMPLATE_CATEGORIES } from "../../adminEmailsI18n";
-import { IconPencil, IconTrash } from "../AdminIcons";
+import { adminLocale } from "../../../i18n/admin";
+import { EMAIL_T, TEMPLATE_CATEGORIES } from "../../../i18n/adminEmails";
+import { IconPencil, IconTrash } from "../../../components/admin/AdminIcons";
 import Tooltip from "../../../components/Tooltip";
-import Badge from "../Badge";
-import DataTable, { type Column } from "../DataTable";
-import FilterSelect from "../FilterSelect";
+import Badge from "../../../components/admin/Badge";
+import DataTable, { type Column } from "../../../components/admin/DataTable";
+import FilterSelect from "../../../components/admin/FilterSelect";
 import { clearDraft, loadDraft, saveDraft } from "./draft";
 import { EmailPreviewPane } from "./EmailPreview";
 import MessageEditor from "./MessageEditor";
-import { btnDanger, btnGhost, btnPrimary } from "./SentTab";
+import { btnDanger, btnGhost, btnPrimary, btnTrash } from "./SentTab";
 import { toParagraphs, type EmailsApi, type EmailTemplate } from "./types";
 
 const fieldClass = "w-full rounded-lg border border-black/12 bg-white px-3 py-2 text-sm text-ink";
@@ -188,7 +188,7 @@ export default function TemplatesTab({ api }: { api: EmailsApi }) {
             </>
           ) : (
             <Tooltip label={t.deleteMode} align="end">
-              <button type="button" className={btnGhost} aria-label={t.deleteMode} onClick={() => setSelecting(new Set())}>
+              <button type="button" className={btnTrash} aria-label={t.deleteMode} onClick={() => setSelecting(new Set())}>
                 <IconTrash />
               </button>
             </Tooltip>

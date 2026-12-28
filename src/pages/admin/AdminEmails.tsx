@@ -3,14 +3,14 @@ import { useSearchParams } from "react-router-dom";
 import { isCached, useCached } from "../../lib/pageCache";
 import { useLanguage } from "../../i18n";
 import { supabase } from "../../lib/supabase";
-import { EMAIL_T } from "../adminEmailsI18n";
+import { EMAIL_T } from "../../i18n/adminEmails";
 import AppTab from "./emails/AppTab";
 import SentTab from "./emails/SentTab";
 import TemplatesTab from "./emails/TemplatesTab";
 import TrashTab from "./emails/TrashTab";
 import UnsubTab from "./emails/UnsubTab";
 import type { EmailCampaign, EmailClicks, EmailsApi, EmailTemplate } from "./emails/types";
-import { IconTrash } from "./AdminIcons";
+import { IconTrash } from "../../components/admin/AdminIcons";
 
 const TABS = ["sent", "templates", "app", "unsubscribed", "trash"] as const;
 type Tab = (typeof TABS)[number];

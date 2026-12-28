@@ -1,3 +1,5 @@
+import type { ComponentType } from "react";
+
 // The code of each page, downloaded only when needed. The pages someone is
 // likely to open next are fetched ahead, once the current one is quiet, so a
 // click shows them straight away.
@@ -18,9 +20,9 @@ export const PAGES = {
   AdminLayout: () => import("../pages/admin/AdminLayout"),
   AdminStats: () => import("../pages/admin/AdminStats"),
   AdminUsers: () => import("../pages/admin/AdminUsers"),
-  AdminGumroad: () => import("../pages/AdminGumroad"),
+  AdminGumroad: () => import("../pages/admin/AdminGumroad"),
   AdminVouchersHub: () => import("../pages/admin/AdminVouchersHub"),
-  AdminVouchers: () => import("../pages/AdminVouchers"),
+  AdminVouchers: () => import("../pages/admin/AdminVouchers"),
   AdminPricing: () => import("../pages/admin/AdminPricing"),
   AdminClasses: () => import("../pages/admin/AdminClasses"),
   AdminExams: () => import("../pages/admin/AdminExams"),
@@ -28,9 +30,52 @@ export const PAGES = {
   AdminFeedback: () => import("../pages/admin/AdminFeedback"),
   AdminAudit: () => import("../pages/admin/AdminAudit"),
 };
-type PageName = keyof typeof PAGES;
+export type PageName = keyof typeof PAGES;
+
+/** Pages whose code is already here: shown at once, with no loading state (see lazyPage). */
+export const LOADED: Partial<Record<PageName, ComponentType>> = {};
+
+async function load(name: PageName) {
+  LOADED[name] = (await PAGES[name]()).default as ComponentType;
+}
 
 let running = 0;
+
+const FIRST_PAGE: [RegExp, PageName[]][] = [
+  [/^\/(academy|formations)$/, ["Formations"]],
+  [/^\/formations\/[^/]+$/, ["CertificationQuiz"]],
+  [/^\/formations\/[^/]+\/classement$/, ["CertificationLeaderboard"]],
+  [/^\/questions\//, ["FreeQuestions"]],
+  [/^\/guides\//, ["Guide"]],
+  [/^\/cours\//, ["CourseViewer"]],
+  [/^\/rejoindre(\/|$)/, ["JoinClass"]],
+  [/^\/classe\//, ["ClassSpace"]],
+  [/^\/examen\//, ["AssessmentPage"]],
+  [/^\/reset-password$/, ["ResetPassword"]],
+  [/^\/email-confirmed$/, ["EmailConfirmed"]],
+  [/^\/unsubscribe$/, ["Unsubscribe"]],
+  [/^\/profil$/, ["Profile"]],
+  [/^\/admin$/, ["AdminLayout", "AdminStats"]],
+  [/^\/admin\//, ["AdminLayout"]],
+];
+
+/**
+ * Downloads the code of the page in the address bar before the first render,
+ * so the site opens on it directly instead of going through "Chargement…".
+ * Gives up after `maxWait`: on a slow connection the menu shows first.
+ * A failed download is left to the router, which reports it.
+ */
+export function loadFirstPage(pathname: string, maxWait = 1500): Promise<void> {
+  const path = pathname.replace(/^\/en(?=\/|$)/, "").replace(/\/+$/, "") || "/";
+  const names = FIRST_PAGE.find(([re]) => re.test(path))?.[1];
+  if (!names) return Promise.resolve();
+  running++;
+  const loaded = Promise.allSettled(names.map(load)).then(() => {
+    running--;
+  });
+  return Promise.race([loaded, new Promise<void>((done) => window.setTimeout(done, maxWait))]);
+}
+
 /** A page fetched ahead failed (offline, new version online): nobody asked for it, so the page must not reload. */
 export const isPrefetching = () => running > 0;
 
@@ -44,7 +89,7 @@ export function prefetchPages(names: PageName[]): () => void {
       if (cancelled) return;
       running++;
       try {
-        await PAGES[name]();
+        await load(name);
       } catch {
         return;
       } finally {

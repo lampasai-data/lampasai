@@ -1,6 +1,6 @@
 import { useSearchParams } from "react-router-dom";
 import { useLanguage } from "../../i18n";
-import { AUDIT_T } from "../adminAuditI18n";
+import { AUDIT_T } from "../../i18n/adminAudit";
 import JournalTab from "./audit/JournalTab";
 import SecurityTab from "./audit/SecurityTab";
 

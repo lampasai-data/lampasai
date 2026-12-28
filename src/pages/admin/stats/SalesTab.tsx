@@ -3,11 +3,11 @@ import { localize } from "../../../lib/i18nText";
 import { dayBuckets, rangeArgs, useAdminStats } from "../../../lib/adminData";
 import { bucketTitle, type DateRange } from "../../../lib/dateRange";
 import { formatMoney } from "../../../lib/money";
-import { ADMIN_T, adminLocale, labelled } from "../../adminI18n";
-import Badge from "../Badge";
-import { Card, Donut, Kpi, KpiGrid, TimeLine } from "../charts";
-import DataTable, { type Column } from "../DataTable";
-import { useAdminContext } from "../useAdminContext";
+import { ADMIN_T, adminLocale, labelled } from "../../../i18n/admin";
+import Badge from "../../../components/admin/Badge";
+import { Card, Donut, Kpi, KpiGrid, TimeLine } from "../../../components/admin/charts";
+import DataTable, { type Column } from "../../../components/admin/DataTable";
+import { useAdminContext } from "../../../hooks/useAdminContext";
 
 /** A row of the "sales" list. `net` and `usd` are null when Gumroad's fee is unknown. */
 export interface SaleRow {
@@ -104,10 +104,10 @@ export default function SalesTab({ range }: { range: DateRange }) {
   return (
     <>
       <KpiGrid>
-        <Kpi label={st.kpiRevenue} value={eur(revenue)} hint={otherRevenue ? `+ ${otherRevenue}` : st.kpiRevenueHint} />
-        <Kpi label={st.kpiFees} value={eur(stats.fees)} hint={st.kpiFeesHint} />
-        <Kpi label={st.kpiNet} value={eur(stats.net)} hint={st.kpiNetHint(stats.unknown_fees)} />
-        <Kpi label={st.kpiSales} value={stats.sales} hint={vouchers ? `+ ${vouchers} voucher${vouchers > 1 ? "s" : ""}` : undefined} />
+        <Kpi label={st.kpiRevenue} value={eur(revenue)} detail={otherRevenue ? `+ ${otherRevenue}` : st.kpiRevenueHint} />
+        <Kpi label={st.kpiFees} value={eur(stats.fees)} detail={st.kpiFeesHint} detailAlign="end" />
+        <Kpi label={st.kpiNet} value={eur(stats.net)} detail={st.kpiNetHint(stats.unknown_fees)} />
+        <Kpi label={st.kpiSales} value={stats.sales} detail={vouchers ? `+ ${vouchers} voucher${vouchers > 1 ? "s" : ""}` : undefined} detailAlign="end" />
         <Kpi label={st.kpiAvgBasket} value={stats.sales_eur ? eur(revenue / stats.sales_eur) : "-"} />
         <Kpi label={st.kpiActiveAccess} value={stats.active_access} />
       </KpiGrid>

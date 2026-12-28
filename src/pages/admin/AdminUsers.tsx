@@ -3,12 +3,12 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { useLanguage } from "../../i18n";
 import { localize } from "../../lib/i18nText";
 import { loadList, loadListIds, type UserSegment } from "../../lib/adminData";
-import DeleteAccountsModal from "./DeleteAccountsModal";
-import { ADMIN_T, adminLocale, percent } from "../adminI18n";
+import DeleteAccountsModal from "../../components/admin/DeleteAccountsModal";
+import { ADMIN_T, adminLocale, percent } from "../../i18n/admin";
 import Avatar from "../../components/Avatar";
-import Badge from "./Badge";
-import DataTable, { type Column } from "./DataTable";
-import { useAdminContext } from "./useAdminContext";
+import Badge from "../../components/admin/Badge";
+import DataTable, { type Column } from "../../components/admin/DataTable";
+import { useAdminContext } from "../../hooks/useAdminContext";
 
 type AccessStatus = "active" | "expired" | "none";
 type AccessOrigin = "paid" | "voucher" | "both" | "none";

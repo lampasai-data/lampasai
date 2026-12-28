@@ -1,7 +1,7 @@
 import { useLanguage } from "../../../i18n";
-import { adminLocale } from "../../adminI18n";
-import { EMAIL_T } from "../../adminEmailsI18n";
-import DataTable, { type Column } from "../DataTable";
+import { adminLocale } from "../../../i18n/admin";
+import { EMAIL_T } from "../../../i18n/adminEmails";
+import DataTable, { type Column } from "../../../components/admin/DataTable";
 
 export default function UnsubTab() {
   const { lang } = useLanguage();

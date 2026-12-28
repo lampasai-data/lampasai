@@ -50,33 +50,44 @@ export async function startGoogleSignIn(): Promise<void> {
   window.location.assign(`https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`);
 }
 
-/**
- * On every page load: if Google just sent the person back with an ID token,
- * finish the sign-in. Returns the path to go back to (null when this load is
- * not a Google callback). `onFailure` is called when the exchange fails.
- */
-export async function completeGoogleSignIn(onFailure: () => void): Promise<string | null> {
-  const hash = window.location.hash;
-  if (!hash.includes("id_token=") && !hash.includes("error=")) return null;
-  const params = new URLSearchParams(hash.slice(1));
-  const raw = sessionStorage.getItem(FLOW_KEY);
-  // Strip the token from the address bar whatever happens next.
-  window.history.replaceState(null, "", window.location.pathname + window.location.search);
-  if (!raw || !supabase) return null;
-  sessionStorage.removeItem(FLOW_KEY);
-  const flow = JSON.parse(raw) as Flow;
+// What Google sent back, taken out of the address before the first render.
+let callback: { flow: Flow; idToken: string | null } | null = null;
 
-  const idToken = params.get("id_token");
-  if (!idToken || params.get("state") !== flow.state) {
-    // Cancelled on Google's page, or a callback this browser did not start.
-    return params.get("error") ? flow.path : null;
-  }
-  const { error } = await supabase.auth.signInWithIdToken({ provider: "google", token: idToken, nonce: flow.nonce });
+/**
+ * Called before the app starts. Google can only send people back to the site's
+ * root: put the address of the page they were on back at once, so the site
+ * opens on it instead of showing the home page while the sign-in completes.
+ */
+export function takeGoogleCallback(): void {
+  const params = new URLSearchParams(window.location.hash.slice(1));
+  if (!params.has("id_token") && !params.has("error")) return;
+  const raw = sessionStorage.getItem(FLOW_KEY);
+  if (!raw) return;
+  const flow = JSON.parse(raw) as Flow;
+  // Not the answer to the sign-in this browser started.
+  if (params.get("state") !== flow.state) return;
+  sessionStorage.removeItem(FLOW_KEY);
+  callback = { flow, idToken: params.get("id_token") };
+  window.history.replaceState(null, "", flow.path);
+}
+
+/** A sign-in is waiting to be finished (not one cancelled on Google's page). */
+export const hasGoogleCallback = () => Boolean(callback?.idToken);
+
+/**
+ * Finishes the sign-in when Google just sent the person back. `onFailure` is
+ * called when the exchange fails. Without an ID token they cancelled on
+ * Google's page: nothing to do, they are already back where they were.
+ */
+export async function completeGoogleSignIn(onFailure: () => void): Promise<void> {
+  const pending = callback;
+  callback = null;
+  if (!pending?.idToken || !supabase) return;
+  const { error } = await supabase.auth.signInWithIdToken({ provider: "google", token: pending.idToken, nonce: pending.flow.nonce });
   if (error) {
     console.error("Google ID-token sign-in failed", error);
     onFailure();
   }
-  return flow.path;
 }
 
 export const googleFallbackUsed = () => sessionStorage.getItem(FALLBACK_KEY) === "1";

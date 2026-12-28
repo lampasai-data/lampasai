@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useLanguage } from "../i18n";
-import { USER_T } from "../userAreaI18n";
+import { USER_T } from "../i18n/userArea";
 import FeedbackModal from "./FeedbackModal";
 
 const iconButton =

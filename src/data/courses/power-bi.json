@@ -47,7 +47,7 @@
             {
               "goals": [
                 "Distinguer dataviz et storytelling",
-                "Comprendre ce qu'on attend d'un rapport",
+                "Savoir ce qu'on attend d'un rapport",
                 "Situer la dataviz dans l'histoire"
               ]
             },
@@ -69,7 +69,7 @@
                   "items": [
                     "Ajoute un contexte, un message et une suite logique",
                     "Aide à **convaincre** et à décider",
-                    "Exemple : « Les ventes ont doublé depuis la livraison gratuite »"
+                    "Exemple : « La livraison gratuite a doublé les ventes »"
                   ]
                 }
               ]
@@ -103,22 +103,27 @@
             {
               "timeline": [
                 {
-                  "when": "Il y a environ 20 000 ans",
-                  "text": "Des encoches sur l'os d'Ishango, en Afrique centrale : l'une des plus anciennes traces de comptage connues."
+                  "art": "ishango",
+                  "when": "Il y a 20 000 ans",
+                  "text": "Des encoches sur l'os d'Ishango, en Afrique centrale : l'une des plus anciennes traces de comptage connues (date estimée)."
                 },
                 {
+                  "art": "playfair",
                   "when": "1786",
                   "text": "William Playfair publie les premiers graphiques en courbes et en barres pour parler d'économie. Le graphique en secteurs suivra en 1801."
                 },
                 {
+                  "art": "snow",
                   "when": "1854",
                   "text": "À Londres, John Snow place les morts du choléra sur une carte. Ils se concentrent autour d'une pompe à eau, à Broad Street."
                 },
                 {
+                  "art": "minard",
                   "when": "1869",
                   "text": "Charles Minard dessine la campagne de Russie de Napoléon : 422 000 hommes au départ, 10 000 au retour. Le trait s'amincit à mesure que l'armée fond."
                 },
                 {
+                  "art": "dashboard",
                   "when": "Aujourd'hui",
                   "text": "Excel (1985), Tableau (2003) puis Power BI (2015) mettent la dataviz à la portée de tous."
                 }
@@ -223,7 +228,8 @@
               "diagram": "count-sixes"
             },
             {
-              "p": "Chercher les 6 un par un demande un effort. C'est la **surcharge cognitive** : le lecteur dépense son énergie à trouver l'information au lieu de la comprendre."
+              "p": "**Surcharge cognitive** : le lecteur dépense son énergie à chercher l'information au lieu de la comprendre.",
+              "oneLine": 51
             },
             {
               "callout": "On retient peu d'éléments à la fois : autour de sept selon une étude célèbre de 1956, plutôt quatre selon des travaux plus récents. Une page chargée oblige à tout relire.",
@@ -378,9 +384,9 @@
                   "**Pour qui ?** Qui lira le rapport, et combien de temps aura-t-il ?",
                   "**Pour décider quoi ?** Quelles questions, quelles décisions ?",
                   "**Avec quels indicateurs ?** Chacun avec une définition écrite",
-                  "**Vus comment ?** Par pays, par produit, par mois, avec quel niveau de détail ?",
-                  "**À partir de quoi ?** Quelles sources, quelle qualité, quelle fréquence de mise à jour ?",
-                  "**Partagé comment ?** Sur ordinateur ou mobile, et qui a le droit de voir quoi ?"
+                  "**Vus comment ?** Par pays, par produit ou par mois ?",
+                  "**À partir de quoi ?** Quelles sources, mises à jour quand ?",
+                  "**Partagé comment ?** Ordinateur ou mobile, et qui voit quoi ?"
                 ]
               }
             }
@@ -670,11 +676,18 @@
             },
             {
               "ul": [
-                "Te repérer dans Power BI et importer des données",
+                "Découvrir l'outil et importer",
                 "Nettoyer avec Power Query",
                 "Relier les tables dans un modèle",
-                "Écrire tes premières mesures DAX",
-                "Mettre en forme avec les règles de la partie 1"
+                "Écrire ses premières mesures DAX",
+                "Mettre en forme et partager"
+              ],
+              "arts": [
+                "window",
+                "clean",
+                "model",
+                "sigma",
+                "chart"
               ]
             }
           ]
@@ -729,11 +742,13 @@
               "cards": [
                 {
                   "title": "Power BI Desktop",
-                  "text": "Le logiciel gratuit, sous Windows, où tu construis ton rapport (fichier `.pbix`)."
+                  "art": "desktop",
+                  "text": "Le logiciel gratuit, sous Windows, pour construire ton rapport (`.pbix`)."
                 },
                 {
                   "title": "Service Power BI",
-                  "text": "Le site en ligne où tu publies et partages. Il demande une adresse professionnelle ou scolaire."
+                  "art": "service",
+                  "text": "Le site en ligne pour partager, avec une adresse professionnelle ou scolaire."
                 }
               ]
             },
@@ -825,7 +840,7 @@
           "title": "Importer tes premières données",
           "blocks": [
             {
-              "p": "Power BI lit des fichiers (Excel, CSV), des bases de données (SQL Server, Oracle, Snowflake), des services en ligne et des API."
+              "p": "Power BI lit des fichiers (Excel, CSV), des bases de données, des services en ligne et des API."
             },
             {
               "download": {
@@ -862,7 +877,7 @@
               ]
             },
             {
-              "callout": "Prends l'habitude de choisir « Transformer les données ». Ici, par exemple, les dates sont au format américain : on les corrigera dans Power Query.",
+              "callout": "Choisis plutôt « Transformer les données » : ici, les dates américaines sont à corriger.",
               "tone": "warn"
             },
             {
@@ -897,7 +912,7 @@
               "diagram": "profit-bars"
             },
             {
-              "p": "Les deux tables sont déjà reliées : Power BI a reconnu la colonne `ID produit`, présente des deux côtés. On y revient dans la partie sur le modèle."
+              "p": "Les deux tables sont déjà reliées par la colonne `ID produit`. On y revient avec le modèle."
             },
             {
               "reveal": {
@@ -943,7 +958,7 @@
               "diagram": "report-page"
             },
             {
-              "callout": "L'anneau convient ici : les trois catégories gagnent de l'argent. Par sous-catégorie, les tables sont en perte, donc on garde les barres.",
+              "callout": "L'anneau convient ici : les trois catégories gagnent de l'argent, aucune n'est en perte.",
               "tone": "tip"
             },
             {
@@ -1016,7 +1031,7 @@
           "blocks": [
             {
               "goals": [
-                "Utiliser les segments et le volet Filtres",
+                "Utiliser segments et filtres",
                 "Régler les interactions entre visuels",
                 "Naviguer dans une hiérarchie"
               ]
@@ -1025,15 +1040,18 @@
               "cards": [
                 {
                   "title": "Le segment",
-                  "text": "Un visuel posé sur la page : liste ou boutons. Un curseur de dates aussi, une fois les dates corrigées."
+                  "art": "slicer",
+                  "text": "Une liste ou des boutons, posés sur la page."
                 },
                 {
                   "title": "Le volet Filtres",
-                  "text": "Sur le côté. Trois niveaux : ce visuel, cette page, toutes les pages."
+                  "art": "filterpane",
+                  "text": "Sur le côté : pour un visuel, une page ou toutes."
                 },
                 {
                   "title": "Le clic sur un visuel",
-                  "text": "Clique sur une barre : les autres visuels de la page réagissent."
+                  "art": "click",
+                  "text": "Un clic sur une barre, et les autres visuels réagissent."
                 }
               ]
             },
@@ -1055,7 +1073,7 @@
                   "w": 1368,
                   "h": 766,
                   "alt": "Une page avec deux segments : dates et catégories",
-                  "caption": "En haut à droite, deux segments : dates et catégories. Même fichier que le tien ; ici, les barres montrent la remise par client."
+                  "caption": "En haut à droite, deux segments : dates et catégories. Ici, les barres montrent la remise par client."
                 },
                 {
                   "label": "Le volet Filtres",
@@ -1068,14 +1086,14 @@
               ]
             },
             {
-              "callout": "Pour vérifier avec ton fichier : coche « Mobilier ». Le total des quantités passe de 37 773 à 5 671, et le profit de l'anneau à 68,9 k€.",
+              "callout": "Pour vérifier : avec « Mobilier », la quantité passe de 37 773 à 5 671, et le profit à 68,9 k€.",
               "tone": "tip"
             },
             {
               "p": "Au niveau d'un visuel, le volet propose aussi **N premiers** : par exemple, les 5 clients qui achètent le plus."
             },
             {
-              "callout": "Aucun filtre n'est « prioritaire » : ils se **cumulent**. Un filtre France dans le volet et un segment sur Espagne donnent un visuel vide.",
+              "callout": "Les filtres se **cumulent** : France dans le volet et Espagne dans un segment, et le visuel est vide.",
               "tone": "warn"
             },
             {
@@ -1098,7 +1116,7 @@
               "p": "Pour changer ce comportement : sélectionne un visuel, puis ouvre ce menu. [[Format > Modifier les interactions]] Les mêmes symboles apparaissent au-dessus des autres visuels : un clic suffit pour choisir."
             },
             {
-              "callout": "Pour un top 5, choisis **Filtrer** plutôt que la surbrillance : on veut voir les valeurs de la sélection, pas une proportion.",
+              "callout": "Pour un top 5, choisis **Filtrer** : on veut les valeurs de la sélection, pas une proportion.",
               "tone": "tip"
             }
           ]
@@ -1109,7 +1127,7 @@
           "title": "Descendre dans le détail",
           "blocks": [
             {
-              "p": "Une **hiérarchie** range des colonnes du plus large au plus fin : Année → Trimestre → Mois, ou Pays → Région → Ville."
+              "p": "Une **hiérarchie** va du plus large au plus fin : Année → Trimestre → Mois."
             },
             {
               "diagram": "drill"
@@ -1245,10 +1263,10 @@
               "diagram": "applied-steps"
             },
             {
-              "p": "Power Query rejoue ces étapes dans l'ordre à chaque actualisation. Ton fichier d'origine, lui, n'est jamais modifié."
+              "p": "Ces étapes sont rejouées à chaque actualisation. Ton fichier d'origine n'est jamais modifié."
             },
             {
-              "callout": "Il n'y a pas de `Ctrl + Z` pour récupérer une étape supprimée. Et modifier une étape peut casser les suivantes : avance pas à pas.",
+              "callout": "Pas de `Ctrl + Z` pour une étape supprimée, et en modifier une peut casser les suivantes.",
               "tone": "warn"
             }
           ]
@@ -1259,7 +1277,7 @@
           "title": "Corriger les dates américaines",
           "blocks": [
             {
-              "p": "`1/13/2026` : pour Power BI en français, il n'y a pas de treizième mois. Il faut lui dire que la date vient des États-Unis."
+              "p": "`1/13/2026` : en français, pas de treizième mois. Indique à Power BI que la date est américaine."
             },
             {
               "steps": [
@@ -1319,13 +1337,14 @@
               }
             },
             {
-              "callout": "Sans `Duration.Days`, la différence de deux dates donne une **durée**, pas un nombre. La comparer à 2 ou à 4 dans l'étape suivante provoquerait une erreur.",
+              "callout": "Sans `Duration.Days`, on obtient une **durée**, pas un nombre : le statut serait en erreur.",
               "tone": "warn"
             },
             {
               "p": "Ensuite, le statut, sans écrire de code : [[Ajouter une colonne > Colonne conditionnelle]]"
             },
             {
+              "diagram": "status-rule",
               "ul": [
                 "Si `Délai` est inférieur ou égal à 2, alors « Dans les temps »",
                 "Sinon, si `Délai` est inférieur ou égal à 4, alors « En retard »",
@@ -1459,7 +1478,7 @@
           "blocks": [
             {
               "ul": [
-                "**Clé primaire** : identifie chaque ligne d'une dimension. Elle est unique et jamais vide, comme `ID client` dans `Clients`",
+                "**Clé primaire** : unique et jamais vide, elle identifie une ligne, comme `ID client` dans `Clients`",
                 "**Clé étrangère** : la même valeur dans la table de faits, où elle se répète"
               ]
             },
@@ -1467,17 +1486,23 @@
               "cards": [
                 {
                   "title": "Un à plusieurs (1:*)",
-                  "text": "Un client passe plusieurs commandes. C'est la relation à viser. « Plusieurs à un » est la même, lue dans l'autre sens."
+                  "art": "onemany",
+                  "text": "Un client, plusieurs commandes : la relation à viser."
                 },
                 {
                   "title": "Un à un (1:1)",
-                  "text": "Un patient, un numéro de sécurité sociale. Souvent, les deux tables peuvent n'en faire qu'une."
+                  "art": "oneone",
+                  "text": "Un patient, un dossier. Souvent, une seule table suffit."
                 },
                 {
                   "title": "Plusieurs à plusieurs (*:*)",
-                  "text": "Des commandes réparties dans plusieurs livraisons. À éviter au début : ajoute plutôt une table intermédiaire."
+                  "art": "manymany",
+                  "text": "À éviter au début : ajoute une table entre les deux."
                 }
               ]
+            },
+            {
+              "p": "« Plusieurs à un » (*:1) est la même relation que un à plusieurs, lue dans l'autre sens."
             },
             {
               "p": "Pour créer une relation : vue Modèle, puis glisse la clé d'une table sur la même clé de l'autre."
@@ -1501,7 +1526,7 @@
               }
             },
             {
-              "callout": "Power BI crée des relations tout seul quand les noms de colonnes correspondent. Vérifie-les toujours : deux colonnes peuvent avoir le même nom et ne pas parler de la même chose.",
+              "callout": "Power BI crée des relations tout seul. Vérifie-les : un même nom peut cacher deux choses.",
               "tone": "warn"
             }
           ]
@@ -1515,7 +1540,7 @@
               "diagram": "filter-direction"
             },
             {
-              "p": "Garde le **sens simple** par défaut : de la dimension vers les faits. Le bidirectionnel peut ralentir le rapport et donner des résultats surprenants."
+              "p": "Garde le **sens simple** : le bidirectionnel peut ralentir le rapport et fausser des résultats."
             }
           ]
         },
@@ -1537,6 +1562,9 @@
                 "Déclare la table comme calendrier : [[Clic droit sur la table > Marquer comme table de dates]]",
                 "Trie les mois dans l'ordre, sinon avril arrive avant janvier : [[Sélectionne `Mois` > Trier par colonne > Mois n°]]"
               ]
+            },
+            {
+              "diagram": "month-order"
             },
             {
               "takeaways": [
@@ -1608,13 +1636,13 @@
           "blocks": [
             {
               "goals": [
-                "Choisir entre mesure et colonne calculée",
+                "Choisir mesure ou colonne calculée",
                 "Écrire les mesures de base",
                 "Comparer avec l'année précédente"
               ]
             },
             {
-              "p": "**DAX** (*Data Analysis Expressions*) est le langage de calcul de Power BI. Il ressemble aux formules d'Excel, mais il travaille sur des colonnes entières."
+              "p": "**DAX** (*Data Analysis Expressions*) : le langage de calcul de Power BI, proche d'Excel."
             },
             {
               "diagram": "measure-context"
@@ -1671,6 +1699,7 @@
               "title": "Nom = FONCTION ( Table[Colonne] )"
             },
             {
+              "diagram": "dax-functions",
               "cmds": [
                 {
                   "cmd": "SUM",
@@ -1772,7 +1801,10 @@
               "title": "Trois mesures"
             },
             {
-              "p": "`SAMEPERIODLASTYEAR` fait partie des fonctions de **time intelligence**. Elles ont besoin d'une table Calendrier complète."
+              "diagram": "calculate-demo"
+            },
+            {
+              "p": "`SAMEPERIODLASTYEAR` est une fonction de **time intelligence** : il faut une table Calendrier."
             },
             {
               "try": {
@@ -1798,11 +1830,13 @@
               "cards": [
                 {
                   "title": "Mesure rapide",
-                  "text": "[[Accueil > Mesure rapide]] Tu choisis un calcul (cumul, variation…) et Power BI écrit le DAX. Lis-le : c'est un bon moyen d'apprendre."
+                  "art": "quick",
+                  "text": "[[Accueil > Mesure rapide]] Choisis un calcul, comme un cumul : Power BI écrit le DAX, à lire pour apprendre."
                 },
                 {
                   "title": "Calcul visuel",
-                  "text": "Sélectionne d'abord un visuel. [[Accueil > Nouveau calcul visuel]] Le calcul vit dans ce visuel seulement : pratique pour un cumul ou un écart avec la ligne précédente."
+                  "art": "visualcalc",
+                  "text": "[[Accueil > Nouveau calcul visuel]] Sélectionne d'abord un visuel : le calcul ne vaut que pour lui."
                 }
               ]
             },
@@ -1902,7 +1936,7 @@
               "diagram": "chart-makeover"
             },
             {
-              "p": "D'abord on **retire** ce qui gêne, ensuite on **ajoute** ce qui explique. Les données n'ont pas changé, mais maintenant elles racontent quelque chose."
+              "p": "D'abord on **retire** ce qui gêne, ensuite on **ajoute** ce qui explique. Les données sont les mêmes."
             }
           ]
         },
@@ -1915,19 +1949,23 @@
               "cards": [
                 {
                   "title": "Titre",
+                  "art": "title",
                   "text": "[[Volet Format > Général > Titre]] Écris ce que le graphique permet de voir, pas le nom des champs."
                 },
                 {
+                  "title": "Thème",
+                  "art": "theme",
+                  "text": "[[Affichage > Thèmes]] Choisis tes couleurs une seule fois : toutes les pages du rapport suivent."
+                },
+                {
                   "title": "Étiquettes",
-                  "text": "Active les étiquettes de données, puis retire l'axe : inutile de donner deux fois la valeur."
+                  "art": "labels",
+                  "text": "Active les étiquettes de données, puis retire l'axe : une seule fois la valeur suffit."
                 },
                 {
                   "title": "Mise en forme conditionnelle",
+                  "art": "conditional",
                   "text": "Colore une valeur selon une règle, par exemple en rouge si le profit est négatif."
-                },
-                {
-                  "title": "Thème",
-                  "text": "[[Affichage > Thèmes]] Choisis tes couleurs une fois, tout le rapport suit."
                 }
               ]
             },

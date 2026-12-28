@@ -4,6 +4,9 @@
   "subtitle": "Le terminal au service de la data",
   "level": "Débutant à avancé",
   "duration": "3 h",
+  "practice": {
+    "text": "Sauvegarder ses fichiers avec un script, avec le corrigé."
+  },
   "chapters": [
     {
       "id": "pourquoi",
@@ -16,16 +19,24 @@
           "title": "Linux : le terminal au service de la data",
           "blocks": [
             {
-              "p": "Savoir manier Linux et le terminal ne suffit pas pour devenir expert de la data. Mais ne pas savoir s'en servir peut vite mettre en difficulté : serveurs, cloud, conteneurs et outils de données tournent presque tous sous Linux."
+              "p": "Serveurs, cloud, conteneurs : les outils de la data tournent presque tous sous Linux. Sans le terminal, on est vite en difficulté."
             },
             {
               "ul": [
-                "Comprendre Linux et l'installer sur ton ordinateur",
-                "Naviguer et manipuler des fichiers en ligne de commande",
+                "Comprendre et installer Linux",
+                "Manipuler fichiers et dossiers",
                 "Gérer les permissions",
-                "Enchaîner des commandes pour analyser des données",
-                "Linux avancé : processus, alias et variable `PATH`",
-                "Écrire des scripts Bash : variables, conditions et boucles"
+                "Enchaîner des commandes",
+                "Suivre les processus",
+                "Écrire des scripts Bash"
+              ],
+              "arts": [
+                "install",
+                "folder",
+                "lock",
+                "pipe",
+                "activity",
+                "script"
               ]
             }
           ]
@@ -37,10 +48,10 @@
           "blocks": [
             {
               "goals": [
-                "Savoir ce qu'est Linux et d'où il vient",
-                "Comprendre pourquoi il est partout dans la data",
+                "Savoir d'où vient Linux",
+                "Voir son rôle dans la data",
                 "Distinguer terminal, shell et Bash",
-                "Installer Linux sur ton ordinateur"
+                "Installer Linux"
               ]
             },
             {
@@ -64,14 +75,17 @@
             {
               "cards": [
                 {
+                  "art": "open",
                   "title": "Libre et gratuit",
                   "text": "Le code source est ouvert : tout le monde peut le lire, le modifier et le redistribuer, sans licence payante."
                 },
                 {
+                  "art": "shield",
                   "title": "Sûr",
                   "text": "Les permissions séparent bien les utilisateurs et les programmes. Aucun système n'est invulnérable, mais Linux est réputé solide."
                 },
                 {
+                  "art": "servers",
                   "title": "Partout",
                   "text": "La grande majorité des serveurs, le cloud, Docker et tous les plus gros supercalculateurs du monde tournent sous Linux."
                 }
@@ -191,9 +205,9 @@
           "blocks": [
             {
               "goals": [
-                "Comprendre l'arborescence de Linux",
-                "Distinguer chemin absolu et chemin relatif",
-                "Créer, copier, déplacer et supprimer des fichiers"
+                "Comprendre l'arborescence",
+                "Distinguer chemin absolu et relatif",
+                "Créer, copier, déplacer, supprimer"
               ]
             },
             {
@@ -717,8 +731,8 @@
           "blocks": [
             {
               "goals": [
-                "Explorer un CSV sans l'ouvrir dans un tableur",
-                "Filtrer, compter, trier et extraire des colonnes",
+                "Explorer un CSV sans tableur",
+                "Filtrer, trier et extraire des colonnes",
                 "Retrouver un fichier"
               ]
             },

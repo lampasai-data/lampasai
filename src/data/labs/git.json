@@ -3,7 +3,8 @@
   "course": "git",
   "title": "Pratico-pratique Git",
   "mission": "Comment livrer une nouvelle version sans casser le projet ?",
-  "intro": "Tu ajoutes une page de contact à un petit site, dans une branche, puis tu la merges.",
+  "art": "release",
+  "intro": "Ajoute une page de contact dans une branche, puis merge-la.",
   "exercises": [
     {
       "title": "Créer le dépôt",

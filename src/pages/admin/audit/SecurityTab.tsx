@@ -3,11 +3,11 @@ import { useCached } from "../../../lib/pageCache";
 import { useLanguage } from "../../../i18n";
 import { supabase } from "../../../lib/supabase";
 import { loadList } from "../../../lib/adminData";
-import { ADMIN_T, adminLocale } from "../../adminI18n";
-import { AUDIT_T, SIGNAL_TYPES, type Severity, type SignalType } from "../../adminAuditI18n";
-import Badge, { type BadgeTone } from "../Badge";
-import { Kpi } from "../charts";
-import DataTable, { type Column } from "../DataTable";
+import { ADMIN_T, adminLocale } from "../../../i18n/admin";
+import { AUDIT_T, SIGNAL_TYPES, type Severity, type SignalType } from "../../../i18n/adminAudit";
+import Badge, { type BadgeTone } from "../../../components/admin/Badge";
+import { Kpi } from "../../../components/admin/charts";
+import DataTable, { type Column } from "../../../components/admin/DataTable";
 
 interface Signal {
   id: string;

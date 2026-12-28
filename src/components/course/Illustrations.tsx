@@ -1,6 +1,6 @@
 /** @jsxImportSource ../../lib/words */
 import { tr } from "../../lib/words/words";
-import { useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import { DiagramArrow, FlowArrow } from "./Arrows";
 import { Choices, Demo } from "./DataDiagrams";
 import { Named } from "./People";
@@ -45,7 +45,7 @@ export function VcsOutage() {
         <path d="M108 20h26" className="stroke-teal" strokeWidth="2" strokeLinecap="round" />
         <Dots x={119} y={39} />
       </g>
-      {off && <path d="M96 4l68 58M164 4L96 62" className="stroke-amber-ink" strokeWidth="3" strokeLinecap="round" />}
+      {off && <path d="M100 8l60 50M160 8l-60 50" className="stroke-danger-ink" strokeWidth="1.6" strokeLinecap="round" />}
       {[50, 130, 210].map((x) => <Laptop key={x} x={x} y={120} history={spread} off={off && !spread} />)}
     </svg>
   );
@@ -137,7 +137,7 @@ export function BranchStory() {
   const link = committed ? `M240 140C320 140 320 ${cy} 400 ${cy}` : "M240 140C240 140 240 140 240 140";
   const label = (x: number, y: number, text: string, w: number, head: boolean, tone: "teal" | "brown") => (
     <g style={at(x, y)} className={move}>
-      <path d={tone === "teal" ? "M0 -13V-26" : "M0 13V26"} className={tone === "teal" ? "stroke-teal" : "stroke-brown"} strokeWidth="2" />
+      <path d={tone === "teal" ? "M0 -13V-28" : "M0 13V28"} className={tone === "teal" ? "stroke-teal" : "stroke-brown"} strokeWidth="2" />
       <rect x={-w / 2} y="-13" width={w} height="26" rx="8" className={tone === "teal" ? "fill-teal/20" : "fill-brown/20"} />
       <text y="4.5" textAnchor="middle" fontSize="13" fontWeight="600" className={`font-mono ${tone === "teal" ? "fill-teal-dark" : "fill-brown-ink"}`}>{text}</text>
       <g className={`${move} ${head ? "" : "opacity-0"}`}>
@@ -148,8 +148,9 @@ export function BranchStory() {
   );
   const commit = (name: string, x: number, y: number, tone: string, shown = true) => (
     <g style={at(x, y)} className={`${move} ${shown ? "" : "opacity-0"}`}>
-      <circle r="21" className={`${move} ${tone}`} />
-      <text y="5" textAnchor="middle" fontSize="15" fontWeight="600" fill="#fff" className="font-mono">{name}</text>
+      {/* Same size as in the other drawings of commits; larger units on a phone, where the drawing shrinks. */}
+      <circle r="12.7" className={`${move} ${tone} [r:22px] md:[r:12.7px]`} />
+      <text dy="0.35em" textAnchor="middle" fontWeight="700" fill="#fff" className="font-mono text-[17px] md:text-[11px]">{name}</text>
     </g>
   );
   const file = (name: string, there: boolean) => (
@@ -175,8 +176,8 @@ export function BranchStory() {
       </div>
       <div className="grid items-center gap-4 md:grid-cols-[1fr_13rem]">
         <svg viewBox="40 0 500 212" className="w-full" role="img" aria-label={tr(BRANCH_STEPS[step][1])}>
-          <path d="M80 140H240" className="stroke-teal/50" strokeWidth="4" />
-          <path d={link} style={{ d: `path("${link}")` } as CSSProperties} fill="none" className={`${move} ${merged ? "stroke-teal/50" : "stroke-brown/50"}`} strokeWidth="4" />
+          <path d="M80 140H240" className="stroke-teal/50" strokeWidth="3" />
+          <path d={link} style={{ d: `path("${link}")` } as CSSProperties} fill="none" className={`${move} ${merged ? "stroke-teal/50" : "stroke-brown/50"}`} strokeWidth="3" />
           {commit("C", committed ? 400 : 240, committed ? cy : 140, merged ? "fill-teal" : "fill-brown", committed)}
           {commit("A", 80, 140, "fill-teal")}
           {commit("B", 240, 140, "fill-teal")}
@@ -227,30 +228,62 @@ export function StashDrawer() {
 export function RevertReset() {
   const node = (x: number, text: string, cls: string, ghost = false) => (
     <g key={text}>
-      <circle cx={x} cy="34" r="17" className={ghost ? "fill-none stroke-ink/40" : cls} strokeWidth="2" strokeDasharray={ghost ? "4 4" : undefined} />
-      <text x={x} y="39" textAnchor="middle" fontSize="13" fontWeight="600" className={`font-mono ${ghost ? "fill-muted" : ""}`} fill={ghost ? undefined : "#fff"}>{text}</text>
+      <circle cx={x} cy="34" r="11.5" className={ghost ? "fill-none stroke-ink/40" : cls} strokeWidth="2" strokeDasharray={ghost ? "4 4" : undefined} />
+      <text x={x} y="37.7" textAnchor="middle" fontSize="10.5" fontWeight="700" className={`font-mono ${ghost ? "fill-muted" : ""}`} fill={ghost ? undefined : "#fff"}>{text}</text>
     </g>
   );
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       <figure className={panel}>
         <figcaption className={`${mono} text-ink`}>git revert HEAD</figcaption>
-        <svg viewBox="0 0 250 68" className="w-full" aria-hidden="true">
-          <path d="M25 34h200" className="stroke-ink/30" strokeWidth="3" />
+        <svg viewBox="0 10 250 48" className="mx-auto block w-full max-w-[21.75rem]" aria-hidden="true">
+          <path d="M25 34h200" className="stroke-ink/25" strokeWidth="2.2" />
           {node(25, "A", "fill-teal")}{node(90, "B", "fill-teal")}{node(155, "C", "fill-teal")}{node(220, "−C", "fill-brown")}
         </svg>
         <p className={note}>Un nouveau commit fait l'inverse de C. L'historique garde tout.</p>
       </figure>
       <figure className={panel}>
         <figcaption className={`${mono} text-ink`}>git reset --hard HEAD~1</figcaption>
-        <svg viewBox="0 0 250 68" className="w-full" aria-hidden="true">
-          <path d="M25 34h65" className="stroke-ink/30" strokeWidth="3" />
-          <path d="M107 34h31" className="stroke-ink/30" strokeWidth="2" strokeDasharray="4 4" />
+        <svg viewBox="0 10 250 48" className="mx-auto block w-full max-w-[21.75rem]" aria-hidden="true">
+          <path d="M25 34h65" className="stroke-ink/25" strokeWidth="2.2" />
+          <path d="M101 34h42" className="stroke-ink/30" strokeWidth="2" strokeDasharray="4 4" />
           {node(25, "A", "fill-teal")}{node(90, "B", "fill-teal")}{node(155, "C", "", true)}
         </svg>
         <p className={note}>La branche recule sur B. C disparaît, avec le travail non commité.</p>
       </figure>
     </div>
+  );
+}
+
+/** Branches move on, a tag stays on its commit. */
+export function TagLine() {
+  const commits = ["A", "B", "C", "D", "E"];
+  const x = (i: number) => 48 + i * 100;
+  return (
+    <figure className={panel}>
+        <svg viewBox="0 0 496 142" className="mx-auto block w-full max-w-xl" role="img" aria-label="Deux tags fixés sur leur commit, et la branche main qui avance">
+          <path d={`M${x(0)} 92H${x(4)}`} className="stroke-ink/25" strokeWidth="3" />
+          {commits.map((c, i) => (
+            <g key={c}>
+              <circle cx={x(i)} cy="92" r="13.8" className="fill-teal [r:22px] sm:[r:13.8px]" />
+              <text x={x(i)} y="92" dy="0.35em" textAnchor="middle" fontWeight="700" fill="#ffffff" className="font-mono text-[18px] sm:text-[11.6px]">{c}</text>
+            </g>
+          ))}
+          {([[1, "v1.0"], [3, "v1.1"]] as const).map(([i, name]) => (
+            <g key={name}>
+              <path d={`M${x(i)} 46V69`} className="stroke-amber" strokeWidth="2" />
+              <path d={`M${x(i) - 32} 16h54l14 14-14 14h-54a5 5 0 0 1-5-5V21a5 5 0 0 1 5-5Z`} className="fill-amber/20 stroke-amber" strokeWidth="1.8" strokeLinejoin="round" />
+              <text x={x(i) - 5} y="35" textAnchor="middle" fontWeight="700" className="fill-amber-ink font-mono text-[18px] sm:text-[13px]">{name}</text>
+            </g>
+          ))}
+          <path d={`M${x(4)} 46V69`} className="stroke-teal" strokeWidth="2" />
+          <rect x={x(4) - 33} y="16" width="66" height="28" rx="6" className="fill-teal/15 stroke-teal/60" strokeWidth="1.4" />
+          <text x={x(4)} y="35" textAnchor="middle" fontWeight="700" className="fill-teal-dark font-mono text-[18px] sm:text-[13px]">main</text>
+          <text x={x(1)} y="134" textAnchor="middle" className="fill-ink/70 text-[17px] sm:text-[13px]">Livrée au client</text>
+          <text x={x(3)} y="134" textAnchor="middle" className="fill-ink/70 text-[17px] sm:text-[13px]">Corrigée</text>
+        </svg>
+      <figcaption className={`${note} mt-2 text-center`}>La branche avance à chaque commit, le tag ne bouge pas.</figcaption>
+    </figure>
   );
 }
 
@@ -401,32 +434,92 @@ export function PipeSteps() {
 /* ---------- Power BI ---------- */
 
 const SALES = [20, 21, 19, 22, 21, 38, 43, 47];
-const salesPoints = SALES.map((v, i): [number, number] => [18 + i * 30, 128 - v * 2]);
-const salesLine = smoothPath(salesPoints);
+const SALES_MONTHS = ["Janv.", "Févr.", "Mars", "Avr.", "Mai", "Juin", "Juil.", "Août"];
+/** Free delivery starts after this month. */
+const CHANGE = 4;
+const saleX = (i: number) => 36 + i * 43;
+const saleY = (v: number) => 164 - v * 2.6;
+const salesPoints = SALES.map((v, i): [number, number] => [saleX(i), saleY(v)]);
+const salesArea = (from: number) =>
+  `${smoothPath(salesPoints, from)}L${saleX(SALES.length - 1)} ${saleY(0)}L${saleX(from)} ${saleY(0)}Z`;
+
+const Tag = ({ x, y, w, text, className }: { x: number; y: number; w: number; text: string; className: string }) => (
+  <g className="pointer-events-none">
+    <rect x={x - w / 2} y={y - 9} width={w} height="18" rx="9" className={className} />
+    <text x={x} y={y + 3.8} textAnchor="middle" fontSize="10.5" fontWeight="600" fill="#ffffff">{text}</text>
+  </g>
+);
+
+/** The same sales twice: as a plain chart, then with the message. A month's figure shows on hover. */
+function SalesPlot({ told, label }: { told: boolean; label: string }) {
+  const [month, setMonth] = useState<number | null>(null);
+  const id = told ? "sales-told" : "sales-shown";
+  const last = SALES.length - 1;
+  return (
+    <svg viewBox="0 0 360 188" className="mt-3 w-full" role="img" aria-label={label} onPointerLeave={() => setMonth(null)}>
+      <defs>
+        <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="var(--color-teal)" stopOpacity={told ? 0.32 : 0.18} />
+          <stop offset="1" stopColor="var(--color-teal)" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      {told ? (
+        <>
+          <rect x={saleX(CHANGE)} y="26" width={saleX(last) - saleX(CHANGE)} height={saleY(0) - 26} className="fill-teal/[0.06]" />
+          <path d={`M${saleX(0)} ${saleY(0)}H${saleX(last)}`} className="stroke-ink/25" />
+        </>
+      ) : (
+        [0, 20, 40].map((v) => (
+          <g key={v}>
+            <path d={`M${saleX(0)} ${saleY(v)}H${saleX(last)}`} className={v ? "stroke-ink/10" : "stroke-ink/25"} />
+            <text x="26" y={saleY(v) + 3.5} textAnchor="end" fontSize="10" className="fill-muted">{v}</text>
+          </g>
+        ))
+      )}
+      {SALES_MONTHS.map((m, i) => (
+        <text key={m} x={saleX(i)} y="181" textAnchor="middle" fontSize="10" className={month === i ? "fill-ink" : "fill-muted"}>{m}</text>
+      ))}
+      <path d={salesArea(told ? CHANGE : 0)} fill={`url(#${id})`} />
+      <path d={smoothPath(salesPoints)} fill="none" className={told ? "stroke-ink/30" : "stroke-teal"} strokeWidth="2.2" strokeLinecap="round" />
+      {told ? (
+        <>
+          <path d={smoothPath(salesPoints, CHANGE)} fill="none" className="stroke-teal" strokeWidth="3" strokeLinecap="round" />
+          <path d={`M${saleX(CHANGE)} 26V${saleY(0)}`} className="stroke-brown" strokeDasharray="3 4" strokeWidth="1.4" />
+          <Tag x={saleX(CHANGE)} y={17} w={108} text="Livraison gratuite" className="fill-brown" />
+          <circle cx={saleX(CHANGE)} cy={saleY(SALES[CHANGE])} r="4.5" className="fill-white stroke-brown" strokeWidth="2" />
+          <text x={saleX(CHANGE) - 9} y={saleY(SALES[CHANGE]) - 9} textAnchor="end" fontSize="12" fontWeight="600" className="fill-ink/70">21 k€</text>
+          <circle cx={saleX(last)} cy={saleY(SALES[last])} r="4.5" className="fill-white stroke-teal" strokeWidth="2.4" />
+          <text x={saleX(last) + 6} y={saleY(SALES[last]) - 11} textAnchor="end" fontSize="16" fontWeight="700" className="fill-teal-dark">47 k€</text>
+        </>
+      ) : (
+        salesPoints.map(([x, y], i) => <circle key={x} cx={x} cy={y} r={month === i ? 4.5 : 3} className="fill-white stroke-teal" strokeWidth="1.8" />)
+      )}
+      {month !== null && !(told && (month === CHANGE || month === last)) && (
+        <>
+          {told && <circle cx={saleX(month)} cy={saleY(SALES[month])} r="4" className="fill-white stroke-teal" strokeWidth="2" />}
+          <Tag x={saleX(month)} y={saleY(SALES[month]) - 17} w={40} text={`${SALES[month]} k€`} className="fill-[#3a6b77]" />
+        </>
+      )}
+      {salesPoints.map(([x], i) => <rect key={x} x={x - 21} y="0" width="42" height="188" fill="transparent" onPointerEnter={() => setMonth(i)} />)}
+    </svg>
+  );
+}
 
 /** The same curve: shown, then told. */
 export function ShowOrTell() {
+  const card = "flex flex-col rounded-2xl border border-black/10 bg-white p-5 shadow-sm sm:p-6";
+  const foot = `${note} mt-3 border-t border-black/[0.06] pt-3`;
   return (
     <div className="grid gap-4 sm:grid-cols-2">
-      <figure className={panel}>
-        <svg viewBox="0 0 250 140" className="w-full" role="img" aria-label="Une courbe de ventes sans explication">
-          <text x="125" y="14" textAnchor="middle" fontSize="11" className="fill-ink">Ventes par mois</text>
-          {[48, 88, 128].map((y) => <path key={y} d={`M10 ${y}H240`} className="stroke-ink/15" />)}
-          <path d={salesLine} fill="none" className="stroke-teal" strokeWidth="1.8" strokeLinecap="round" />
-        </svg>
-        <figcaption className={note}><b className="font-semibold text-ink">Dataviz : </b>je vois que ça monte.</figcaption>
+      <figure className={card}>
+        <p className="font-display text-[0.9375rem] leading-snug text-ink/75">Ventes par mois, en k€</p>
+        <SalesPlot told={false} label="Une courbe de ventes sans explication" />
+        <figcaption className={foot}><b className="font-semibold text-ink">Dataviz : </b>je vois que ça monte.</figcaption>
       </figure>
-      <figure className={panel}>
-        <svg viewBox="0 0 250 140" className="w-full" role="img" aria-label="La même courbe, avec un titre et une annotation">
-          <text x="2" y="14" fontSize="11.5" fontWeight="700" className="fill-ink">La livraison gratuite a doublé les ventes</text>
-          <path d="M10 128H240" className="stroke-ink/25" />
-          <path d="M138 34V128" className="stroke-brown" strokeDasharray="3 4" strokeWidth="1.5" />
-          <text x="132" y="44" textAnchor="end" fontSize="10.5" className="fill-brown-ink">Livraison gratuite</text>
-          <path d={salesLine} fill="none" className="stroke-ink/30" strokeWidth="1.8" strokeLinecap="round" />
-          <path d={smoothPath(salesPoints, 4)} fill="none" className="stroke-teal" strokeWidth="2.2" strokeLinecap="round" />
-          <text x="240" y="28" textAnchor="end" fontSize="12" fontWeight="700" className="fill-teal-dark">47 k€</text>
-        </svg>
-        <figcaption className={note}><b className="font-semibold text-ink">Storytelling : </b>je sais pourquoi, et quoi en faire.</figcaption>
+      <figure className={card}>
+        <p className="font-display text-[0.9375rem] font-semibold leading-snug text-ink">La livraison gratuite a doublé les ventes</p>
+        <SalesPlot told label="La même courbe, avec un titre et une annotation" />
+        <figcaption className={foot}><b className="font-semibold text-ink">Storytelling : </b>je sais pourquoi, et quoi en faire.</figcaption>
       </figure>
     </div>
   );
@@ -453,7 +546,7 @@ export function ThreeMistakes() {
   return (
     <Drawn
       items={[
-        ["Trop d'informations", "Quinze graphiques sur une page : on ne sait pas où regarder. Garde ceux qui répondent à la question, déplace les autres.", (
+        ["Trop d'informations", "Quinze graphiques, on ne sait pas où regarder. Garde les plus utiles.", (
           <>
             {frame}
             {Array.from({ length: 15 }, (_, i) => {
@@ -469,7 +562,7 @@ export function ThreeMistakes() {
             })}
           </>
         )],
-        ["Pas assez d'informations", "Un chiffre seul, sans unité, sans période, sans comparaison. Impossible de dire s'il est bon.", (
+        ["Pas assez d'informations", "Un chiffre seul, sans unité ni période. Impossible de dire s'il est bon.", (
           <>
             {frame}
             <text x="80" y="58" textAnchor="middle" fontSize="38" fontWeight="700" className="fill-ink">842</text>
@@ -484,142 +577,6 @@ export function ThreeMistakes() {
       ]}
     />
   );
-}
-
-type SlideItem = { tab: string; title: string; text: string; art: ReactNode };
-
-/**
- * Drawings gone through one at a time, sideways (swipe, buttons, or arrow keys
- * once inside), the last view showing them all together.
- */
-function Slides({ items, label, box = "0 0 160 90" }: { items: SlideItem[]; label: string; box?: string }) {
-  const track = useRef<HTMLDivElement>(null);
-  const [at, setAt] = useState(0);
-  const last = items.length;
-  // A summary on two rows leaves more height to each drawing.
-  const tall = items.length > 4;
-
-  function show(i: number) {
-    const el = track.current;
-    if (!el) return;
-    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    el.scrollTo({ left: Math.min(last, Math.max(0, i)) * el.clientWidth, behavior: calm ? "auto" : "smooth" });
-  }
-
-  // Past either end, the arrow is left to the course: previous or next page.
-  function onKey(e: KeyboardEvent) {
-    const next = e.key === "ArrowRight" ? at + 1 : e.key === "ArrowLeft" ? at - 1 : -1;
-    if (next < 0 || next > last) return;
-    e.preventDefault();
-    e.stopPropagation();
-    show(next);
-  }
-
-  const button = "flex h-9 w-9 items-center justify-center rounded-full border border-teal/40 text-teal-dark transition enabled:hover:bg-teal/10 disabled:opacity-35";
-  return (
-    <div data-no-zone role="group" aria-label={label} onKeyDown={onKey} className="overflow-hidden rounded-2xl border border-black/10 bg-white shadow-sm">
-      <div className="flex items-center justify-between gap-3 px-4 pt-4 sm:px-5">
-        <div className="hidden sm:block">
-          <Choices label={label} value={String(at)} onChange={(k) => show(Number(k))} options={[...items.map((x, i): [string, string] => [String(i), x.tab]), [String(last), "En résumé"]]} />
-        </div>
-        <p className="text-sm font-medium text-ink/80 sm:hidden">{at < last ? items[at].tab : "En résumé"}</p>
-        <div className="flex shrink-0 items-center gap-2">
-          <button type="button" aria-label="Précédent" disabled={at === 0} onClick={() => show(at - 1)} className={button}>
-            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg>
-          </button>
-          <button type="button" aria-label="Suivant" disabled={at === last} onClick={() => show(at + 1)} className={button}>
-            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
-          </button>
-        </div>
-      </div>
-      <div
-        ref={track}
-        onScroll={(e) => setAt(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}
-        className="course-noscrollbar flex snap-x snap-mandatory overflow-x-auto"
-      >
-        {items.map((x) => (
-          <section key={x.title} className="flex w-full shrink-0 snap-start snap-always flex-col items-center justify-center gap-3 px-5 pt-4 pb-5 text-center">
-            <svg viewBox={box} className={`h-40 w-full ${tall ? "sm:h-60" : "sm:h-[clamp(6rem,17dvh,12rem)]"}`} aria-hidden="true">{x.art}</svg>
-            <div>
-              <p className="font-display text-xl font-semibold text-ink">{x.title}</p>
-              <p className="mt-1 leading-relaxed text-ink/80">{x.text}</p>
-            </div>
-          </section>
-        ))}
-        <ul className={`grid w-full shrink-0 snap-start snap-always grid-cols-2 gap-3 p-4 sm:px-5 ${tall ? "lg:grid-cols-3" : "lg:grid-cols-4"}`}>
-          {items.map((x) => (
-            <li key={x.title} className="rounded-xl border border-black/10 p-3 text-center">
-              <svg viewBox={box} className="h-16 w-full" aria-hidden="true">{x.art}</svg>
-              <p className="mt-2 font-display text-sm font-semibold text-ink">{x.title}</p>
-              <p className="mt-0.5 hidden text-[0.8rem] leading-snug text-ink/80 sm:block">{x.text}</p>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </div>
-  );
-}
-
-export function EyeSignals() {
-  return (
-    <Slides
-      label="Attributs pré-attentifs"
-      items={[
-        { tab: "Position", title: "Position et longueur", text: "Les plus précises. Parfaites pour comparer des valeurs : barres, courbes.", art: (
-          <>{[130, 96, 74, 52].map((w, i) => <rect key={w} x="12" y={10 + i * 19} width={w} height="13" rx="2" className={i ? "fill-teal/40" : "fill-teal"} />)}</>
-        ) },
-        { tab: "Couleur", title: "Couleur", text: "Idéale pour attirer l'œil ou distinguer des groupes. Peu précise pour lire une quantité.", art: (
-          <>{Array.from({ length: 18 }, (_, i) => <circle key={i} cx={20 + (i % 6) * 24} cy={20 + Math.floor(i / 6) * 25} r="8" className={i === 9 ? "fill-amber" : "fill-ink/20"} />)}</>
-        ) },
-        { tab: "Taille", title: "Taille", text: "Fait ressortir l'important : le grand chiffre se lit en premier, les comparaisons ensuite.", art: (
-          <>
-            <path d="M7 1h146a6 6 0 0 1 6 6v9H1V7a6 6 0 0 1 6-6z" fill="#2d5864" />
-            <text x="8" y="11.8" fontSize="8.5" fontWeight="600" fill="#ffffff">Commandes du jour</text>
-            {frame}
-            <text x="80" y="61" textAnchor="middle" fontSize="50" fontWeight="700" className="fill-teal-dark">27</text>
-            <text x="8" y="81" fontSize="9" className="fill-ink/70">Hier : 24</text>
-            <path d="m66 81 4.5-7.5L75 81z" className="fill-green" />
-            <text x="78" y="81" fontSize="9" fontWeight="700" className="fill-green-ink">+3</text>
-            <text x="152" y="81" textAnchor="end" fontSize="9" className="fill-ink/70">Objectif : 25</text>
-          </>
-        ) },
-        { tab: "Forme", title: "Forme et orientation", text: "Utiles pour distinguer quelques catégories ou montrer un sens.", art: (
-          <>{Array.from({ length: 18 }, (_, i) => {
-            const x = 20 + (i % 6) * 24, y = 20 + Math.floor(i / 6) * 25;
-            return <path key={i} d={i === 10 ? `M${x - 7} ${y - 7}l14 14` : `M${x} ${y - 9}v18`} className="stroke-teal" strokeWidth="4" strokeLinecap="round" />;
-          })}</>
-        ) },
-      ]}
-    />
-  );
-}
-
-export function Gestalt() {
-  const dot = (x: number, y: number, cls = "fill-teal") => <circle key={`${x}-${y}`} cx={x} cy={y} r="5" className={cls} />;
-  const grid = (xs: number[], ys: number[], cls?: (i: number) => string) => xs.flatMap((x, i) => ys.map((y) => dot(x, y, cls?.(i))));
-  const items: SlideItem[] = [
-    { tab: "Proximité", title: "Proximité", text: "Ce qui est proche va ensemble. Place chaque titre près de son graphique.", art: grid([20, 36, 52, 84, 100, 116], [22, 38, 54]) },
-    { tab: "Similarité", title: "Similarité", text: "Ce qui se ressemble va ensemble. Garde la même couleur pour la même donnée, sur toutes les pages.", art: grid([28, 48, 68, 88, 108], [22, 38, 54], (i) => (i % 2 ? "fill-brown" : "fill-teal")) },
-    { tab: "Région", title: "Région commune", text: "Ce qui partage un cadre ou un fond forme un groupe. Réunis tes indicateurs dans une même zone.", art: (
-      <>
-        <rect x="16" y="10" width="54" height="56" rx="8" className="fill-teal/15 stroke-teal/50" />
-        {grid([32, 54, 86, 108], [24, 38, 52])}
-      </>
-    ) },
-    { tab: "Continuité", title: "Continuité", text: "L'œil suit les alignements. Range tes visuels sur une grille.", art: (
-      <>{[16, 30, 44, 58, 72, 86, 100, 114].map((x, i) => dot(x, 38 + Math.round(18 * Math.sin(i * 0.8))))}</>
-    ) },
-    { tab: "Clôture", title: "Clôture", text: "Le cerveau complète une forme inachevée. Inutile de tout encadrer.", art: (
-      <circle key="ring" cx="68" cy="38" r="24" fill="none" strokeWidth="5" strokeDasharray="26 12" className="stroke-teal" />
-    ) },
-    { tab: "Fond", title: "Figure et fond", text: "L'œil sépare le sujet du décor. Fond neutre, donnée importante en couleur.", art: (
-      <>
-        {[18, 38, 78, 98].map((x, i) => <rect key={x} x={x} y={[38, 30, 34, 42][i]} width="14" height={[28, 36, 32, 24][i]} rx="2" className="fill-black/15" />)}
-        <rect x="58" y="12" width="14" height="54" rx="2" className="fill-teal" />
-      </>
-    ) },
-  ];
-  return <Slides label="Principes de Gestalt" box="0 0 136 76" items={items} />;
 }
 
 export function PublishFlow() {
@@ -637,7 +594,7 @@ export function PublishFlow() {
       <FlowArrow />
       {box("Espace de travail", "Le rapport est en ligne", <><path d="M24 46a12 12 0 0 1-1.500-23.900A18 18 0 0 1 57 19a13.500 13.500 0 0 1-1.500 27z" className="fill-teal/10 stroke-teal" />{bars(31, 40)}</>)}
       <FlowArrow />
-      {box("Tes collègues", "Dans leur navigateur ou sur leur téléphone", <><rect x="8" y="10" width="42" height="32" rx="4" className="stroke-ink/60" /><path d="M8 18h42" className="stroke-ink/60" />{bars(19, 38)}<rect x="57" y="14" width="17" height="30" rx="3.500" className="stroke-ink/60" />{[8, 12].map((h, i) => <rect key={h} x={61 + i * 5} y={38 - h} width="3.500" height={h} className="fill-teal" />)}</>)}
+      {box("Tes collègues", "Sur ordinateur ou téléphone", <><rect x="8" y="10" width="42" height="32" rx="4" className="stroke-ink/60" /><path d="M8 18h42" className="stroke-ink/60" />{bars(19, 38)}<rect x="57" y="14" width="17" height="30" rx="3.500" className="stroke-ink/60" />{[8, 12].map((h, i) => <rect key={h} x={61 + i * 5} y={38 - h} width="3.500" height={h} className="fill-teal" />)}</>)}
     </div>
   );
 }

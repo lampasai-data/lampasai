@@ -9,7 +9,7 @@ export const COURSES = ["git", "linux", "power-bi"];
 const read = (f) => JSON.parse(readFileSync(new URL(`../../src/data/${f}`, import.meta.url), "utf8"));
 
 // Never shown: identifiers and settings, even when they spell a French word.
-const RAW = new Set(["id", "slug", "course", "src", "diagram", "art", "tone", "kind", "lang", "layout", "part", "reader"]);
+const RAW = new Set(["id", "slug", "course", "src", "diagram", "art", "arts", "tone", "kind", "lang", "layout", "part", "reader"]);
 function translate(value, words, field = "") {
   if (typeof value === "string") return RAW.has(field) ? value : (words[value] ?? value);
   if (Array.isArray(value)) return value.map((v) => translate(v, words, field));

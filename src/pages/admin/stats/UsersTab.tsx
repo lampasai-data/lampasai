@@ -1,9 +1,9 @@
 import { useLanguage } from "../../../i18n";
 import { dayBuckets, rangeArgs, useAdminStats } from "../../../lib/adminData";
 import { bucketTitle, type DateRange } from "../../../lib/dateRange";
-import { ADMIN_T, adminLocale, labelled, percent } from "../../adminI18n";
-import { Card, Kpi, KpiGrid, StepBars, TimeLine } from "../charts";
-import DataTable, { type Column } from "../DataTable";
+import { ADMIN_T, adminLocale, labelled, percent } from "../../../i18n/admin";
+import { Card, Kpi, KpiGrid, StepBars, TimeLine } from "../../../components/admin/charts";
+import DataTable, { type Column } from "../../../components/admin/DataTable";
 import type { UserRow } from "../AdminUsers";
 
 export default function UsersTab({ range }: { range: DateRange }) {
@@ -49,11 +49,11 @@ export default function UsersTab({ range }: { range: DateRange }) {
   return (
     <>
       <KpiGrid>
-        <Kpi label={st.kpiSignupsPeriod} value={total} hint={st.kpiSignupsTotalHint(stats.users)} />
+        <Kpi label={st.kpiSignupsPeriod} value={total} detail={st.kpiSignupsTotalHint(stats.users)} />
         <Kpi label={st.kpiActivePeriod} value={stats.active} />
         <Kpi label={st.kpiNewBuyers} value={stats.new_buyers} />
         <Kpi label={st.kpiDormant} value={stats.dormant} />
-        <Kpi label={st.kpiActivation} value={total ? percent(pct(stats.exam), lang) : "-"} hint={st.kpiActivationHint(stats.exam)} />
+        <Kpi label={st.kpiActivation} value={total ? percent(pct(stats.exam), lang) : "-"} detail={st.kpiActivationHint(stats.exam)} />
       </KpiGrid>
 
       <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">

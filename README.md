@@ -1,32 +1,51 @@
-# React + TypeScript + Vite
+# Lampas .ai
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Site de [lampasai.com](https://lampasai.com) : présentation, formations data (Power BI, Git, Linux) et entraînement aux certifications Power BI et Snowflake.
 
-Currently, two official plugins are available:
+React, TypeScript, Vite et Tailwind, avec Supabase pour les comptes, la base de données et les fonctions serveur. Le site est hébergé sur GitHub Pages.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Démarrer
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+cp .env.example .env   # puis remplir les valeurs
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+| Commande | Rôle |
+|---|---|
+| `npm run dev` | Site en local |
+| `npm run build` | Vérification TypeScript, build et pages lues par Google |
+| `npm run lint` | Contrôle du code |
+| `npm test` | Tests automatiques du quiz |
+| `npm run preview` | Affiche le dernier build |
+
+Chaque push sur `main` met le site en ligne (`.github/workflows/deploy.yml`).
+
+## Dossiers
+
+```
+src/
+  pages/        une page par adresse, admin/ pour l'administration
+  components/   éléments d'interface, dont quiz/, course/, assessment/ et admin/
+  hooks/        hooks React
+  context/      session de l'utilisateur
+  i18n/         textes français et anglais
+  lib/          accès à la base et fonctions communes
+  data/         formations, guides, textes de référencement
+  assets/       images et polices importées par le code
+public/         fichiers servis tels quels
+scripts/        génération des pages, publication des formations, tests de sécurité
+supabase/
+  functions/    fonctions serveur
+  migrations/   évolutions de la base, numérotées dans l'ordre
+  seed-data/    banques de questions, jamais envoyées au navigateur
+  tests/        tests de sécurité SQL
+docs/           notes techniques
+```
+
+## À savoir
+
+- Après une modification de `src/data/courses`, `labs` ou `en` : `node scripts/publish-courses.mjs`, puis la même commande avec `--check`.
+- Activer les contrôles avant commit : `git config core.hooksPath .githooks`.
+- Paiement : [docs/paiement-gumroad-stripe.md](docs/paiement-gumroad-stripe.md).

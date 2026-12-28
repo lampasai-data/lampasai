@@ -1,7 +1,7 @@
 import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useLanguage } from "../../../i18n";
 import Tooltip from "../../../components/Tooltip";
-import { EMAIL_T } from "../../adminEmailsI18n";
+import { EMAIL_T } from "../../../i18n/adminEmails";
 
 // The message stays plain text: a style is a pair of marks around the words
 // (**bold**, ~~italic~~, __underlined__, ==gradient==), read by EmailPreview and by the

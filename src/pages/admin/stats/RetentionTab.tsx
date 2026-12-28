@@ -2,10 +2,10 @@ import { useLanguage } from "../../../i18n";
 import { useAdminStats, type Share } from "../../../lib/adminData";
 import type { DateRange } from "../../../lib/dateRange";
 import { localize } from "../../../lib/i18nText";
-import { ADMIN_T, adminLocale, percent } from "../../adminI18n";
-import { Card, Kpi, KpiGrid, StepBars } from "../charts";
-import DataTable, { type Column } from "../DataTable";
-import { useAdminContext } from "../useAdminContext";
+import { ADMIN_T, adminLocale, percent } from "../../../i18n/admin";
+import { Card, Kpi, KpiGrid, StepBars } from "../../../components/admin/charts";
+import DataTable, { type Column } from "../../../components/admin/DataTable";
+import { useAdminContext } from "../../../hooks/useAdminContext";
 
 interface CohortRow {
   week: string;
@@ -102,24 +102,26 @@ export default function RetentionTab({ range }: { range: DateRange }) {
         <Kpi
           label={rt.kpiActivation}
           value={pctCell(share(stats.act7))}
-          hint={rt.kpiActivationHint(pctCell(share(stats.act1)))}
+          detail={rt.kpiActivationHint(pctCell(share(stats.act1)))}
         />
-        <Kpi label={rt.kpiRetW1} value={pctCell(share(stats.w1))} hint={rt.kpiRetHint} />
-        <Kpi label={rt.kpiRetW4} value={pctCell(share(stats.w4))} hint={rt.kpiRetHint} />
+        <Kpi label={rt.kpiRetW1} value={pctCell(share(stats.w1))} detail={rt.kpiRetHint} detailAlign="end" />
+        <Kpi label={rt.kpiRetW4} value={pctCell(share(stats.w4))} detail={rt.kpiRetHint} />
         <Kpi
           label={rt.kpiActive7d}
           value={stats.active_7d}
-          hint={rt.kpiActive7dHint(pct(stats.active_7d, stats.users) ?? 0)}
+          detail={rt.kpiActive7dHint(pct(stats.active_7d, stats.users) ?? 0)}
+          detailAlign="end"
         />
         <Kpi
           label={rt.kpiVoucherConv}
           value={pctCell(pct(stats.voucher_buyers, stats.vouchered))}
-          hint={rt.kpiVoucherConvHint(stats.voucher_buyers, stats.vouchered)}
+          detail={rt.kpiVoucherConvHint(stats.voucher_buyers, stats.vouchered)}
         />
         <Kpi
           label={rt.kpiTimeToBuy}
           value={stats.days_to_buy === null ? "-" : rt.days(Math.round(stats.days_to_buy))}
-          hint={rt.kpiTimeToBuyHint(stats.buyers)}
+          detail={rt.kpiTimeToBuyHint(stats.buyers)}
+          detailAlign="end"
         />
       </KpiGrid>
 

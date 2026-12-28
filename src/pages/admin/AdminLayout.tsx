@@ -2,18 +2,18 @@ import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { Navigate, NavLink, Outlet } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { useLanguage } from "../../i18n";
-import { ADMIN_T } from "../adminI18n";
+import { ADMIN_T } from "../../i18n/admin";
 import { actionableCount, alertsFrom } from "../../lib/adminAlerts";
 import { isCached, useCached } from "../../lib/pageCache";
 import { prefetchPages } from "../../lib/pages";
 import { supabase } from "../../lib/supabase";
-import { useAdminTheme } from "../../lib/useAdminTheme";
+import { useAdminTheme } from "../../hooks/useAdminTheme";
 import {
   EMPTY_ADMIN_DATA,
   loadAdminData,
   type AdminData,
 } from "../../lib/adminData";
-import type { AdminContextValue } from "./useAdminContext";
+import type { AdminContextValue } from "../../hooks/useAdminContext";
 // Transparent line-art logo (the original has an opaque white square behind
 // it). Its black outline would vanish on a dark surface, so in dark mode it
 // sits on a white round badge instead.
@@ -34,7 +34,7 @@ import {
   IconClass,
   IconPencil,
   IconUsers,
-} from "./AdminIcons";
+} from "../../components/admin/AdminIcons";
 
 const COLLAPSED_KEY = "lampasai-admin-sidebar-collapsed";
 
@@ -184,10 +184,10 @@ export default function AdminLayout() {
             <NavLink to="/academy" aria-label={a.backToSite} title={a.backToSite} className="p-1 text-muted hover:text-ink">
               <IconHome />
             </NavLink>
-            <button type="button" onClick={() => setLang(other)} aria-label={langLabel} title={langLabel} className="p-1 font-bold text-muted uppercase hover:text-ink">
+            <button type="button" onClick={() => setLang(other)} aria-label={langLabel} className="p-1 font-bold text-muted uppercase hover:text-ink">
               {other}
             </button>
-            <button type="button" onClick={toggleTheme} aria-label={themeLabel} title={themeLabel} className="p-1 text-muted hover:text-ink">
+            <button type="button" onClick={toggleTheme} aria-label={themeLabel} className="p-1 text-muted hover:text-ink">
               {theme === "dark" ? <IconSun /> : <IconMoon />}
             </button>
             <button type="button" onClick={() => signOut()} aria-label={a.logout} title={a.logout} className="p-1 text-danger-ink">
@@ -196,7 +196,7 @@ export default function AdminLayout() {
           </div>
         </div>
 
-        <nav className="flex gap-1 overflow-x-auto px-3 py-3 lg:mt-4 lg:flex-col lg:overflow-visible">
+        <nav data-tips="right" className="flex gap-1 overflow-x-auto px-3 py-3 lg:mt-4 lg:flex-col lg:overflow-visible">
           {links.map((l) => (
             <NavLink key={l.to} to={l.to} end={l.end} className={linkClass} title={collapsed ? l.label : undefined}>
               {l.icon}
@@ -231,7 +231,6 @@ export default function AdminLayout() {
             <button
               type="button"
               onClick={() => setLang(other)}
-              title={langLabel}
               aria-label={langLabel}
               className={`flex h-[34px] items-center justify-center rounded-[10px] border border-black/10 bg-white text-xs font-bold text-muted uppercase transition hover:border-teal hover:bg-black/[0.04] hover:text-teal-dark ${
                 collapsed ? "w-[34px] flex-none" : "flex-1"
@@ -242,7 +241,6 @@ export default function AdminLayout() {
             <button
               type="button"
               onClick={toggleTheme}
-              title={themeLabel}
               aria-label={themeLabel}
               className={`flex h-[34px] items-center justify-center rounded-[10px] border border-black/10 bg-white text-muted transition hover:border-teal hover:bg-black/[0.04] hover:text-teal-dark ${
                 collapsed ? "w-[34px] flex-none" : "flex-1"

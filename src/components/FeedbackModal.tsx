@@ -3,7 +3,7 @@ import { useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../i18n";
 import { sendFeedback, type FeedbackKind, type FeedbackResult } from "../lib/feedback";
-import { USER_T } from "../userAreaI18n";
+import { USER_T } from "../i18n/userArea";
 
 // One dialog, two uses: "feedback" (review / idea / problem, with an optional
 // rating) and "help" (a plain message the team answers by e-mail).

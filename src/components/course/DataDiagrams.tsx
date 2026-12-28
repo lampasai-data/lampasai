@@ -2,6 +2,7 @@
 import { tr } from "../../lib/words/words";
 import { Fragment, useState, type ReactNode } from "react";
 import { FlowArrow } from "./Arrows";
+import PickTiles from "./PickTiles";
 import { smoothPath } from "./smooth";
 
 // Diagrams of the Power BI course. Most of them are small demos to click on
@@ -34,7 +35,7 @@ export function Choices<K extends string>({ options, value, onChange, label }: {
 }
 
 export function Demo({ children }: { children: ReactNode }) {
-  return <div data-no-zone className={`${card} flex flex-col gap-4 p-5`}>{children}</div>;
+  return <div data-no-zone className={`${card} @container flex flex-col gap-4 p-5`}>{children}</div>;
 }
 
 /* ---------- Storytelling and design ---------- */
@@ -107,19 +108,21 @@ export function CountSixes() {
   const [on, setOn] = useState(false);
   return (
     <Demo>
-      <p className="font-display font-medium text-ink">Combien de 6 vois-tu ?</p>
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <p className="font-display font-medium text-ink">Combien de 6 vois-tu ?</p>
+        <button type="button" onClick={() => setOn(!on)} className="rounded-full border border-teal/40 px-3 py-1 text-xs font-medium text-teal-dark transition hover:bg-teal/10">
+          {on ? "Retirer la couleur" : "Mettre les 6 en couleur"}
+        </button>
+      </div>
       <div className="mx-auto font-mono text-xl leading-9 tracking-[0.45em] sm:text-2xl sm:leading-10" aria-label="Grille de chiffres">
         {DIGITS.map((row) => (
           <div key={row}>
             {row.split("").map((d, i) => (
-              <span key={i} className={on ? (d === "6" ? "font-bold text-brown-ink" : "text-ink/30") : "text-ink"}>{d}</span>
+              <span key={i} className={on ? (d === "6" ? "font-bold text-danger-ink" : "text-ink/30") : "text-ink"}>{d}</span>
             ))}
           </div>
         ))}
       </div>
-      <button type="button" onClick={() => setOn(!on)} className="mx-auto rounded-full border border-teal/40 px-4 py-1.5 text-sm font-medium text-teal-dark transition hover:bg-teal/10">
-        {on ? "Retirer la couleur" : "Mettre les 6 en couleur"}
-      </button>
       {on && <p className={`${caption} text-center`}>Il y en a {SIXES}. Avec la couleur, tu ne lis plus les chiffres un par un : tu vois la réponse.</p>}
     </Demo>
   );
@@ -201,25 +204,72 @@ export function PieOrBars() {
   );
 }
 
+// Orders of the last seven days, today included.
+const KPI_WEEK = [22, 25, 21, 23, 26, 24, 27];
+const kpiPoints = KPI_WEEK.map((v, i): [number, number] => [8 + i * 40, 58 - (v - 20) * 6]);
+const KPI_GOAL = 58 - (25 - 20) * 6;
+
+/** Before / after: the label carries a sign as well as a colour. */
+const Verdict = ({ good, text }: { good: boolean; text: string }) => (
+  <p className={`inline-flex w-fit items-center gap-1.5 rounded-full py-1 pr-3 pl-1.5 text-xs font-semibold ${good ? "bg-green/12 text-green-ink" : "bg-red-500/10 text-danger-ink"}`}>
+    <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={good ? "m4 8.4 2.7 2.7L12 5.6" : "m5 5 6 6M11 5l-6 6"} />
+    </svg>
+    {text}
+  </p>
+);
+
+/** The same figure: all decoration, then all context. */
 export function KpiContext() {
+  const box = `${card} flex flex-col p-5 sm:p-6`;
+  const stage = "mt-4 flex h-[13.5rem] flex-col justify-center rounded-xl";
+  const foot = `${caption} mt-4 border-t border-black/[0.06] pt-3.5`;
   return (
     <div className="grid gap-4 sm:grid-cols-2">
-      <div className={`${card} p-5`}>
-        <p className="text-xs font-semibold text-muted">Avant</p>
-        <div className="mt-3 rounded-xl border-4 border-amber bg-amber/20 px-4 py-4 text-center">
-          <p className="font-display text-3xl font-bold text-ink">27</p>
-          <p className="text-sm text-ink/80">Commandes</p>
+      <div className={box}>
+        <Verdict good={false} text="Avant" />
+        {/* Everything the lesson removes: frame, shadow, gradients, loud background, grid. */}
+        <div className={`${stage} bg-black/[0.03] px-5`}>
+          <div
+            className="overflow-hidden rounded-2xl border-[5px] border-[#e07b1a] text-center shadow-[6px_8px_0_rgba(20,20,43,0.28)]"
+            style={{ backgroundImage: "repeating-linear-gradient(0deg,rgba(120,53,15,.16) 0 1px,transparent 1px 14px),repeating-linear-gradient(90deg,rgba(120,53,15,.16) 0 1px,transparent 1px 14px),linear-gradient(135deg,#ffe27a,#ffb03a 60%,#ff8a3d)" }}
+          >
+            <p className="bg-[linear-gradient(180deg,#c2410c,#7c2d12)] py-1.5 font-serif text-sm font-bold tracking-[0.2em] text-[#ffffff] uppercase underline">Commandes</p>
+            <p className="py-3 font-serif text-5xl font-bold text-[#b91c1c] italic [text-shadow:2px_3px_0_rgba(255,255,255,0.75),4px_5px_4px_rgba(0,0,0,0.35)]">27</p>
+          </div>
         </div>
-        <p className={`${caption} mt-3`}>27, c'est bien ou pas ? Impossible à dire, et le cadre attire plus l'œil que le chiffre.</p>
+        <p className={foot}>27, c'est bien ou pas ? Impossible à dire : on voit le décor avant le chiffre.</p>
       </div>
-      <div className={`${card} p-5`}>
-        <p className="text-xs font-semibold text-muted">Après</p>
-        <div className="mt-3 px-1 py-2">
+      <div className={box}>
+        <Verdict good text="Après" />
+        <div className={stage}>
           <p className="text-sm text-muted">Commandes du jour</p>
-          <p className="font-display text-4xl font-bold text-ink">27</p>
-          <p className="mt-1 text-sm text-ink/80"><b className="font-semibold text-green-ink">+10 %</b> par rapport à hier, objectif 25</p>
+          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+            <p className="font-display text-5xl font-bold leading-none text-ink tabular-nums">27</p>
+            <p className="inline-flex items-center gap-1 rounded-full bg-green/12 px-2.5 py-1 text-xs font-semibold text-green-ink">
+              <svg viewBox="0 0 12 12" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M6 10V2.5M2.8 5.6 6 2.4l3.2 3.2" />
+              </svg>
+              <span>+3 par rapport à hier</span>
+            </p>
+          </div>
+          <svg viewBox="0 0 320 86" className="mt-4 w-full" role="img" aria-label="Commandes des sept derniers jours, avec l'objectif de 25">
+            <defs>
+              <linearGradient id="kpi-after" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="var(--color-teal)" stopOpacity="0.22" />
+                <stop offset="1" stopColor="var(--color-teal)" stopOpacity="0" />
+              </linearGradient>
+            </defs>
+            <path d={`${smoothPath(kpiPoints)}L248 66L8 66Z`} fill="url(#kpi-after)" />
+            <path d={`M8 ${KPI_GOAL}H248`} className="stroke-brown" strokeWidth="1.2" strokeDasharray="3 4" />
+            <text x="258" y={KPI_GOAL + 4} fontSize="11.5" className="fill-brown-ink">Objectif 25</text>
+            <path d={smoothPath(kpiPoints)} fill="none" className="stroke-teal" strokeWidth="2.4" strokeLinecap="round" />
+            <circle cx="248" cy={kpiPoints[6][1]} r="4.5" className="fill-white stroke-teal" strokeWidth="2.4" />
+            <text x="8" y="82" fontSize="11" className="fill-muted">Il y a 6 jours</text>
+            <text x="248" y="82" textAnchor="middle" fontSize="11" className="fill-muted">Aujourd'hui</text>
+          </svg>
         </div>
-        <p className={`${caption} mt-3`}>Le chiffre, une comparaison, un objectif : on sait tout de suite que la journée est bonne.</p>
+        <p className={foot}>Une comparaison, un objectif, une tendance : la journée est bonne, ça se voit tout de suite.</p>
       </div>
     </div>
   );
@@ -254,75 +304,10 @@ export function ReportLayout() {
   );
 }
 
-type Need = "compare" | "time" | "part" | "link" | "one" | "map";
-const NEEDS: Record<Need, { label: string; chart: string; why: string; avoid: string; art: ReactNode }> = {
-  compare: {
-    label: "Comparer", chart: "Barres horizontales, triées", why: "L'œil compare très bien des longueurs, et les noms longs restent lisibles.", avoid: "Un graphique en secteurs avec beaucoup de parts.",
-    art: <>{[90, 70, 52, 30].map((w, i) => <rect key={w} x="12" y={10 + i * 17} width={w} height="11" rx="2" className={i ? "fill-teal/40" : "fill-teal"} />)}</>,
-  },
-  time: {
-    label: "Montrer une évolution", chart: "Courbe", why: "Le temps va de gauche à droite : la pente se lit d'un coup.", avoid: "Plus de quatre ou cinq courbes de couleurs différentes sur le même graphique.",
-    art: <path d={smoothPath([[10, 62], [34, 48], [56, 54], [80, 30], [106, 34], [126, 14]])} fill="none" strokeWidth="2.2" strokeLinecap="round" className="stroke-teal" />,
-  },
-  part: {
-    label: "Montrer une répartition", chart: "Barres empilées à 100 %, ou anneau", why: "On voit la part de chacun dans le total. L'anneau convient pour deux ou trois parts.", avoid: "Un anneau avec des valeurs négatives : il ne sait pas les afficher.",
-    art: <><rect x="10" y="26" width="62" height="24" className="fill-teal" /><rect x="74" y="26" width="34" height="24" className="fill-teal/50" /><rect x="110" y="26" width="16" height="24" className="fill-teal/25" /></>,
-  },
-  link: {
-    label: "Chercher un lien", chart: "Nuage de points", why: "Chaque point croise deux mesures, par exemple la remise et le profit.", avoid: "Conclure trop vite : une corrélation ne prouve pas une cause.",
-    art: <>{[[18, 58], [32, 50], [40, 56], [54, 42], [66, 44], [78, 32], [92, 34], [104, 20], [118, 18]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="4.5" className="fill-teal/70" />)}</>,
-  },
-  one: {
-    label: "Donner un chiffre clé", chart: "Carte (KPI)", why: "Un grand chiffre avec sa comparaison : le message passe en une seconde.", avoid: "Une carte sans aucun point de comparaison.",
-    // Drawn on demand: its words follow the language.
-    get art() { return <><text x="68" y="42" textAnchor="middle" fontSize="30" fontWeight="700" className="fill-ink">1,2 M€</text><text x="68" y="62" textAnchor="middle" fontSize="13" className="fill-muted">+8 % sur un an</text></>; },
-  },
-  map: {
-    label: "Situer sur un territoire", chart: "Carte géographique", why: "Utile quand la position explique quelque chose, comme pour les pompes de John Snow.", avoid: "Une carte juste pour classer des pays : des barres seront plus claires.",
-    art: <><path d="M34 16 62 8l34 8 8 24-18 26-34 2-24-20z" className="fill-teal/20 stroke-teal/50" strokeWidth="1.5" /><circle cx="62" cy="32" r="9" className="fill-teal/70" /><circle cx="84" cy="46" r="5" className="fill-teal/70" /></>,
-  },
-};
-
-export function ChartChooser() {
-  const [need, setNeed] = useState<Need>("compare");
-  const n = NEEDS[need];
-  return (
-    <Demo>
-      <p className="font-display font-medium text-ink">Que veux-tu montrer ?</p>
-      {/* All six on one row when there is room: the type follows the width (the labels add up to about 56 times its size). */}
-      <div className="@container">
-        <div role="group" aria-label="Que veux-tu montrer ?" className="flex flex-wrap gap-2 text-sm @min-[860px]:flex-nowrap @min-[860px]:justify-between @min-[860px]:gap-1.5 @min-[860px]:text-[min(0.875rem,calc((100cqw-190px)/56))]">
-          {(Object.keys(NEEDS) as Need[]).map((k) => (
-            <button
-              key={k}
-              type="button"
-              aria-pressed={need === k}
-              onClick={() => setNeed(k)}
-              className={`rounded-full border px-3 py-2 font-medium whitespace-nowrap transition ${
-                need === k ? "border-teal bg-teal/15 text-teal-dark" : "border-black/12 text-ink/75 hover:border-teal/50"
-              }`}
-            >
-              {NEEDS[k].label}
-            </button>
-          ))}
-        </div>
-      </div>
-      <div className="flex flex-col items-center gap-5 sm:flex-row">
-        <svg viewBox="0 0 136 76" className="h-28 w-48 shrink-0" aria-hidden="true">{n.art}</svg>
-        <div className="min-w-0">
-          <p className="font-display text-lg font-semibold text-ink">{n.chart}</p>
-          <p className={`${caption} mt-1`}>{n.why}</p>
-          <p className={`${caption} mt-1.5`}><b className="font-semibold text-ink">À éviter : </b>{n.avoid}</p>
-        </div>
-      </div>
-    </Demo>
-  );
-}
-
 const Y25 = [22, 20, 24, 27, 30, 33, 31, 29, 28, 26, 25, 27];
 const Y26 = [24, 23, 38, 47, 52, 55, 54, 51, 50, 48, 47, 50];
 const MONTHS = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"];
-const SHORT_MONTHS = ["Janv.", "Févr.", "Mars", "Avr.", "Mai", "Juin", "Juil.", "Août", "Sept.", "Oct.", "Nov.", "Déc."];
+export const SHORT_MONTHS = ["Janv.", "Févr.", "Mars", "Avr.", "Mai", "Juin", "Juil.", "Août", "Sept.", "Oct.", "Nov.", "Déc."];
 const MAKEOVER = [
   ["Départ", "Tout est là, mais rien ne ressort : grille épaisse, légende à part, deux couleurs vives."],
   ["Grille", "On retire la grille : elle n'apporte aucune information."],
@@ -409,10 +394,21 @@ export function ChartMakeover() {
   const [step, setStep] = useState(0);
   return (
     <Demo>
-      <Choices label="Étape" value={String(step)} onChange={(k) => setStep(Number(k))} options={MAKEOVER.map(([name], i) => [String(i), name])} />
+      {/* Numbered steps on one line; on a phone, only the name of the current one. */}
+      <ol className="grid grid-cols-7">
+        {MAKEOVER.map(([name], i) => (
+          <li key={name} className="relative">
+            {i > 0 && <span className={`absolute top-[15px] right-[calc(50%+1rem)] h-0.5 w-[calc(100%-2rem)] ${i <= step ? "bg-teal" : "bg-ink/12"}`} />}
+            <button type="button" aria-label={name} aria-pressed={i === step} onClick={() => setStep(i)} className="group relative flex w-full flex-col items-center gap-1.5">
+              <span className={`flex h-8 w-8 items-center justify-center rounded-full border-2 text-sm font-semibold transition ${i === step ? "border-teal-dark bg-teal-dark text-white" : i < step ? "border-teal bg-white text-teal-dark" : "border-ink/15 bg-white text-ink/60 group-hover:border-teal/60"}`}>{i + 1}</span>
+              <span className={`hidden text-sm sm:block ${i === step ? "font-semibold text-teal-dark" : "text-ink/70"}`}>{name}</span>
+            </button>
+          </li>
+        ))}
+      </ol>
       <MakeoverPlot step={step} wide />
       <MakeoverPlot step={step} wide={false} />
-      <p className={caption}>{MAKEOVER[step][1]}</p>
+      <p className={caption}><b className="font-semibold text-ink sm:hidden">{MAKEOVER[step][0]} : </b>{MAKEOVER[step][1]}</p>
       {step < MAKEOVER.length - 1 && (
         <button type="button" onClick={() => setStep(step + 1)} className="w-fit rounded-full border border-teal/40 px-4 py-1.5 text-sm font-medium text-teal-dark transition hover:bg-teal/10">
           Améliorer encore
@@ -669,7 +665,7 @@ const kilo = (v: number) => (v / 1000).toFixed(1).replace(".", ",").replace(/^(\
 
 // The symbols shown above each visual by "Modifier les interactions".
 const symbol = (art: ReactNode) => (
-  <svg viewBox="0 0 24 24" className="h-[1.15rem] w-[1.15rem] shrink-0" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{art}</svg>
+  <svg viewBox="0 0 24 24" className="h-8 w-8 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{art}</svg>
 );
 const INTERACTION_ICONS = {
   // Bars partly filled: the selected share stands out.
@@ -707,7 +703,7 @@ export function Interactions() {
   }[mode];
   return (
     <Demo>
-      <Choices label="Type d'interaction" value={mode} onChange={setMode} options={[["highlight", "Surbrillance", INTERACTION_ICONS.highlight], ["filter", "Filtrer", INTERACTION_ICONS.filter], ["none", "Aucun", INTERACTION_ICONS.none]]} />
+      <PickTiles label="Type d'interaction" value={mode} onChange={setMode} options={[{ key: "highlight", label: "Surbrillance", icon: INTERACTION_ICONS.highlight }, { key: "filter", label: "Filtrer", icon: INTERACTION_ICONS.filter }, { key: "none", label: "Aucun", icon: INTERACTION_ICONS.none }]} />
       <div className="grid gap-6 sm:grid-cols-2">
         <div>
           <p className="text-sm font-semibold text-ink">Ventes par catégorie, en k€ <span className="font-normal text-muted">(clique sur une barre)</span></p>
@@ -762,7 +758,7 @@ export function Drill() {
   const max = Math.max(...bars.map(([, v]) => v));
   return (
     <Demo>
-      <Choices label="Navigation" value={view} onChange={setView} options={[["top", "Départ", DRILL_ICONS.up], ["one", "Explorer 2016", DRILL_ICONS.down], ["next", "Niveau suivant", DRILL_ICONS.next], ["expand", "Développer", DRILL_ICONS.expand]]} />
+      <PickTiles label="Navigation" value={view} onChange={setView} options={[{ key: "top", label: "Départ", icon: DRILL_ICONS.up }, { key: "one", label: "Explorer 2016", icon: DRILL_ICONS.down }, { key: "next", label: "Niveau suivant", icon: DRILL_ICONS.next }, { key: "expand", label: "Développer", icon: DRILL_ICONS.expand }]} />
       <div>
         <p className="text-sm font-semibold text-ink">Ventes (k€)</p>
         <div className="mt-2 flex h-40 items-end gap-2 border-b border-black/25">

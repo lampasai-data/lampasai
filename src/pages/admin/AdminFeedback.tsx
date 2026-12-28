@@ -2,10 +2,10 @@ import { useEffect, useState } from "react";
 import { useCached } from "../../lib/pageCache";
 import { useLanguage } from "../../i18n";
 import { supabase } from "../../lib/supabase";
-import { adminLocale } from "../adminI18n";
-import { FEEDBACK_T } from "../adminFeedbackI18n";
-import Badge, { type BadgeTone } from "./Badge";
-import DataTable, { type Column } from "./DataTable";
+import { adminLocale } from "../../i18n/admin";
+import { FEEDBACK_T } from "../../i18n/adminFeedback";
+import Badge, { type BadgeTone } from "../../components/admin/Badge";
+import DataTable, { type Column } from "../../components/admin/DataTable";
 
 interface FeedbackRow {
   id: string;

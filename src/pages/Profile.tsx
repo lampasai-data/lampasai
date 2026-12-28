@@ -14,7 +14,7 @@ import {
   type PurchasedCertificationAccess,
 } from "../lib/quizData";
 import { deleteMyAccount, getNameChangedAt, removeMyAvatar, saveMyAvatar, updateMyFirstName } from "../lib/profile";
-import { USER_T } from "../userAreaI18n";
+import { USER_T } from "../i18n/userArea";
 
 const MAX_FILE = 10 * 1024 * 1024;
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;

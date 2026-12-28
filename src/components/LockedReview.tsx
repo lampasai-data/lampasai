@@ -1,5 +1,5 @@
 import { useLanguage } from "../i18n";
-import { USER_T } from "../userAreaI18n";
+import { USER_T } from "../i18n/userArea";
 import CheckBadge from "./CheckBadge";
 
 // What the free quiz's last page shows in place of the detailed correction: a

@@ -36,6 +36,9 @@ function contentSecurityPolicy(supabaseUrl: string, turnstile: boolean): Plugin 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   return {
+    // Google only allows signing in from this port: better refuse to start than
+    // move to 5174 when a dev server is already running.
+    server: { port: 5173, strictPort: true },
     // Read, then deleted, by scripts/prerender-routes.mjs.
     build: { manifest: true },
     plugins: [react(), tailwindcss(), contentSecurityPolicy(env.VITE_SUPABASE_URL, Boolean(env.VITE_TURNSTILE_SITE_KEY))],

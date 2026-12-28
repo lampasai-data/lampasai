@@ -1,8 +1,8 @@
 import { Link } from "react-router-dom";
 import { useLanguage } from "../../../i18n";
 import type { AdminAlert, AlertPriority } from "../../../lib/adminAlerts";
-import { ADMIN_T } from "../../adminI18n";
-import { useAdminContext } from "../useAdminContext";
+import { ADMIN_T } from "../../../i18n/admin";
+import { useAdminContext } from "../../../hooks/useAdminContext";
 
 const BORDER: Record<AlertPriority, string> = {
   urgent: "border-l-red-500",

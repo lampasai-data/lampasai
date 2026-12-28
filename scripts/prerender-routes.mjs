@@ -13,7 +13,7 @@
 // replaces it on mount). Without this every page declared the home page as
 // its canonical URL - telling Google the certification pages were duplicates
 // of it - and crawlers that don't run JavaScript saw an empty page. The texts
-// come from src/data/seoRoutes.json, shared with the client (src/lib/useSeo.ts).
+// come from src/data/seoRoutes.json, shared with the client (src/hooks/useSeo.ts).
 //
 // The route list comes from the sitemap itself, so the two can't drift apart.
 // The sitemap's <lastmod> dates are set to the build date.

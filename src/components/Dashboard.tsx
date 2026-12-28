@@ -16,9 +16,9 @@ import {
 } from "../lib/quizData";
 import type { LocalizedText, Question } from "../data/types";
 import { CERT_LOGOS } from "../data/certLogos";
-import { useCheckoutSuccessPoll } from "../lib/useCheckoutSuccessPoll";
+import { useCheckoutSuccessPoll } from "../hooks/useCheckoutSuccessPoll";
 import { EMPTY_INSIGHTS, loadMyInsights, type MyInsights } from "../lib/insights";
-import { USER_T } from "../userAreaI18n";
+import { USER_T } from "../i18n/userArea";
 import PodiumBanner from "./PodiumBanner";
 import Tooltip from "./Tooltip";
 import { claimPodium } from "../lib/podium";

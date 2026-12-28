@@ -11,6 +11,10 @@ try {
   }
 } catch (e) {}
 
+// JavaScript runs, so the real page is coming: the static text written for
+// search engines (scripts/prerender-routes.mjs) isn't shown meanwhile.
+document.documentElement.dataset.js = "";
+
 // Restore the real path after the GitHub Pages SPA redirect (see public/404.html).
 (function () {
   var search = window.location.search;
@@ -27,7 +31,5 @@ try {
       "",
       window.location.pathname.slice(0, -1) + decoded + window.location.hash
     );
-    // The file served is the home page's: its static text isn't this page's, so it isn't shown.
-    document.documentElement.dataset.redirected = "";
   }
 })();

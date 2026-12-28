@@ -327,6 +327,15 @@ export async function createCheckoutSession(
   return data.url as string;
 }
 
+/** Records an answer of a signed-in user, for their statistics. */
+export async function recordAttempt(userId: string, questionId: string, correct: boolean): Promise<void> {
+  if (!supabase) return;
+  const { error } = await supabase.from("attempts").insert({ user_id: userId, question_id: questionId, is_correct: correct });
+  // Not silent: the offline bank's ids ("sf-qN", not uuids) had every attempt
+  // rejected while the dashboard kept saying "not started yet".
+  if (error) console.error("Failed to record attempt", { questionId, error });
+}
+
 // Records one completed exam-mode run so it counts toward the
 // certification's monthly leaderboard (get_certification_monthly_leaderboard
 // sums points earned this calendar month).

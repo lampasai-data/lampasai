@@ -36,7 +36,7 @@ function QuestionBankIcon({ className = "h-4 w-4" }: { className?: string }) {
 const SM_COL_SPAN: Record<number, string> = { 2: "sm:col-span-2", 3: "sm:col-span-3", 6: "sm:col-span-6" };
 
 export default function Formations() {
-  const { identity, profile, openAuthModalForUpgrade } = useAuth();
+  const { identity, identityPending, profile, openAuthModalForUpgrade } = useAuth();
   // The signed-in layout, switched together with the top bar.
   const signedIn = identity !== null;
   const [certs, setCerts] = useState<CertificationSummary[]>([]);
@@ -138,6 +138,9 @@ export default function Formations() {
       ))}
     </div>
   );
+
+  // Back from Google: the member's version is about to show, not the visitor's.
+  if (!signedIn && identityPending) return <section className="min-h-screen" aria-busy="true" />;
 
   // Signed in: the person's profile on top, then their courses and certifications.
   if (signedIn) {

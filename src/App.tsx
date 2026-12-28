@@ -3,14 +3,16 @@ import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import Nav from "./components/Nav";
 import Footer from "./components/Footer";
 import ScrollToTop from "./components/ScrollToTop";
+import SiteTips from "./components/SiteTips";
 import ScrollToHash from "./components/ScrollToHash";
 import { useAuth } from "./context/AuthContext";
 import GumroadReturnHandler from "./components/GumroadReturnHandler";
 import LanguageSync from "./components/LanguageSync";
 import Home from "./pages/Home";
-import { useSeo } from "./lib/useSeo";
+import { useSeo } from "./hooks/useSeo";
 import { useLocaleRoute } from "./lib/localePath";
-import { PAGES, prefetchPages } from "./lib/pages";
+import { prefetchPages } from "./lib/pages";
+import { lazyPage } from "./lib/lazyPage";
 
 // Home stays eager - it's the landing page, and making a first-time visitor
 // wait on a second round-trip for it would trade a real cost for nothing.
@@ -31,29 +33,29 @@ function MountOnFirstOpen({ open, children }: { open: boolean; children: ReactNo
   return wasOpen ? <Suspense fallback={null}>{children}</Suspense> : null;
 }
 
-const Formations = lazy(PAGES.Formations);
-const CertificationQuiz = lazy(PAGES.CertificationQuiz);
-const FreeQuestions = lazy(PAGES.FreeQuestions);
-const Guide = lazy(PAGES.Guide);
-const CourseViewer = lazy(PAGES.CourseViewer);
-const JoinClass = lazy(PAGES.JoinClass);
-const ClassSpace = lazy(PAGES.ClassSpace);
-const AssessmentPage = lazy(PAGES.AssessmentPage);
-const AdminExams = lazy(PAGES.AdminExams);
-const AdminClasses = lazy(PAGES.AdminClasses);
-const CertificationLeaderboard = lazy(PAGES.CertificationLeaderboard);
-const ResetPassword = lazy(PAGES.ResetPassword);
-const EmailConfirmed = lazy(PAGES.EmailConfirmed);
-const AdminLayout = lazy(PAGES.AdminLayout);
-const AdminUsers = lazy(PAGES.AdminUsers);
-const AdminGumroad = lazy(PAGES.AdminGumroad);
-const AdminEmails = lazy(PAGES.AdminEmails);
-const Profile = lazy(PAGES.Profile);
-const AdminFeedback = lazy(PAGES.AdminFeedback);
-const AdminAudit = lazy(PAGES.AdminAudit);
-const Unsubscribe = lazy(PAGES.Unsubscribe);
-const AdminVouchersHub = lazy(PAGES.AdminVouchersHub);
-const AdminStats = lazy(PAGES.AdminStats);
+const Formations = lazyPage("Formations");
+const CertificationQuiz = lazyPage("CertificationQuiz");
+const FreeQuestions = lazyPage("FreeQuestions");
+const Guide = lazyPage("Guide");
+const CourseViewer = lazyPage("CourseViewer");
+const JoinClass = lazyPage("JoinClass");
+const ClassSpace = lazyPage("ClassSpace");
+const AssessmentPage = lazyPage("AssessmentPage");
+const AdminExams = lazyPage("AdminExams");
+const AdminClasses = lazyPage("AdminClasses");
+const CertificationLeaderboard = lazyPage("CertificationLeaderboard");
+const ResetPassword = lazyPage("ResetPassword");
+const EmailConfirmed = lazyPage("EmailConfirmed");
+const AdminLayout = lazyPage("AdminLayout");
+const AdminUsers = lazyPage("AdminUsers");
+const AdminGumroad = lazyPage("AdminGumroad");
+const AdminEmails = lazyPage("AdminEmails");
+const Profile = lazyPage("Profile");
+const AdminFeedback = lazyPage("AdminFeedback");
+const AdminAudit = lazyPage("AdminAudit");
+const Unsubscribe = lazyPage("Unsubscribe");
+const AdminVouchersHub = lazyPage("AdminVouchersHub");
+const AdminStats = lazyPage("AdminStats");
 
 // Deliberately plain: every split route already renders its own loading state
 // once mounted, so this only covers the few hundred milliseconds of fetching
@@ -134,6 +136,7 @@ function App() {
       {/* The course viewer has its own control in that corner. */}
       {!inCourse && <ScrollToTop />}
       <ScrollToHash />
+      <SiteTips />
       <MountOnFirstOpen open={authModalOpen}>
         <AuthModal />
       </MountOnFirstOpen>

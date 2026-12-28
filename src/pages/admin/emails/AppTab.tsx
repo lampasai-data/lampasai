@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { useLanguage } from "../../../i18n";
 import { supabase } from "../../../lib/supabase";
-import { EMAIL_T } from "../../adminEmailsI18n";
-import Badge from "../Badge";
+import { EMAIL_T } from "../../../i18n/adminEmails";
+import Badge from "../../../components/admin/Badge";
 import EmailPreview from "./EmailPreview";
 import { btnGhost } from "./SentTab";
 

@@ -103,7 +103,7 @@ export function findDomain(slug: string, key: string | null | undefined): SkillD
 // Total question bank size per certification (free + exam_only combined),
 // shown on the public Pricing tab to sell the Pro upgrade. Matches the max
 // value of the exam question-count slider a Pro user sees in-app (see
-// CertificationQuiz.tsx's questionCountSlider, capped at `total` = every
+// components/quiz/QuestionCountSlider.tsx, capped at `total` = every
 // question, not just the exam-only ones) - using the same total here avoids
 // the marketing page quoting a different number than the product itself.
 // Static rather than a live DB count: an anon/free visitor's RLS grant

@@ -2,8 +2,9 @@
   "slug": "tp-linux",
   "course": "linux",
   "title": "Pratico-pratique Linux",
-  "mission": "Comment sauvegarder ses fichiers avec une seule commande ?",
-  "intro": "Tu ranges un dossier de travail, tu l'archives, puis un script fait la sauvegarde à ta place.",
+  "mission": "Comment sauvegarder ses fichiers en une commande ?",
+  "art": "backup",
+  "intro": "Range un dossier, archive-le, puis automatise avec un script.",
   "exercises": [
     {
       "title": "Réviser les bases",

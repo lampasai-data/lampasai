@@ -2,10 +2,10 @@ import { useLanguage } from "../../../i18n";
 import { localize } from "../../../lib/i18nText";
 import { dayBuckets, rangeArgs, useAdminStats } from "../../../lib/adminData";
 import { bucketTitle, type DateRange } from "../../../lib/dateRange";
-import { ADMIN_T, adminLocale, labelled, percent } from "../../adminI18n";
-import { Card, HBars, Kpi, KpiGrid, TimeLine } from "../charts";
-import DataTable, { type Column } from "../DataTable";
-import { useAdminContext } from "../useAdminContext";
+import { ADMIN_T, adminLocale, labelled, percent } from "../../../i18n/admin";
+import { Card, HBars, Kpi, KpiGrid, TimeLine } from "../../../components/admin/charts";
+import DataTable, { type Column } from "../../../components/admin/DataTable";
+import { useAdminContext } from "../../../hooks/useAdminContext";
 
 interface CertRow {
   id: string;

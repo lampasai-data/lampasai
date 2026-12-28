@@ -3,7 +3,8 @@
   "course": "power-bi",
   "title": "Pratico-pratique Power BI",
   "mission": "Quel rayon perd de l'argent, et pourquoi ?",
-  "intro": "Tu travailles pour le magasin Wonjo. Les ventes montent, mais la direction se pose une question. Construis le rapport qui y répond.",
+  "art": "losing",
+  "intro": "Construis le rapport qui répond à la direction du magasin Wonjo.",
   "file": {
     "href": "/cours/ventes-magasin.xlsx",
     "label": "ventes-magasin.xlsx",
@@ -31,7 +32,7 @@
         },
         {
           "id": "p2",
-          "text": "Donne le type Date aux colonnes `Date de commande` et `Date d'expédition`.",
+          "text": "Donne le type Date à `Date de commande` et `Date d'expédition`.",
           "hint": "Les dates sont au format américain : mois, puis jour.",
           "answer": [
             {
@@ -47,7 +48,7 @@
         },
         {
           "id": "p3",
-          "text": "Ajoute une colonne `Délai` : le nombre de jours entre la commande et l'expédition.",
+          "text": "Ajoute une colonne `Délai` : le nombre de jours entre commande et expédition.",
           "hint": "Pense à `Duration.Days`.",
           "answer": [
             {
@@ -90,7 +91,33 @@
           ]
         }
       ],
-      "check": "que la table `Achats` compte 10 000 lignes, et qu'aucune colonne ne montre d'erreur (Affichage → Qualité de la colonne, avec l'analyse sur tout le jeu de données)."
+      "check": "le nombre de lignes de chaque table. Aucune colonne ne doit montrer d'erreur.",
+      "figures": [
+        [
+          "10 000",
+          "Achats"
+        ],
+        [
+          "795",
+          "Clients"
+        ],
+        [
+          "1 938",
+          "Produits"
+        ],
+        [
+          "1 071",
+          "Géographie"
+        ],
+        [
+          "284",
+          "Retours"
+        ],
+        [
+          "3",
+          "Directions"
+        ]
+      ]
     },
     {
       "title": "Construire le modèle",
@@ -129,7 +156,7 @@
         },
         {
           "id": "p8",
-          "text": "Crée une table `Calendrier` de 2013 à 2016 et relie-la à la date de commande.",
+          "text": "Crée une table `Calendrier` de 2013 à 2016, reliée à la date de commande.",
           "hint": "Modélisation → Nouvelle table.",
           "answer": [
             {
@@ -155,7 +182,25 @@
           ]
         }
       ],
-      "check": "que toutes tes relations sont de type un à plusieurs, en sens simple, et qu'aucune table n'est isolée."
+      "check": "ton modèle : des relations un à plusieurs, en sens simple, et aucune table isolée.",
+      "figures": [
+        [
+          "7",
+          "Tables"
+        ],
+        [
+          "6",
+          "Relations"
+        ],
+        [
+          "2",
+          "Hiérarchies"
+        ],
+        [
+          "1 461",
+          "Jours dans Calendrier"
+        ]
+      ]
     },
     {
       "title": "Écrire les mesures",
@@ -215,7 +260,7 @@
           "text": "Crée `Ventes N-1` et `Évolution`.",
           "answer": [
             {
-              "code": "Ventes N-1 = CALCULATE ( [Total ventes], SAMEPERIODLASTYEAR ( Calendrier[Date] ) )\n\nÉvolution = DIVIDE ( [Total ventes] - [Ventes N-1], [Ventes N-1] )",
+              "code": "Ventes N-1 =\nCALCULATE ( [Total ventes], SAMEPERIODLASTYEAR ( Calendrier[Date] ) )\n\nÉvolution = DIVIDE ( [Total ventes] - [Ventes N-1], [Ventes N-1] )",
               "title": "DAX"
             }
           ],
@@ -250,11 +295,11 @@
       "title": "Trouver l'histoire",
       "short": "Explorer",
       "art": "search",
-      "goal": "Explore avant de mettre en forme : la réponse à la question de la direction est dans les données.",
+      "goal": "La réponse à la question de la direction est dans les données.",
       "tasks": [
         {
           "id": "p14",
-          "text": "Affiche les ventes et le profit par sous-catégorie, dans deux graphiques à barres triés. Que remarques-tu ?",
+          "text": "Affiche les ventes, puis le profit par sous-catégorie, en barres triées. Que vois-tu ?",
           "hint": "Compare le classement des deux graphiques.",
           "answer": [
             {
@@ -299,7 +344,7 @@
           ]
         }
       ],
-      "check": "que tu as trouvé la seule sous-catégorie qui perd de l'argent. Si tu ne la vois pas, trie tes barres par profit."
+      "check": "que tu as trouvé la seule sous-catégorie en perte. Sinon, trie tes barres par profit."
     },
     {
       "title": "Construire le rapport",
@@ -309,7 +354,7 @@
       "tasks": [
         {
           "id": "p17",
-          "text": "Pose trois cartes en haut : ventes, profit et taux de marge, plus un segment sur l'année.",
+          "text": "Pose trois cartes en haut (ventes, profit, taux de marge) et un segment sur l'année.",
           "answer": [
             {
               "steps": [
@@ -321,7 +366,7 @@
         },
         {
           "id": "p18",
-          "text": "Ajoute le graphique principal : le profit par sous-catégorie, les pertes dans une autre couleur.",
+          "text": "Ajoute le graphique principal : le profit par sous-catégorie, les pertes en rouge.",
           "answer": [
             {
               "steps": [
@@ -374,7 +419,7 @@
           "note": "Un bon rapport se termine par une action à mener."
         }
       ],
-      "check": "en montrant ta page cinq secondes à quelqu'un. Si cette personne peut te dire que les tables font perdre de l'argent à cause des remises, c'est gagné."
+      "check": "en montrant ta page cinq secondes : on doit voir que les tables perdent de l'argent, et pourquoi."
     }
   ]
 }

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { useLanguage } from "../../../i18n";
-import { EMAIL_T } from "../../adminEmailsI18n";
+import { EMAIL_T } from "../../../i18n/adminEmails";
 
 const gradient = "bg-[linear-gradient(90deg,#4A8896,#7D4E2E)] bg-clip-text box-decoration-clone text-transparent";
 const BRAND = <b className={`${gradient} whitespace-nowrap`}>Lampas .ai</b>;

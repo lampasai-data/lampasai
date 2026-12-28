@@ -11,14 +11,15 @@ import type { Lab } from "./labs";
 
 export type Block =
   | { p: string; /** Kept on one line where the screen allows it: the length of the text, in multiples of its size. */ oneLine?: number }
-  | { ul: string[] }
+  /** `arts`: an icon per line, on a presentation page (CoverIcon). */
+  | { ul: string[]; arts?: string[] }
   | { steps: string[] }
   | { cmds: { cmd: string; desc: string }[] }
   | { terminal: ({ cmd: string } | { out: string })[] }
   | { code: string; title?: string }
   | { compare: { title: string; /** Their photo, above the title. */ reader?: Job; items: string[] }[] }
-  | { timeline: { when: string; text: string }[] }
-  | { cards: { title: string; text: string }[] }
+  | { timeline: { when: string; text: string; /** Its drawing: the dates are then laid out side by side (HistoryStrip.tsx). */ art?: string }[] }
+  | { cards: { title: string; text: string; /** Its drawing, above the title (CardArt.tsx). */ art?: string }[] }
   | { callout: string; tone?: "tip" | "warn" }
   | { diagram: string }
   /** A screenshot, enlarged on click. Several ones become tabs. */
@@ -28,7 +29,7 @@ export type Block =
   | { slides: (Shot & { label: string; text: string })[] }
   /** A photo of the scene (4:3, public/), next to the block that explains it. */
   | { photo: { src: string; alt: string }; beside: Block }
-  /** "Dans ce chapitre" box, at the start of a chapter. */
+  /** "Ce que tu vas apprendre" box, at the start of a chapter. */
   | { goals: string[] }
   /** "À retenir" box, at the end of a chapter. */
   | { takeaways: string[] }
@@ -111,6 +112,8 @@ export interface Course {
   /** A long course is split into parts, each opening on its own cover page; a chapter names its part. */
   parts?: CoursePart[];
   chapters: { id: string; title: string; part?: string; steps: CourseStep[] }[];
+  /** The lab closing a course without parts, on its presentation page. */
+  practice?: { text: string };
 }
 
 export interface CoursePart {
@@ -204,6 +207,14 @@ export function resumeStep(steps: { step: { id: string } }[], progress: { last: 
   return furthest > 0 ? ids[furthest] : null;
 }
 
+/**
+ * The same inside one part (steps `first` to `last`, its presentation page
+ * being the first): null while nothing after that page has been opened.
+ */
+export function resumeInPart(steps: { step: { id: string } }[], part: { first: number; last: number }, progress: { last: string | null; seen: string[] } | null): string | null {
+  return resumeStep(steps.slice(part.first, part.last + 1), progress);
+}
+
 /** `first`: the presentation page, seen by anyone further in the course. */
 export function saveProgress(slug: string, stepId: string, first?: string) {
   try {
@@ -260,4 +271,24 @@ export function writeProgress(slug: string, seen: string[], last: string) {
   } catch {
     // not remembered in this browser
   }
+}
+
+/**
+ * How far a course is, from 0 to 100: pages read and quizzes passed. A passed
+ * quiz closes its chapter, even with a page skipped. 100 only once the course is passed.
+ */
+export function coursePercent(course: { chapters: { steps: { id: string; kind?: string }[] }[] }, seen: string[], quiz: QuizResults, passed: boolean): number {
+  if (passed) return 100;
+  const read = new Set(seen);
+  let done = 0;
+  let total = 0;
+  course.chapters.forEach((chapter, c) => {
+    const closed = chapter.steps.some((s) => s.kind === "quiz") && chapter.steps.every((s) => s.kind !== "quiz" || quizPassed(quiz[s.id]));
+    chapter.steps.forEach((s, i) => {
+      if (c === 0 && i === 0) return; // the presentation page
+      total++;
+      if (closed || (s.kind === "quiz" ? quizPassed(quiz[s.id]) : read.has(s.id))) done++;
+    });
+  });
+  return total ? Math.min(99, Math.round((done / total) * 100)) : 0;
 }

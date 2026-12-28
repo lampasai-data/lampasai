@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { useActiveSection } from "../lib/useActiveSection";
+import { useActiveSection } from "../hooks/useActiveSection";
 import { useLanguage } from "../i18n";
 import { localePath } from "../lib/localePath";
 import { useAuth } from "../context/AuthContext";
 import lampasLogo from "../assets/lampas-logo.webp";
 import UserMenu from "./UserMenu";
-import { USER_T } from "../userAreaI18n";
+import { USER_T } from "../i18n/userArea";
 import ThemeSwitch from "./ThemeSwitch";
 import LangSwitch from "./LangSwitch";
 
@@ -22,11 +22,11 @@ function PersonIcon({ className }: { className: string }) {
 export default function Nav() {
   const [open, setOpen] = useState(false);
   const { lang, t } = useLanguage();
-  const { user, identity, isAdmin, signOut, openAuthModal, authModalOpen } = useAuth();
+  const { user, identity, identityPending, isAdmin, signOut, openAuthModal } = useAuth();
   // Signed in, language and theme are set in the profile (Preferences).
   // Signed in but name and picture still on their way: the sign-in button stays
   // behind the open dialog, otherwise (back from Google) a blank pill waits.
-  const waiting = !identity && Boolean(user) && !authModalOpen;
+  const waiting = !identity && identityPending;
   const showSwitches = !identity && !waiting;
 
   const { pathname } = useLocation();

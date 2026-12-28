@@ -18,7 +18,7 @@ import {
 import { COURSE_PASS_RATIO, COURSE_SLUGS, flattenSteps, courseOutline, quizPassed, type Course } from "../../lib/courses";
 import { labPath, labTasks, LAB_SLUGS, labOutline, type Lab } from "../../lib/labs";
 import { localePath } from "../../lib/localePath";
-import { adminLocale, percent } from "../adminI18n";
+import { adminLocale, percent } from "../../i18n/admin";
 import ClassExams from "../../components/assessment/ClassExams";
 import { listCertifications, type CertificationSummary } from "../../lib/quizData";
 import { localize } from "../../lib/i18nText";

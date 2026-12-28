@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "../i18n";
 import logo from "../assets/lampas-logo.webp";
-import { USER_T } from "../userAreaI18n";
+import { USER_T } from "../i18n/userArea";
 
 const W = 1200;
 const H = 630;

@@ -5,7 +5,7 @@ import { GOAL_RATIO } from "../lib/goals";
 import type { CertInsights } from "../lib/insights";
 import { localize } from "../lib/i18nText";
 import type { CertificationSummary } from "../lib/quizData";
-import { USER_T } from "../userAreaI18n";
+import { USER_T } from "../i18n/userArea";
 import CheckBadge from "./CheckBadge";
 
 // Fewer answers than this and a domain's percentage says little: it is shown

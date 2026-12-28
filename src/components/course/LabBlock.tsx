@@ -3,9 +3,10 @@ import { labLocks, labTasks, setLabLock, type Lab, type LabLock, type LabLockKin
 import { listClasses, type ClassRow } from "../../lib/classes";
 import { courseAnswer, readProgress, writeProgress } from "../../lib/courses";
 import { schedulePush, syncCourseProgress } from "../../lib/courseSync";
-import FilterSelect from "../../pages/admin/FilterSelect";
+import FilterSelect from "../admin/FilterSelect";
 import CertificationNext from "./CertificationNext";
 import { StepArt } from "./DataDiagrams";
+import MissionArt from "./MissionArt";
 import { Download, Panel, Rich, SlideBlock } from "./SlideBlocks";
 
 // The last part of a course: its lab, every exercise on one page, each task
@@ -22,7 +23,6 @@ const T = {
     check: "Vérifie",
     mission: "La mission",
     exercise: "Exercice",
-    done: (n: number, t: number) => `${n} étape${n > 1 ? "s" : ""} sur ${t}`,
     finished: "Tout est fait, bravo.",
     finishedText: "Toutes les notions de la formation ont été mises en pratique.",
     tick: "Étape terminée",
@@ -45,7 +45,6 @@ const T = {
     check: "Check",
     mission: "The mission",
     exercise: "Exercise",
-    done: (n: number, t: number) => `${n} steps out of ${t}`,
     finished: "All done, well played.",
     finishedText: "You practised every topic of the course on your own machine.",
     tick: "Step done",
@@ -64,7 +63,7 @@ const T = {
 function Code({ title, text }: { title: string; text: string }) {
   return (
     <Panel title={title} copy={text}>
-      <pre className="whitespace-pre-wrap font-mono text-[0.85rem] leading-relaxed text-[#f1f1f7]">{text}</pre>
+      <pre className="whitespace-pre-wrap font-mono text-[0.85rem] leading-relaxed text-code-ink">{text}</pre>
     </Panel>
   );
 }
@@ -168,7 +167,7 @@ function Task({ lab, lang, task, done, showHint, showSolution, onToggle, t }: { 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, lab, lang, task.id]);
   return (
-    <li className="flex gap-4 py-5">
+    <li className="flex gap-4 py-[1.1rem]">
       <button
         type="button"
         role="checkbox"
@@ -183,15 +182,20 @@ function Task({ lab, lang, task, done, showHint, showSolution, onToggle, t }: { 
       </button>
       <div className="min-w-0 flex-1">
         <div className="flex items-start gap-3">
-          <p className={`min-w-0 flex-1 leading-relaxed ${done ? "text-muted" : "text-ink"}`}><Rich text={task.text} /></p>
+          <p className={`min-w-0 flex-1 text-[0.9375rem] leading-relaxed ${done ? "text-muted" : "text-ink"}`}><Rich text={task.text} /></p>
           <div className="-mt-1 flex shrink-0 gap-1.5">
             {showHint && task.hint && <Reveal kind="hint" label={t.hint} open={open === "hint"} onClick={() => setOpen(open === "hint" ? null : "hint")} />}
             {showSolution && <Reveal kind="solution" label={open === "solution" ? t.hide : t.solution} open={open === "solution"} onClick={() => setOpen(open === "solution" ? null : "solution")} />}
           </div>
         </div>
-        {open === "hint" && task.hint && <p className="mt-2 text-[0.95rem] leading-relaxed text-ink/80"><Rich text={task.hint} /></p>}
+        {open === "hint" && task.hint && (
+          <div className="mt-3 flex animate-[course-step-in_.25s_ease-out] items-start gap-2.5 rounded-xl border border-amber-500/30 bg-amber-500/[0.08] px-4 py-2.5">
+            <svg viewBox="0 0 24 24" className="mt-0.5 h-5 w-5 shrink-0 text-amber-ink" {...stroke}>{HintIcon}</svg>
+            <p className="text-[0.9375rem] leading-relaxed text-ink/85"><Rich text={task.hint} /></p>
+          </div>
+        )}
         {open === "solution" && (
-          <div className="mt-3 flex flex-col gap-2.5">
+          <div className="mt-3 flex animate-[course-step-in_.25s_ease-out] flex-col gap-3 rounded-2xl border border-teal/20 bg-teal/[0.03] p-4 sm:p-5">
             {!solution && <p role="status" className="text-[0.95rem] text-muted">{solution === null ? t.failed : t.loading}</p>}
             {solution?.solution && <Code title={t.solution} text={solution.solution} />}
             {solution?.answer?.map((block, i) => ("code" in block ? <Code key={i} title={block.title ?? t.solution} text={block.code} /> : "p" in block ? <p key={i} className="text-[0.95rem] leading-relaxed text-ink/85"><Rich text={block.p} /></p> : <SlideBlock key={i} block={block} />))}
@@ -306,14 +310,19 @@ export default function LabBlock({ lab, userId, lang, isAdmin, onHintsBack }: { 
   }
 
   return (
-    <section data-no-zone className="mx-auto max-w-3xl">
+    <section data-no-zone className="mx-auto max-w-4xl">
       <h1 className="font-display text-2xl font-semibold leading-tight text-ink sm:text-[2rem]">{lab.title}</h1>
       {lab.mission ? (
-        <div className="mt-5 rounded-3xl border border-teal/25 bg-teal/[0.06] p-5 sm:p-7">
-          <p className="text-sm font-semibold text-teal-dark">{t.mission}</p>
-          <p className="mt-1.5 font-display text-xl font-semibold leading-snug text-ink sm:text-2xl">{lab.mission}</p>
-          <p className="mt-2.5 leading-relaxed text-ink/80">{lab.intro}</p>
-          {lab.file && <div className="mt-5"><Download file={lab.file} /></div>}
+        <div className="mt-5 rounded-3xl border border-teal/25 bg-teal/[0.06] p-5 sm:px-7 sm:py-4">
+          <div className={lab.art ? "grid items-center gap-6 sm:grid-cols-[1fr_8.5rem] sm:gap-6" : undefined}>
+            <div>
+              <p className="text-sm font-semibold text-teal-dark">{t.mission}</p>
+              <p className="mt-1.5 font-display text-xl font-semibold leading-snug text-ink sm:text-xl">{lab.mission}</p>
+              <p className="mt-2 text-[0.9375rem] leading-relaxed text-ink/80">{lab.intro}</p>
+            </div>
+            {lab.art && <MissionArt name={lab.art} />}
+          </div>
+          {lab.file && <div className="mt-4 sm:mt-3 sm:mb-1"><Download file={lab.file} /></div>}
         </div>
       ) : (
         <>
@@ -324,28 +333,27 @@ export default function LabBlock({ lab, userId, lang, isAdmin, onHintsBack }: { 
       {lab.mission && (
         <ol className="mt-5 grid gap-1.5 sm:gap-3" style={{ gridTemplateColumns: `repeat(${lab.exercises.length}, minmax(0, 1fr))` }}>
           {lab.exercises.map((ex, i) => {
-            const all = ex.tasks.every((x) => done.includes(x.id));
+            const ticked = ex.tasks.filter((x) => done.includes(x.id)).length;
+            const all = ticked === ex.tasks.length;
             return (
               <li key={ex.title}>
                 <button
                   type="button"
                   aria-label={`${ex.short ?? ex.title}${all ? ` - ${t.finishedStep}` : ""}`}
                   onClick={() => document.getElementById(`lab-${i + 1}`)?.scrollIntoView({ behavior: "smooth" })}
-                  className={`flex h-full w-full flex-col items-center rounded-2xl border px-1 py-2.5 shadow-sm transition sm:px-2 sm:py-3 ${all ? "border-green/60 bg-green/[0.16]" : "border-black/10 bg-white hover:border-teal/50"}`}
+                  className={`flex h-full w-full flex-col items-center rounded-xl border px-1 py-2 shadow-sm transition sm:px-2 ${all ? "border-green/60 bg-green/[0.16]" : "border-black/10 bg-white hover:border-teal/50"}`}
                 >
-                  {ex.art && <StepArt name={ex.art} className="h-7 w-[3.1rem] sm:h-12 sm:w-[5.4rem]" />}
-                  <span className="mt-1.5 text-[0.6875rem] font-semibold text-ink sm:font-display sm:text-sm">{ex.short ?? ex.title}</span>
+                  {ex.art && <StepArt name={ex.art} className="h-6 w-[2.7rem] sm:h-9 sm:w-[4.05rem]" />}
+                  <span className="mt-1 text-[0.6875rem] leading-tight font-semibold text-ink sm:font-display sm:text-sm">{ex.short ?? ex.title}</span>
+                  {/* How far this exercise is: one dash per step. */}
+                  <span className="mt-1.5 flex w-full max-w-24 gap-0.5 px-1 sm:gap-1" aria-hidden="true">
+                    {ex.tasks.map((x, n) => <span key={x.id} className={`h-1 flex-1 rounded-full transition-colors ${n < ticked ? "bg-green" : "bg-ink/12"}`} />)}
+                  </span>
                 </button>
               </li>
             );
           })}
         </ol>
-      )}
-      <p className="mt-5 text-sm font-medium text-teal-dark" aria-live="polite">{t.done(count, total)}</p>
-      {lab.mission && (
-        <div className="mt-2 h-1 overflow-hidden rounded-full bg-black/[0.07]" aria-hidden="true">
-          <div className="h-full rounded-full transition-[width] duration-500" style={{ backgroundImage: "linear-gradient(90deg, var(--color-teal), var(--color-brown))", width: `${(count / total) * 100}%` }} />
-        </div>
       )}
       {isAdmin && locks && (
         <Visibility
@@ -384,7 +392,11 @@ export default function LabBlock({ lab, userId, lang, isAdmin, onHintsBack }: { 
                 <p className="text-sm font-semibold text-teal-dark">{t.exercise} {i + 1}</p>
                 <h2 className="mt-0.5 font-display text-xl font-semibold text-ink sm:text-2xl">{ex.title}</h2>
               </div>
-              {ex.art && <StepArt name={ex.art} className="h-11 w-20 sm:h-14 sm:w-[6.25rem]" />}
+              {ex.art && (
+                <span className="flex shrink-0 rounded-xl bg-teal/[0.06] px-2.5 py-2 sm:px-5">
+                  <StepArt name={ex.art} className="h-9 w-16 sm:h-14 sm:w-[6.25rem]" />
+                </span>
+              )}
             </div>
           ) : (
             <h2 className="font-display text-2xl font-semibold text-ink">
@@ -408,15 +420,18 @@ export default function LabBlock({ lab, userId, lang, isAdmin, onHintsBack }: { 
             ))}
           </ul>
           {ex.check && (
-            <div className="mt-4 rounded-2xl bg-teal/[0.07] px-5 py-4 text-[0.97rem] leading-relaxed text-ink/85">
-              <p>
-                <strong className="font-semibold text-ink">{t.check} </strong>
-                <Rich text={ex.check} />
-              </p>
+            <div className="mt-4 rounded-2xl bg-teal/[0.07] px-5 py-4 text-[0.9375rem] leading-relaxed text-ink/85">
+              <div className="flex items-start gap-3">
+                <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-teal/15 text-teal-dark"><Check className="h-3.5 w-3.5" /></span>
+                <p>
+                  <strong className="font-semibold text-ink">{t.check} </strong>
+                  <Rich text={ex.check} />
+                </p>
+              </div>
               {ex.figures && (
-                <dl className="mt-3 flex flex-wrap gap-2">
+                <dl className="mt-3.5 flex flex-wrap gap-2">
                   {ex.figures.map(([value, name]) => (
-                    <div key={name} className="flex grow flex-col-reverse rounded-xl border border-teal/20 bg-white px-3 py-2.5 text-center">
+                    <div key={name} className="flex grow basis-24 flex-col-reverse rounded-xl border border-teal/20 bg-white px-3 py-2.5 text-center">
                       <dt className="text-xs text-muted">{name}</dt>
                       <dd className="font-display text-lg font-semibold text-ink tabular-nums">{value}</dd>
                     </div>

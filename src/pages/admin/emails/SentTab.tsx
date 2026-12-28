@@ -2,12 +2,12 @@ import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { useLanguage } from "../../../i18n";
 import { supabase } from "../../../lib/supabase";
-import { adminLocale } from "../../adminI18n";
-import { EMAIL_T, type SegmentId } from "../../adminEmailsI18n";
-import { IconPencil, IconTrash } from "../AdminIcons";
+import { adminLocale } from "../../../i18n/admin";
+import { EMAIL_T, type SegmentId } from "../../../i18n/adminEmails";
+import { IconCompose, IconPencil, IconTrash } from "../../../components/admin/AdminIcons";
 import Tooltip from "../../../components/Tooltip";
-import Badge, { type BadgeTone } from "../Badge";
-import DataTable, { type Column } from "../DataTable";
+import Badge, { type BadgeTone } from "../../../components/admin/Badge";
+import DataTable, { type Column } from "../../../components/admin/DataTable";
 import Composer, { COMPOSER_DRAFT, type ComposerDraft } from "./Composer";
 import { loadDraft } from "./draft";
 import EmailPreview from "./EmailPreview";
@@ -15,6 +15,8 @@ import { toParagraphs, type EmailCampaign, type EmailsApi } from "./types";
 
 export const btnPrimary = "brand-gradient inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium text-[#ffffff] hover:opacity-90 disabled:opacity-40";
 export const btnGhost = "inline-flex items-center gap-2 rounded-full border border-black/12 px-4 py-2 text-sm font-medium text-ink hover:bg-black/[0.04] disabled:opacity-40";
+/** The bin alone: neutral button, red symbol. */
+export const btnTrash = btnGhost.replace("text-ink", "text-danger-ink");
 export const btnDanger = "inline-flex items-center gap-2 rounded-full border border-red-500/40 px-4 py-2 text-sm font-medium text-danger-ink hover:bg-red-500/10 disabled:opacity-40";
 
 const TONES: Record<EmailCampaign["status"], BadgeTone> = {
@@ -143,9 +145,11 @@ export default function SentTab({ api }: { api: EmailsApi }) {
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-muted">{t.sent.intro}</p>
         <div className="flex flex-wrap items-center gap-2">
-          <button type="button" className={btnPrimary} onClick={() => setComposing(true)} disabled={composing}>
-            <IconPencil /> {t.newEmail}
-          </button>
+          <Tooltip label={t.newEmail} align="end">
+            <button type="button" className={btnPrimary} aria-label={t.newEmail} onClick={() => setComposing(true)} disabled={composing}>
+              <IconCompose />
+            </button>
+          </Tooltip>
           {selecting ? (
             <>
               <button type="button" className={btnGhost} onClick={() => setSelecting(null)}>
@@ -157,7 +161,7 @@ export default function SentTab({ api }: { api: EmailsApi }) {
             </>
           ) : (
             <Tooltip label={t.deleteMode} align="end">
-              <button type="button" className={btnGhost} aria-label={t.deleteMode} onClick={() => setSelecting(new Set())}>
+              <button type="button" className={btnTrash} aria-label={t.deleteMode} onClick={() => setSelecting(new Set())}>
                 <IconTrash />
               </button>
             </Tooltip>

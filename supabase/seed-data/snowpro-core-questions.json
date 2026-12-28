@@ -1242,10 +1242,10 @@
   },
   {
     "source_id": 66,
-    "question_fr": "Vous avez besoin d'une reprise après sinistre automatique avec bascule vers un compte secondaire dans une autre région. Que devez-vous configurer ?",
-    "question_en": "You need automatic disaster recovery with failover to a secondary account in another region. What should you configure?",
-    "explanation_fr": "Un Replication Group avec failover configuré réplique les données vers un compte secondaire et permet une bascule automatique ou manuelle.",
-    "explanation_en": "A Replication Group with failover configured replicates data to a secondary account and enables automatic or manual failover.",
+    "question_fr": "Vous avez besoin d'un plan de reprise après sinistre, avec réplication des données et bascule possible vers un compte secondaire dans une autre région. Que devez-vous configurer ?",
+    "question_en": "You need a disaster recovery plan, with data replication and the ability to fail over to a secondary account in another region. What should you configure?",
+    "explanation_fr": "Un groupe de réplication avec failover (failover group) réplique les objets vers un compte secondaire, avec des rafraîchissements qui peuvent être planifiés. En cas de panne, la bascule se déclenche depuis le compte secondaire avec ALTER FAILOVER GROUP … PRIMARY.",
+    "explanation_en": "A replication group with failover (failover group) replicates objects to a secondary account, with refreshes that can be scheduled. In an outage, failover is triggered from the secondary account with ALTER FAILOVER GROUP … PRIMARY.",
     "is_free": false,
     "type": "choice",
     "options_en": [
@@ -1830,10 +1830,10 @@
   },
   {
     "source_id": 92,
-    "question_fr": "Des capteurs IoT envoient 1000 événements par seconde et vous avez besoin d'une latence d'ingestion inférieure à la seconde. Le chargement de fichiers depuis un stage est trop lent. Que devez-vous utiliser ?",
-    "question_en": "IoT sensors send 1000 events per second and you need sub-second ingestion latency. Loading files from a stage is too slow. What should you use?",
-    "explanation_fr": "Snowpipe Streaming ingère les lignes directement (sans passer par un fichier de stage), offrant une latence très faible, inférieure à la seconde, pour des données à haute fréquence.",
-    "explanation_en": "Snowpipe Streaming ingests rows directly (without staging files first), achieving low, sub-second latency for high-frequency event data.",
+    "question_fr": "Des capteurs IoT envoient 1000 événements par seconde et les données doivent être interrogeables en quelques secondes. Le chargement de fichiers depuis un stage est trop lent. Que devez-vous utiliser ?",
+    "question_en": "IoT sensors send 1000 events per second and the data must be queryable within seconds. Loading files from a stage is too slow. What should you use?",
+    "explanation_fr": "Snowpipe Streaming ingère les lignes directement, sans passer par des fichiers dans un stage. Les données deviennent interrogeables en quelques secondes (à partir de 5 secondes environ), contre une minute ou plus avec Snowpipe basé sur des fichiers.",
+    "explanation_en": "Snowpipe Streaming ingests rows directly, without staging files first. The data becomes queryable within seconds (from about 5 seconds), compared with a minute or more for file-based Snowpipe.",
     "is_free": false,
     "type": "choice",
     "options_en": [

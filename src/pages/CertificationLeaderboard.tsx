@@ -18,7 +18,7 @@ import AuthPanel from "../components/AuthPanel";
 import lampasLogo from "../assets/lampas-badge.webp";
 import Avatar from "../components/Avatar";
 import { accentOf } from "../lib/certAccent";
-import { USER_T } from "../userAreaI18n";
+import { USER_T } from "../i18n/userArea";
 
 
 

@@ -1,13 +1,13 @@
 import { useLanguage } from "../../../i18n";
 import { localize } from "../../../lib/i18nText";
-import { ADMIN_T, adminLocale } from "../../adminI18n";
+import { ADMIN_T, adminLocale } from "../../../i18n/admin";
 import { formatMoney } from "../../../lib/money";
 import { useAdminStats } from "../../../lib/adminData";
-import type { DisplayCurrency } from "../../../lib/useDisplayCurrency";
-import DataTable, { type Column } from "../DataTable";
-import { Card, FunnelChart } from "../charts";
+import type { DisplayCurrency } from "../../../hooks/useDisplayCurrency";
+import DataTable, { type Column } from "../../../components/admin/DataTable";
+import { Card, FunnelChart, Kpi, KpiGrid } from "../../../components/admin/charts";
 import type { SaleRow } from "./SalesTab";
-import { useAdminContext } from "../useAdminContext";
+import { useAdminContext } from "../../../hooks/useAdminContext";
 
 export default function OverviewTab({ currency }: { currency: DisplayCurrency }) {
   const { lang } = useLanguage();
@@ -79,15 +79,15 @@ export default function OverviewTab({ currency }: { currency: DisplayCurrency })
       ? {
           label: a.kpiRevenue,
           value: formatMoney(stats.revenue.eur ?? 0, "eur", locale),
-          hint: otherRevenue ? `+ ${otherRevenue}` : undefined,
+          detail: otherRevenue ? `+ ${otherRevenue}` : undefined,
         }
-      : { label: a.kpiRevenue, value: formatMoney(stats.revenue_usd, "usd", locale), hint: a.st.kpiRevenueHintUsd },
+      : { label: a.kpiRevenue, value: formatMoney(stats.revenue_usd, "usd", locale), detail: a.st.kpiRevenueHintUsd },
     // Euros: an estimate (the real amount minus Gumroad's share). Dollars:
     // Gumroad's own price minus its fee, exactly what lands in the balance.
     {
       label: a.st.kpiNet,
       value: currency === "eur" ? formatMoney(stats.net_eur, "eur", locale) : formatMoney(stats.net_usd, "usd", locale),
-      hint: currency === "eur" ? a.st.kpiNetHint(stats.net_eur_unknown) : a.st.kpiNetHintUsd(stats.net_usd_unknown),
+      detail: currency === "eur" ? a.st.kpiNetHint(stats.net_eur_unknown) : a.st.kpiNetHintUsd(stats.net_usd_unknown),
     },
     { label: a.kpiSales7d, value: stats.sales_7d },
     { label: a.kpiSessions7d, value: stats.exams_7d },
@@ -95,15 +95,11 @@ export default function OverviewTab({ currency }: { currency: DisplayCurrency })
 
   return (
     <>
-      <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-        {kpis.map((k) => (
-          <div key={k.label} className="rounded-2xl border border-black/8 bg-white p-4">
-            <p className="font-display text-2xl font-semibold text-ink">{k.value}</p>
-            <p className="mt-1 text-xs text-muted">{k.label}</p>
-            {k.hint && <p className="mt-0.5 text-[11px] text-muted/80">{k.hint}</p>}
-          </div>
+      <KpiGrid>
+        {kpis.map((k, i) => (
+          <Kpi key={k.label} label={k.label} value={k.value} detail={k.detail} detailAlign={i % 2 ? "end" : "start"} />
         ))}
-      </div>
+      </KpiGrid>
 
       <div className="mt-6">
         <Card title={a.st.funnelAll}>

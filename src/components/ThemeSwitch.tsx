@@ -12,7 +12,6 @@ export default function ThemeSwitch({ lang }: { lang: "fr" | "en" }) {
     <button
       type="button"
       onClick={toggle}
-      title={label}
       aria-label={label}
       className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-teal/25 bg-teal/[0.08] text-teal-dark transition hover:bg-teal/15"
     >

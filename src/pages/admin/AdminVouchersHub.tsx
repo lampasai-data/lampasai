@@ -1,7 +1,7 @@
 import { lazy, Suspense } from "react";
 import { useSearchParams } from "react-router-dom";
 import { PAGES } from "../../lib/pages";
-import { ADMIN_T } from "../adminI18n";
+import { ADMIN_T } from "../../i18n/admin";
 import { useLanguage } from "../../i18n";
 
 const AdminVouchers = lazy(PAGES.AdminVouchers);

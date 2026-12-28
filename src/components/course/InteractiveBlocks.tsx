@@ -14,16 +14,21 @@ const CheckIcon = () => (
 
 export function Goals({ items }: { items: string[] }) {
   return (
-    <div className="rounded-2xl border border-teal/20 bg-teal/[0.05] px-5 py-4">
-      <p className="text-sm font-semibold text-teal-dark">Dans ce chapitre</p>
-      {/* One line, a thin rule between the points; stacked on a phone. */}
-      <ul className="mt-2 flex flex-col divide-y divide-teal/20 md:mt-2.5 md:flex-row md:divide-x md:divide-y-0">
+    <div className="@container rounded-2xl border border-teal/20 bg-teal/[0.05] px-5 py-4">
+      <p className="text-sm font-semibold text-teal-dark">Ce que tu vas apprendre</p>
+      {/* One line, a thin rule between the points: keep them short (about 100
+          characters in all). Stacked where there is no room for that. */}
+      <ol className="mt-2 flex flex-col divide-y divide-teal/20 @min-[780px]:mt-2.5 @min-[780px]:flex-row @min-[780px]:divide-x @min-[780px]:divide-y-0">
         {items.map((item, i) => (
-          <li key={i} className="py-2 text-[0.9375rem] leading-snug text-ink/85 last:pb-0 md:px-4 md:py-0 md:text-sm md:first:pl-0 md:last:pr-0">
-            <Rich text={item} />
+          <li
+            key={i}
+            className="flex items-center gap-2 py-2 text-[0.9375rem] leading-snug text-ink/85 last:pb-0 @min-[780px]:px-3.5 @min-[780px]:py-0 @min-[780px]:text-sm @min-[780px]:whitespace-nowrap @min-[780px]:first:pl-0 @min-[780px]:last:pr-0"
+          >
+            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-teal/15 text-[0.6875rem] font-bold text-teal-dark tabular-nums" aria-hidden="true">{i + 1}</span>
+            <span><Rich text={item} /></span>
           </li>
         ))}
-      </ul>
+      </ol>
     </div>
   );
 }
@@ -132,8 +137,8 @@ export function TryIt({ exercise }: { exercise: TryExercise }) {
       <div className="px-5 py-4">
         <p className="text-[0.9375rem] leading-relaxed text-ink"><Rich text={exercise.task} /></p>
         <form onSubmit={submit} className="mt-3 flex flex-col gap-2 sm:flex-row">
-          <label className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-[#2a2b3d] bg-[#151624] px-4 py-2.5 focus-within:border-teal">
-            <span className="select-none font-mono text-sm text-[#6fc3d1]" aria-hidden="true">{formula ? "fx" : "$"}</span>
+          <label className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-code-line bg-code px-4 py-2.5 focus-within:border-teal">
+            <span className="select-none font-mono text-sm text-code-mark" aria-hidden="true">{formula ? "fx" : "$"}</span>
             <input
               value={value}
               onChange={(e) => {
@@ -146,7 +151,7 @@ export function TryIt({ exercise }: { exercise: TryExercise }) {
               autoComplete="off"
               aria-label={formula ? "Ta formule" : "Ta commande"}
               placeholder={formula ? "Tape ta formule…" : "Tape ta commande…"}
-              className="min-w-0 flex-1 bg-transparent font-mono text-sm text-[#f1f1f7] outline-none placeholder:text-[#6b6e88]"
+              className="min-w-0 flex-1 bg-transparent font-mono text-sm text-code-ink outline-none placeholder:text-code-soft/80"
             />
           </label>
           {!solved && (
