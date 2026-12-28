@@ -133,7 +133,7 @@ it("offers to resume the run after a refresh, answers included", async () => {
 
   await open();
   await click(button(/Reprendre/));
-  expect(screen.getByText("1/2 questions traitées")).toBeTruthy();
+  expect(screen.getByText("1 réponse donnée sur 2")).toBeTruthy();
   expect((button(/Mauvaise/) as HTMLButtonElement).disabled).toBe(true);
 });
 
@@ -154,6 +154,28 @@ it("keeps the time left of a paused exam after a refresh", async () => {
   await tick(3000);
   // Still in the exam: it used to end the moment the countdown was resumed.
   expect(button(/Terminer l'examen/)).toBeTruthy();
+});
+
+it("shows the time spent in an exam only if the countdown was started", async () => {
+  Object.assign(visitor, { user, purchases: ["cert"] });
+  await open();
+  await click(button(/Démarrer l'examen/));
+  await tick(30000);
+  await click(button(/Terminer l'examen/));
+  expect(screen.queryByText("Temps total")).toBeNull();
+
+  await click(button(/Recommencer/));
+  await tick(30000);
+  await click(button(/chrono/i));
+  await tick(5000);
+  // Neither the time before the countdown nor the pause counts (a click
+  // itself takes one second here).
+  await click(button(/pause/i));
+  await tick(20000);
+  await click(button(/Reprendre/));
+  await tick(2000);
+  await click(button(/Terminer l'examen/));
+  expect(screen.getByText("Temps total").previousElementSibling?.textContent).toBe("0:09");
 });
 
 it("starts again with a blank answer when the same question comes first", async () => {
@@ -184,7 +206,7 @@ it("opens the settings on the rubric of the revise link", async () => {
   await click(link);
 
   await click(button(/Démarrer l'examen/));
-  expect(screen.getByText(/0\/1/)).toBeTruthy();
+  expect(screen.getByText("0 réponse donnée sur 1")).toBeTruthy();
   const only = visitor.questions.findIndex((q) => (q as Question).domain === domain) + 1;
   expect(screen.getByText(`Question numéro ${only}`)).toBeTruthy();
 });

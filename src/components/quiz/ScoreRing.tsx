@@ -17,18 +17,18 @@ export default function ScoreRing({
 }) {
   const R = 52;
   const C = 2 * Math.PI * R;
-  const colour = pct >= goal ? "var(--color-green)" : pct >= 40 ? "var(--color-amber)" : "#ef4444";
+  const colour = pct >= goal ? "var(--color-green)" : pct >= 40 ? "var(--color-ochre)" : "#ef4444";
   const a = ((goal / 100) * 360 - 90) * (Math.PI / 180);
   return (
     <svg viewBox="0 0 120 120" className={className} role="img" aria-label={`${pct}%`}>
-      <circle cx="60" cy="60" r={R} fill="none" stroke="rgba(0,0,0,0.07)" strokeWidth="9" />
+      <circle cx="60" cy="60" r={R} fill="none" stroke="rgba(0,0,0,0.07)" strokeWidth="5" />
       <motion.circle
         cx="60"
         cy="60"
         r={R}
         fill="none"
         stroke={colour}
-        strokeWidth="9"
+        strokeWidth="5"
         strokeLinecap="round"
         transform="rotate(-90 60 60)"
         strokeDasharray={C}
@@ -37,10 +37,10 @@ export default function ScoreRing({
         transition={{ duration: 0.9, ease: "easeOut" }}
       />
       <line
-        x1={60 + (R - 9) * Math.cos(a)}
-        y1={60 + (R - 9) * Math.sin(a)}
-        x2={60 + (R + 9) * Math.cos(a)}
-        y2={60 + (R + 9) * Math.sin(a)}
+        x1={60 + (R - 6) * Math.cos(a)}
+        y1={60 + (R - 6) * Math.sin(a)}
+        x2={60 + (R + 6) * Math.cos(a)}
+        y2={60 + (R + 6) * Math.sin(a)}
         stroke="var(--color-ink)"
         strokeWidth="1.5"
       />

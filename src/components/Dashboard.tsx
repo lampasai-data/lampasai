@@ -14,37 +14,17 @@ import {
   type CertificationSummary,
   type PurchasedCertificationAccess,
 } from "../lib/quizData";
-import type { LocalizedText, Question } from "../data/types";
 import { CERT_LOGOS } from "../data/certLogos";
 import { useCheckoutSuccessPoll } from "../hooks/useCheckoutSuccessPoll";
 import { EMPTY_INSIGHTS, loadMyInsights, type MyInsights } from "../lib/insights";
 import { USER_T } from "../i18n/userArea";
+import PdfExportModal, { type PdfRequest } from "./PdfExportModal";
 import PodiumBanner from "./PodiumBanner";
 import Tooltip from "./Tooltip";
 import { claimPodium } from "../lib/podium";
 import { accentOf } from "../lib/certAccent";
 import { CertAnalysis, LockedPreview } from "./ProgressInsights";
-
-function TrophyIcon({ className = "h-4 w-4" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-      <path
-        d="M7 4h10v4a5 5 0 01-10 0V4z"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M7 5H4v1a4 4 0 004 4M17 5h3v1a4 4 0 01-4 4"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path d="M12 13v4M9 20h6M10 17h4v3h-4z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
-    </svg>
-  );
-}
+import { ExamIcon, PodiumIcon } from "./quiz/icons";
 
 // Last purchases read for a person during this visit, keyed by
 // "userId:purchasesVersion" (see the access effect below).
@@ -75,11 +55,7 @@ export default function Dashboard({ certs }: { certs: CertificationSummary[] }) 
   // Congratulation shown once when the person reaches the podium of a
   // certification this month (see the effect below).
   const [podium, setPodium] = useState<{ certId: string; rank: number }[]>([]);
-  const [pdfModal, setPdfModal] = useState<{
-    certName: LocalizedText;
-    questions: Question[];
-    count: number;
-  } | null>(null);
+  const [pdfRequest, setPdfRequest] = useState<PdfRequest | null>(null);
   const [searchParams, setSearchParams] = useSearchParams();
   // Months granted by the purchase that just completed, computed from the
   // actual expires_at rather than assumed - a voucher grants 1 month, a real
@@ -208,20 +184,9 @@ export default function Dashboard({ certs }: { certs: CertificationSummary[] }) 
     setDownloadingSlug(cert.slug);
     const data = await loadQuestions(cert.slug);
     if (data) {
-      setPdfModal({ certName: data.name, questions: data.questions, count: data.questions.length });
+      setPdfRequest({ slug: cert.slug, certName: localize(data.name, lang), questions: data.questions });
     }
     setDownloadingSlug(null);
-  }
-
-  async function confirmDownloadPdf() {
-    if (!pdfModal) return;
-    const { exportCertificationPdf } = await import("../lib/pdfExport");
-    exportCertificationPdf(
-      localize(pdfModal.certName, lang),
-      pdfModal.questions.slice(0, pdfModal.count),
-      lang
-    );
-    setPdfModal(null);
   }
 
   return (
@@ -369,15 +334,17 @@ export default function Dashboard({ certs }: { certs: CertificationSummary[] }) 
               className="flex h-full flex-col overflow-hidden rounded-3xl border border-black/8 bg-white shadow-sm transition hover:shadow-md"
             >
               <div
-                className="px-7 pt-5 pb-4"
+                className={`@container relative z-10 px-6 py-4 ${unlocked ? "transition hover:brightness-[0.98]" : ""}`}
                 style={{
                   background: `linear-gradient(120deg, ${accentOf(cert.slug)}1a 0%, ${accentOf(cert.slug)}08 55%, transparent 100%)`,
                 }}
               >
-              <div className="flex items-center gap-4">
-                <div className="relative flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-white shadow-sm">
+              {/* Logo, name and buttons on one line. In a narrow card the buttons
+                  share the line of the last session, so the name is not cut. */}
+              <div className="grid grid-cols-[auto_1fr_auto] items-center gap-x-4 gap-y-2.5 @md:gap-y-0">
+                <div className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white shadow-sm @md:row-span-2">
                   {medal !== undefined && (
-                    <span className="absolute -right-1.5 -top-1.5 text-2xl leading-none drop-shadow-sm">
+                    <span className="absolute -right-1.5 -top-1.5 z-20 text-2xl leading-none drop-shadow-sm">
                       <Tooltip label={t.formations.dashboardMedal(medal)} align="start">
                         <span>{medal === 1 ? "🥇" : medal === 2 ? "🥈" : "🥉"}</span>
                       </Tooltip>
@@ -389,16 +356,15 @@ export default function Dashboard({ certs }: { certs: CertificationSummary[] }) 
                       alt=""
                       className={
                         cert.slug === "power-bi"
-                          ? "h-14 w-14 object-contain"
-                          : "h-11 w-11 object-contain"
+                          ? "h-10 w-10 object-contain"
+                          : "h-8 w-8 object-contain"
                       }
                     />
                   ) : (
                     <span className="brand-gradient h-2.5 w-2.5 rounded-full" />
                   )}
                 </div>
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <div className="col-span-2 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 @md:col-span-1 @md:self-end">
                     <h3 className="min-w-0 font-display text-lg font-medium text-ink">
                       {localize(cert.name, lang)}
                     </h3>
@@ -413,7 +379,7 @@ export default function Dashboard({ certs }: { certs: CertificationSummary[] }) 
                       </span>
                     )}
                   </div>
-                  <p className="mt-1 text-sm leading-relaxed text-muted">
+                  <p className="col-span-2 row-start-2 text-[13px] text-muted @md:col-span-1 @md:col-start-2 @md:self-start">
                     {stats && stats.answered > 0
                       ? t.formations.dashboardProgress(
                           Math.round((stats.correct / stats.answered) * 100),
@@ -422,24 +388,28 @@ export default function Dashboard({ certs }: { certs: CertificationSummary[] }) 
                         )
                       : t.formations.dashboardNotStarted}
                   </p>
-                </div>
-              </div>
-                {/* On its own row, so the name above is never cut. */}
+                {/* The whole header starts the exam, like its first button. */}
                 {unlocked && (
-                  <div className="mt-4 flex items-center gap-2">
-                    <Link
-                      to={`/formations/${cert.slug}?mode=exam`}
-                      className="brand-gradient flex h-9 flex-1 items-center justify-center rounded-full px-4 text-sm font-semibold text-white transition hover:opacity-90"
-                    >
-                      {t.formations.dashboardContinue}
-                    </Link>
+                  <Link to={`/formations/${cert.slug}?mode=exam`} tabIndex={-1} aria-hidden="true" className="absolute inset-0 z-10" />
+                )}
+                {unlocked && (
+                  <div className="relative z-20 col-start-3 row-start-2 flex items-center gap-2 @md:row-span-2 @md:row-start-1">
+                    <Tooltip label={t.quiz.startExam} align="end">
+                      <Link
+                        to={`/formations/${cert.slug}?mode=exam`}
+                        aria-label={t.quiz.startExam}
+                        className="brand-gradient flex h-9 w-9 items-center justify-center rounded-full text-white shadow-sm transition hover:opacity-90"
+                      >
+                        <ExamIcon className="h-[19px] w-[19px]" />
+                      </Link>
+                    </Tooltip>
                     <Tooltip label={t.quiz.viewLeaderboard} align="end">
                       <Link
                         to={`/formations/${cert.slug}/classement`}
                         aria-label={t.quiz.viewLeaderboard}
                         className="flex h-9 w-9 items-center justify-center rounded-full border border-black/10 bg-white text-green shadow-sm transition hover:border-green/50 hover:bg-green/5"
                       >
-                        <TrophyIcon className="h-[18px] w-[18px]" />
+                        <PodiumIcon className="h-[18px] w-[18px]" />
                       </Link>
                     </Tooltip>
                     {canDownloadPdf && (
@@ -463,8 +433,9 @@ export default function Dashboard({ certs }: { certs: CertificationSummary[] }) 
                   </div>
                 )}
               </div>
+              </div>
 
-              <div className="flex flex-1 flex-col px-7 pt-4 pb-5">
+              <div className="flex flex-1 flex-col px-6 pt-3 pb-3">
               {unlocked ? (
                 <CertAnalysis cert={cert} data={insights.bySlug[cert.slug] ?? { domains: [], exams: [] }} />
               ) : (
@@ -482,7 +453,7 @@ export default function Dashboard({ certs }: { certs: CertificationSummary[] }) 
                   message ended up taller below its buttons than one without,
                   which pushed its button row up and broke the alignment
                   between cards that all sit in the same grid row. */}
-              <div className="mt-auto flex min-h-6 items-center justify-center pt-3">
+              <div className="mt-auto flex min-h-6 items-center justify-center pt-2">
                 {!isPro && expiresAt && (
                   <div className="flex items-center gap-2 text-xs text-muted">
                     <span>
@@ -535,82 +506,9 @@ export default function Dashboard({ certs }: { certs: CertificationSummary[] }) 
       </div>
       )}
 
-      <AnimatePresence>
-        {pdfModal && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 px-6"
-            onClick={() => setPdfModal(null)}
-          >
-            <motion.div
-              initial={{ opacity: 0, y: 12, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 12, scale: 0.98 }}
-              transition={{ duration: 0.2 }}
-              onClick={(e) => e.stopPropagation()}
-              className="max-h-[90vh] w-full max-w-sm overflow-y-auto rounded-2xl border border-black/8 bg-white p-6 shadow-xl"
-            >
-              <h3 className="font-display text-base font-semibold text-ink">
-                {t.formations.pdfCountPrompt}
-              </h3>
-
-              {(() => {
-                const total = pdfModal.questions.length;
-                const stepValues = Array.from(
-                  { length: Math.ceil(total / 20) },
-                  (_, i) => Math.min((i + 1) * 20, total)
-                );
-                const sliderIndex = Math.max(
-                  0,
-                  stepValues.findIndex((v) => v === pdfModal.count)
-                );
-                return (
-                  <div className="mt-5">
-                    <div className="mb-2 flex items-center justify-between">
-                      <span className="text-xs font-medium text-muted">
-                        {t.quiz.questionCountLabel}
-                      </span>
-                      <span className="text-sm font-semibold text-ink">{pdfModal.count}</span>
-                    </div>
-                    <input
-                      type="range"
-                      min={0}
-                      max={Math.max(stepValues.length - 1, 0)}
-                      step={1}
-                      value={sliderIndex}
-                      onChange={(e) =>
-                        setPdfModal((prev) =>
-                          prev ? { ...prev, count: stepValues[Number(e.target.value)] } : prev
-                        )
-                      }
-                      className="w-full accent-teal"
-                    />
-                  </div>
-                );
-              })()}
-
-              <div className="mt-6 flex justify-end gap-3">
-                <button
-                  type="button"
-                  onClick={() => setPdfModal(null)}
-                  className="rounded-full border border-black/10 px-4 py-2 text-sm font-medium text-ink transition hover:border-black/20"
-                >
-                  {t.formations.pdfCountCancel}
-                </button>
-                <button
-                  type="button"
-                  onClick={confirmDownloadPdf}
-                  className="brand-gradient rounded-full px-4 py-2 text-sm font-medium text-white transition hover:opacity-90"
-                >
-                  {t.formations.pdfCountConfirm}
-                </button>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {pdfRequest && (
+        <PdfExportModal request={pdfRequest} personName={profile?.first_name ?? null} onClose={() => setPdfRequest(null)} />
+      )}
     </>
   );
 }

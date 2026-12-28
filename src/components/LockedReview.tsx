@@ -27,9 +27,7 @@ export default function LockedReview({
         {rows.map((correct, i) => (
           <div
             key={i}
-            className={`overflow-hidden rounded-2xl border border-l-4 border-black/8 bg-white ${
-              correct ? "border-l-green" : "border-l-red-400"
-            }`}
+            className="overflow-hidden rounded-2xl border border-black/8 bg-white"
           >
             <div className="flex items-center gap-3 px-4 py-3.5">
               <span

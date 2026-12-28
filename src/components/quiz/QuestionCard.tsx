@@ -6,11 +6,12 @@ import { localize } from "../../lib/i18nText";
 import { needsValidateButton } from "../../lib/quizRun";
 import ChoiceAnswer from "./ChoiceAnswer";
 import HotspotAnswer from "./HotspotAnswer";
+import { CheckCircleIcon } from "./icons";
 import MatchAnswer from "./MatchAnswer";
 import OrderAnswer from "./OrderAnswer";
 import QuestionText from "./QuestionText";
 
-function AnswerHint({ icon, children }: { icon: string; children: ReactNode }) {
+function AnswerHint({ icon, children }: { icon: ReactNode; children: ReactNode }) {
   return (
     <div className="mt-3 inline-flex items-center gap-2 rounded-full border border-teal/25 bg-teal/[0.08] px-3.5 py-1.5 text-xs font-semibold tracking-wide text-teal-dark">
       <span className="text-sm">{icon}</span>
@@ -60,7 +61,9 @@ export default function QuestionCard({ run }: { run: ActiveQuizRun }) {
     <>
       <div className="flex items-center justify-between gap-3">
         <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
-          <p className="text-base font-semibold tracking-wide text-teal-dark">{t.quiz.questionOf(pos + 1, runSize)}</p>
+          <p className="brand-gradient gradient-fill rounded-full px-3.5 py-1 text-sm font-semibold tracking-wide text-white tabular-nums">
+            {t.quiz.questionOf(pos + 1, runSize)}
+          </p>
           {/* Neutral grey rather than the teal of the type hints just
               below: this labels where the question comes from, it is not
               an instruction about how to answer it. Training always shows
@@ -98,7 +101,7 @@ export default function QuestionCard({ run }: { run: ActiveQuizRun }) {
         </p>
       )}
       {isMulti && (
-        <AnswerHint icon="☑">
+        <AnswerHint icon={<CheckCircleIcon />}>
           {t.quiz.selectAnswers} {question.correctIndexes?.length ?? 0}
         </AnswerHint>
       )}

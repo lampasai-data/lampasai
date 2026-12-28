@@ -1,5 +1,7 @@
 import { Reorder } from "motion/react";
+import { useEffect } from "react";
 import type { Question } from "../../data/types";
+import { setGrabbing } from "../../hooks/useMouseDrag";
 import { useLanguage } from "../../i18n";
 import { localize } from "../../lib/i18nText";
 import { looksLikeCode } from "../../lib/quizText";
@@ -18,6 +20,7 @@ export default function OrderAnswer({
   onReorder: (arrangement: number[]) => void;
 }) {
   const { lang } = useLanguage();
+  useEffect(() => () => setGrabbing(false), []);
 
   return (
     <Reorder.Group axis="y" values={arrangement} onReorder={onReorder} className="mt-6 flex flex-col gap-3">
@@ -31,13 +34,15 @@ export default function OrderAnswer({
             key={optIdx}
             value={optIdx}
             drag={!submitted}
+            onDragStart={() => setGrabbing(true)}
+            onDragEnd={() => setGrabbing(false)}
             whileDrag={{ scale: 1.02, boxShadow: "0 8px 24px rgba(0,0,0,0.12)" }}
-            className={`flex items-center gap-3 rounded-xl border px-4 py-3 text-sm transition ${
+            className={`flex items-center gap-3 rounded-xl border px-4 py-3 text-sm select-none transition-colors ${
               submitted
                 ? isCorrectPos
                   ? "border-green/40 bg-green/10 text-green"
                   : "border-red-400/50 bg-red-50 text-red-600"
-                : "cursor-grab border-black/10 bg-white text-ink/80 active:cursor-grabbing"
+                : "cursor-grab border-black/10 bg-white text-ink/80"
             }`}
           >
             <span

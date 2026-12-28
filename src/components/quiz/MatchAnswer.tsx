@@ -1,5 +1,7 @@
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import type { Question } from "../../data/types";
+import { useMouseDrag } from "../../hooks/useMouseDrag";
 import { useLanguage } from "../../i18n";
 import { localize } from "../../lib/i18nText";
 import { CircledText } from "./QuestionText";
@@ -18,45 +20,46 @@ export default function MatchAnswer({
   onAssign: (targetIndex: number, poolIndex: number | null) => void;
 }) {
   const { lang, t } = useLanguage();
-  const [dragPool, setDragPool] = useState<number | null>(null);
+  // Item picked with a click, waiting for its target.
+  const [pickedItem, setPickedItem] = useState<number | null>(null);
+  const { drag, press, endedDrag } = useMouseDrag((item, target) => {
+    onAssign(target, item);
+    setPickedItem(null);
+  });
+  const pool = question.pool ?? [];
 
   return (
     <div className="mt-6 space-y-6">
       <div className="flex flex-wrap gap-2">
-        {(question.pool ?? []).map((item, pi) => {
+        {pool.map((item, pi) => {
           // Already assigned to a target - drop it from the pool so
           // it can't be dragged onto a second target, and so the
           // pool only ever shows what's still up for grabs.
           if (assignment.includes(pi)) return null;
           return (
-            // A plain <div> rather than a <button> - native drag-and-drop on
-            // form controls (<button>/<input>) renders a blank/transparent
-            // drag ghost in several browsers, since the OS-native widget
-            // chrome interferes with the snapshot the browser captures for
-            // the cursor to carry.
             <div
               key={localize(item, lang)}
               role="button"
               tabIndex={submitted ? -1 : 0}
-              draggable={!submitted}
-              onDragStart={() => setDragPool(pi)}
-              onDragEnd={() => setDragPool(null)}
+              onPointerDown={(e) => {
+                if (!submitted) press(pi, e);
+              }}
               onClick={() => {
-                if (submitted) return;
-                setDragPool((cur) => (cur === pi ? null : pi));
+                if (submitted || endedDrag()) return;
+                setPickedItem((cur) => (cur === pi ? null : pi));
               }}
               onKeyDown={(e) => {
                 if (submitted) return;
                 if (e.key === "Enter" || e.key === " ") {
                   e.preventDefault();
-                  setDragPool((cur) => (cur === pi ? null : pi));
+                  setPickedItem((cur) => (cur === pi ? null : pi));
                 }
               }}
               className={`select-none rounded-lg border px-3 py-2 text-sm font-medium transition ${
-                dragPool === pi
+                pickedItem === pi || drag?.item === pi
                   ? "border-teal bg-teal/10 text-ink"
                   : "border-black/10 bg-white text-ink/80 hover:border-teal/30"
-              } ${submitted ? "opacity-60" : "cursor-grab active:cursor-grabbing"}`}
+              } ${submitted ? "opacity-60" : drag?.item === pi ? "opacity-40" : "cursor-grab"}`}
             >
               <CircledText text={localize(item, lang)} />
             </div>
@@ -71,19 +74,12 @@ export default function MatchAnswer({
           return (
             <div
               key={localize(target.label, lang)}
-              onDragOver={(e) => {
-                if (!submitted) e.preventDefault();
-              }}
-              onDrop={() => {
-                if (submitted || dragPool === null) return;
-                onAssign(ti, dragPool);
-                setDragPool(null);
-              }}
+              data-drop={submitted ? undefined : ti}
               onClick={() => {
                 if (submitted) return;
-                if (dragPool !== null) {
-                  onAssign(ti, dragPool);
-                  setDragPool(null);
+                if (pickedItem !== null) {
+                  onAssign(ti, pickedItem);
+                  setPickedItem(null);
                 } else if (assigned !== null) {
                   onAssign(ti, null);
                 }
@@ -93,9 +89,13 @@ export default function MatchAnswer({
                   ? isRight
                     ? "border-green/40 bg-green/10"
                     : "border-red-400/50 bg-red-50"
-                  : dragPool !== null
-                    ? "cursor-pointer border-dashed border-teal/50 bg-teal/[0.04]"
-                    : "border-black/10 bg-white"
+                  : drag?.over === ti
+                    ? "border-teal bg-teal/10"
+                    : pickedItem !== null || drag
+                      ? "cursor-pointer border-dashed border-teal/50 bg-teal/[0.04]"
+                      : assigned !== null
+                        ? "cursor-pointer border-black/10 bg-white"
+                        : "border-black/10 bg-white"
               }`}
             >
               <span className="text-sm font-medium text-ink/70 sm:w-1/3">
@@ -110,7 +110,7 @@ export default function MatchAnswer({
                     : "border-dashed border-black/15 bg-black/[0.02] text-muted"
                 }`}
               >
-                <span>{assigned !== null ? localize((question.pool ?? [])[assigned], lang) : t.quiz.dropHere}</span>
+                <span>{assigned !== null ? localize(pool[assigned], lang) : t.quiz.dropHere}</span>
                 {assigned !== null && !submitted && (
                   <button
                     type="button"
@@ -128,13 +128,25 @@ export default function MatchAnswer({
               </span>
               {isWrong && (
                 <span className="text-xs font-medium text-green sm:w-1/4">
-                  ✓ {localize((question.pool ?? [])[target.correctPoolIndex], lang)}
+                  ✓ {localize(pool[target.correctPoolIndex], lang)}
                 </span>
               )}
             </div>
           );
         })}
       </div>
+      {/* In <body>: the question card is animated, which would offset it. */}
+      {drag &&
+        createPortal(
+          <div
+            aria-hidden="true"
+            style={{ left: drag.x, top: drag.y, width: drag.width }}
+            className="pointer-events-none fixed z-50 rounded-lg border border-teal bg-white px-3 py-2 text-sm font-medium text-ink shadow-lg"
+          >
+            <CircledText text={localize(pool[drag.item], lang)} />
+          </div>,
+          document.body,
+        )}
     </div>
   );
 }

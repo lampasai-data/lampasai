@@ -28,10 +28,10 @@ export default function RunHeader({ run, mode }: { run: QuizRun; mode: QuizMode 
           {mode === "exam" && clock.endsAt ? (
             <>
               <span
-                className={`inline-block min-w-[4rem] rounded-full border px-2.5 py-1.5 text-center text-xs font-medium tabular-nums shadow-sm ${
+                className={`inline-block min-w-[4rem] rounded-full px-2.5 py-1.5 text-center text-xs font-semibold tabular-nums ${
                   clock.remaining <= 60
-                    ? "border-red-300 bg-red-50 text-red-600"
-                    : "border-black/10 bg-white text-muted"
+                    ? "bg-red-600 text-white"
+                    : "brand-gradient gradient-fill text-white"
                 }`}
                 title={t.quiz.examTimeLeft}
               >
@@ -66,7 +66,7 @@ export default function RunHeader({ run, mode }: { run: QuizRun; mode: QuizMode 
             </button>
           ) : (
             isPro && (
-              <span className="inline-block min-w-[4rem] rounded-full border border-black/10 bg-white px-2.5 py-1.5 text-center text-xs tabular-nums text-muted shadow-sm">
+              <span className="inline-block min-w-[4rem] brand-gradient gradient-fill rounded-full px-2.5 py-1.5 text-center text-xs font-semibold tabular-nums text-white">
                 {formatTime(clock.elapsed)}
               </span>
             )
@@ -80,7 +80,7 @@ export default function RunHeader({ run, mode }: { run: QuizRun; mode: QuizMode 
               {t.quiz.endExam}
             </button>
           )}
-          <div className="brand-gradient flex items-center gap-1.5 rounded-full px-3 py-1.5 text-white">
+          <div className="brand-gradient gradient-fill flex items-center gap-1.5 rounded-full px-3 py-1.5 text-white">
             <span className="font-display text-sm font-semibold leading-none">{points}</span>
             <span className="text-[11px] font-medium uppercase tracking-wide opacity-90">
               {points === 0 ? t.quiz.score.replace(/s$/, "") : t.quiz.score}
@@ -91,7 +91,7 @@ export default function RunHeader({ run, mode }: { run: QuizRun; mode: QuizMode 
 
       <div className="mx-auto mt-3 flex w-full max-w-3xl flex-wrap items-center justify-between gap-2 text-xs font-medium text-muted">
         <span>
-          {answeredCount}/{runSize} {t.quiz.answeredLabel}
+          {t.quiz.answeredCount(answeredCount, runSize)}
         </span>
         {remainingFlagged > 0 && (
           <button
@@ -104,9 +104,9 @@ export default function RunHeader({ run, mode }: { run: QuizRun; mode: QuizMode 
         )}
       </div>
 
-      <div className="mx-auto mt-1.5 h-1 w-full max-w-3xl overflow-hidden rounded-full bg-black/[0.06]">
+      <div className="mx-auto mt-1.5 h-0.5 w-full max-w-3xl overflow-hidden rounded-full bg-black/[0.06]">
         <motion.div
-          className="brand-gradient h-full rounded-full"
+          className="brand-gradient gradient-fill h-full rounded-full"
           animate={{ width: `${runSize > 0 ? (answeredCount / runSize) * 100 : 0}%` }}
           transition={{ type: "spring", stiffness: 120, damping: 20 }}
         />

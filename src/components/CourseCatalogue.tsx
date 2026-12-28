@@ -77,7 +77,7 @@ function ProgressRing({ percent, label }: { percent: number; label: string }) {
   const done = percent === 100;
   return (
     <span role="img" aria-label={label} title={label} className="relative -my-2 flex h-[3.25rem] w-[3.25rem] shrink-0 -translate-y-1.5 items-center justify-center">
-      <svg viewBox="0 0 52 52" className="absolute inset-0 h-full w-full -rotate-90" fill="none" strokeWidth="5" aria-hidden="true">
+      <svg viewBox="0 0 52 52" className="absolute inset-0 h-full w-full -rotate-90" fill="none" strokeWidth="3" aria-hidden="true">
         <defs>
           <linearGradient id={id} x1="1" y1="0" x2="0" y2="1">
             <stop offset="0" stopColor={done ? "#3cc795" : "#5fa9b8"} />

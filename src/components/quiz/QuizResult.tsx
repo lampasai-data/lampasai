@@ -2,9 +2,10 @@ import { useState } from "react";
 import type { QuizRun } from "../../hooks/useQuizRun";
 import { useLanguage } from "../../i18n";
 import { GOAL_RATIO } from "../../lib/goals";
+import { CERT_LOGOS } from "../../data/certLogos";
 import { localize } from "../../lib/i18nText";
 import { certificationsPath } from "../../lib/localePath";
-import type { QuizMode } from "../../lib/quizRun";
+import { domainScores, type QuizMode } from "../../lib/quizRun";
 import AuthPanel from "../AuthPanel";
 import BackLink from "../BackLink";
 import LockedReview from "../LockedReview";
@@ -25,6 +26,7 @@ export default function QuizResult({ run, mode }: { run: QuizRun; mode: QuizMode
     results,
     runSize,
     score,
+    points,
     flagged,
     answerLog,
     podiumRank,
@@ -40,7 +42,7 @@ export default function QuizResult({ run, mode }: { run: QuizRun; mode: QuizMode
   const showLockedReview = !isPro && mode !== "exam" && Object.keys(results).length > 0;
 
   return (
-    <section className={`mx-auto px-6 py-10 text-center ${showLockedReview ? "max-w-5xl" : "max-w-2xl"}`}>
+    <section className={`quiz-cursors mx-auto px-6 py-10 text-center ${showLockedReview ? "max-w-5xl" : "max-w-2xl"}`}>
       {/* Back link lifted out of the card and flush with its left edge: sitting
           inside the p-10 padding it was inset twice over, and it cost the card
           a full row of height for a control that isn't part of the result. */}
@@ -74,6 +76,12 @@ export default function QuizResult({ run, mode }: { run: QuizRun; mode: QuizMode
       {shareOpen && (
         <ShareResultModal
           certName={localize(cert.name, lang)}
+          certLogo={CERT_LOGOS[slug] ?? null}
+          points={points}
+          domains={domainScores(slug, cert.questions, results)
+            .reverse()
+            .slice(0, 3)
+            .map((row) => ({ label: localize(row.label, lang), pct: row.pct }))}
           score={score}
           total={runSize}
           goal={Math.round(GOAL_RATIO * 100)}

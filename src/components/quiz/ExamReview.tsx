@@ -5,6 +5,7 @@ import { localize } from "../../lib/i18nText";
 import type { AnswerLog } from "../../lib/quizRun";
 import AnswerSummary from "./AnswerSummary";
 import QuestionText from "./QuestionText";
+import { FlagIcon } from "./icons";
 
 const REVIEW_PAGE_SIZE = 5;
 
@@ -74,7 +75,7 @@ export default function ExamReview({
           {reviewErrorsOnly ? t.quiz.reviewAll : t.quiz.reviewErrorsOnly}
         </button>
       </div>
-      <div className="space-y-2">
+      <div className="space-y-1.5">
         {pagedReviewIds.map((qi) => {
           const q = questions[qi];
           const correct = results[qi];
@@ -82,9 +83,7 @@ export default function ExamReview({
           return (
             <div
               key={qi}
-              className={`overflow-hidden rounded-2xl border border-l-4 border-black/8 bg-white shadow-sm transition hover:shadow-md ${
-                correct ? "border-l-green" : "border-l-red-400"
-              }`}
+              className="overflow-hidden rounded-xl border border-black/8 bg-white shadow-sm transition hover:shadow-md"
             >
               <button
                 type="button"
@@ -96,7 +95,7 @@ export default function ExamReview({
                     return next;
                   })
                 }
-                className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left text-sm"
+                className="flex w-full items-center justify-between gap-3 px-4 py-2 text-left text-sm"
               >
                 <span className="flex min-w-0 items-center gap-3">
                   <span
@@ -114,7 +113,7 @@ export default function ExamReview({
                       />
                     </svg>
                   </span>
-                  {flagged.has(qi) && <span className="shrink-0">🚩</span>}
+                  {flagged.has(qi) && <FlagIcon className="h-4 w-4 shrink-0 text-amber" />}
                   <span className="truncate font-medium text-ink">{localize(q.question, lang)}</span>
                 </span>
                 <svg

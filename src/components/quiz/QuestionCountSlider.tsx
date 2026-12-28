@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { useLanguage } from "../../i18n";
 import { countSteps } from "../../lib/quizRun";
 
@@ -39,7 +40,9 @@ export default function QuestionCountSlider({
           const v = stepValues[Number(e.target.value)];
           onChange(v >= poolCount ? null : v);
         }}
-        className="mt-3 h-2 w-full cursor-pointer accent-teal"
+        aria-label={t.quiz.questionCountLabel}
+        className="thin-range mt-3 w-full cursor-pointer"
+        style={{ "--filled": `${(sliderIndex / (stepValues.length - 1)) * 100}%` } as CSSProperties}
       />
       <div className="mt-1 flex justify-between text-[11px] text-muted tabular-nums">
         <span>{stepValues[0]}</span>

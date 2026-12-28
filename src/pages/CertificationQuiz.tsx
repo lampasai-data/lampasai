@@ -28,7 +28,7 @@ export default function CertificationQuiz() {
   if (run.finished || !question) return <QuizResult run={run} mode={mode} />;
 
   return (
-    <section className="mx-auto max-w-4xl px-6 pt-4 pb-24">
+    <section className="quiz-cursors mx-auto max-w-4xl px-6 pt-4 pb-24">
       <BackLink to={certificationsPath(lang)} label={run.backLabel} />
       <RunHeader run={run} mode={mode} />
       <AnimatePresence mode="wait">

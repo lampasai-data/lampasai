@@ -4,6 +4,7 @@ import { localize } from "../../lib/i18nText";
 import type { AnswerLog } from "../../lib/quizRun";
 import { looksLikeCode } from "../../lib/quizText";
 import { CircledText } from "./QuestionText";
+import { CheckCircleIcon } from "./icons";
 
 const rowClass = (isRight: boolean) =>
   `rounded-lg border px-3 py-2 ${
@@ -27,7 +28,8 @@ export default function AnswerSummary({ question: q, log }: { question: Question
               {userOptIdx !== undefined ? localize((q.options ?? [])[userOptIdx], lang) : "-"}
               {!isRight && (
                 <span className="mt-1 block text-xs font-medium text-green">
-                  ✓ {localize((q.options ?? [])[correctOptIdx], lang)}
+                  <CheckCircleIcon className="mr-1.5 inline h-3.5 w-3.5 align-[-2px]" />
+                  {localize((q.options ?? [])[correctOptIdx], lang)}
                 </span>
               )}
             </div>
@@ -52,7 +54,8 @@ export default function AnswerSummary({ question: q, log }: { question: Question
               {assigned !== null ? localize((q.pool ?? [])[assigned], lang) : t.quiz.dropHere}
               {!isRight && (
                 <span className="mt-1 block text-xs font-medium text-green">
-                  ✓ {localize((q.pool ?? [])[target.correctPoolIndex], lang)}
+                  <CheckCircleIcon className="mr-1.5 inline h-3.5 w-3.5 align-[-2px]" />
+                  {localize((q.pool ?? [])[target.correctPoolIndex], lang)}
                 </span>
               )}
             </div>
@@ -78,7 +81,8 @@ export default function AnswerSummary({ question: q, log }: { question: Question
               <CircledText text={filled} />
               {!isRight && (
                 <span className="mt-1 block text-xs font-medium text-green">
-                  ✓ {localize(blank.options[blank.correctIndex], lang)}
+                  <CheckCircleIcon className="mr-1.5 inline h-3.5 w-3.5 align-[-2px]" />
+                  {localize(blank.options[blank.correctIndex], lang)}
                 </span>
               )}
             </div>

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import PdfExportModal, { type PdfRequest } from "../components/PdfExportModal";
 import { Link, useSearchParams } from "react-router-dom";
 import { AnimatePresence, motion } from "motion/react";
 import {
@@ -56,6 +57,7 @@ export default function Formations() {
   function setTab(next: Tab) {
     setParams(next === "certifications" ? { onglet: "certifications" } : next === "custom" ? { onglet: "sur-mesure" } : next === "pricing" ? { onglet: "tarifs" } : { onglet: "formations" }, { replace: true });
   }
+  const [pdfRequest, setPdfRequest] = useState<PdfRequest | null>(null);
   const [downloadingSlug, setDownloadingSlug] = useState<string | null>(null);
   const [pricingSlug, setPricingSlug] = useState<string>("power-bi");
   const [leaderboardPreviews, setLeaderboardPreviews] = useState<
@@ -93,13 +95,8 @@ export default function Formations() {
 
   async function handleDownloadPdf(cert: CertificationSummary) {
     setDownloadingSlug(cert.slug);
-    const [data, { exportCertificationPdf }] = await Promise.all([
-      loadQuestions(cert.slug),
-      import("../lib/pdfExport"),
-    ]);
-    if (data) {
-      exportCertificationPdf(localize(data.name, lang), data.questions, lang);
-    }
+    const data = await loadQuestions(cert.slug);
+    if (data) setPdfRequest({ slug: cert.slug, certName: localize(data.name, lang), questions: data.questions });
     setDownloadingSlug(null);
   }
 
@@ -490,6 +487,9 @@ export default function Formations() {
           </motion.div>
         ) : null}
       </AnimatePresence>
+      {pdfRequest && (
+        <PdfExportModal request={pdfRequest} personName={profile?.first_name ?? null} onClose={() => setPdfRequest(null)} />
+      )}
     </section>
   );
 }

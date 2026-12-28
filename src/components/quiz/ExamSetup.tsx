@@ -10,6 +10,7 @@ import { localize } from "../../lib/i18nText";
 import { certificationsPath } from "../../lib/localePath";
 import BackLink from "../BackLink";
 import DomainPicker from "./DomainPicker";
+import { ExamIcon } from "./icons";
 import QuestionCountSlider from "./QuestionCountSlider";
 import QuestionText from "./QuestionText";
 
@@ -23,7 +24,7 @@ export default function ExamSetup({ run }: { run: QuizRun }) {
 
   return (
     <>
-      <section className="mx-auto max-w-3xl px-6 pt-10 pb-24">
+      <section className="quiz-cursors mx-auto max-w-3xl px-6 pt-10 pb-24">
         <BackLink to={certificationsPath(lang)} label={backLabel} />
         <div className="mt-6 flex items-center gap-3">
           <img src={CERT_LOGOS[slug] ?? lampasLogo} alt="" className="h-9 w-9 object-contain" />
@@ -49,7 +50,7 @@ export default function ExamSetup({ run }: { run: QuizRun }) {
       </section>
 
       <div
-        className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 px-4 backdrop-blur-sm"
+        className="quiz-cursors fixed inset-0 z-50 flex items-center justify-center bg-ink/40 px-4 backdrop-blur-sm"
         onClick={() => navigate(certificationsPath(lang))}
       >
         <div
@@ -100,7 +101,7 @@ export default function ExamSetup({ run }: { run: QuizRun }) {
                 <p className="truncate text-sm font-medium text-ink/65">{localize(cert.name, lang)}</p>
               </div>
             </div>
-            <p className="mt-3 text-sm leading-relaxed text-muted">{t.quiz.modeExamDescShort}</p>
+            <p className="mt-3 text-[13px] leading-relaxed text-muted">{t.quiz.modeExamDescShort}</p>
           </div>
 
           <div className="px-6 pb-2">
@@ -117,8 +118,8 @@ export default function ExamSetup({ run }: { run: QuizRun }) {
             />
           </div>
 
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-b-3xl border-t border-black/8 bg-black/[0.02] px-6 py-4">
-            <p className="text-sm font-semibold text-ink">
+          <div className="mt-4 flex items-center justify-between gap-3 rounded-b-3xl border-t border-black/8 bg-black/[0.02] px-6 py-3">
+            <p className="min-w-0 text-sm font-semibold text-ink">
               {USER_T[lang].examSetup.summary(
                 isPro ? (setup.count ?? setup.poolCount) : queue.length,
                 setup.domains.length,
@@ -127,23 +128,11 @@ export default function ExamSetup({ run }: { run: QuizRun }) {
             <button
               type="button"
               onClick={startExam}
-              className="brand-gradient group inline-flex items-center gap-2 rounded-full py-2.5 pr-4 pl-6 text-sm font-semibold text-white transition hover:opacity-90"
+              aria-label={t.quiz.startExam}
+              className="brand-gradient inline-flex items-center shrink-0 gap-2 rounded-full py-1.5 pr-4 pl-3.5 text-sm font-semibold text-white transition hover:opacity-90"
             >
-              {t.quiz.startExam}
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                className="h-4 w-4 transition group-hover:translate-x-0.5"
-                aria-hidden="true"
-              >
-                <path
-                  d="m6 17 5-5-5-5M13 17l5-5-5-5"
-                  stroke="currentColor"
-                  strokeWidth="2.4"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
+              <ExamIcon className="h-[17px] w-[17px]" />
+              {t.quiz.start}
             </button>
           </div>
         </div>

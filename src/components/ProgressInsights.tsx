@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useLanguage } from "../i18n";
 import { CERTIFICATION_DOMAINS } from "../data/certificationDomains";
@@ -12,47 +13,52 @@ import CheckBadge from "./CheckBadge";
 // without judgement.
 const MIN_ANSWERS = 5;
 const LAST_EXAMS = 3;
-const TREND_POINTS = 8;
+const TREND_POINTS = 7;
 
 const pct = (r: number) => Math.round(r * 100);
-const tone = (r: number) => (r >= GOAL_RATIO ? "text-green-ink" : r >= 0.6 ? "text-teal-dark" : "text-amber-ink");
+const tone = (r: number) => (r >= GOAL_RATIO ? "text-green-ink" : r >= 0.6 ? "text-teal-dark" : "text-brown-ink");
 // Below the goal it is the same brown-orange as the trend curve, in both themes (the "-ink" text tones
 // swing from dark brown to bright yellow between light and dark, which read as
 // two different colours on a thick arc).
-const ringTone = (r: number) => (r >= GOAL_RATIO ? "text-green/65" : r >= 0.6 ? "text-teal/65" : "text-[#cf9248]");
-const barColor = (r: number) => (r >= GOAL_RATIO ? "bg-green/60" : r >= 0.6 ? "bg-teal/60" : "bg-amber/55");
+const ringTone = (r: number) => (r >= GOAL_RATIO ? "text-green/65" : r >= 0.6 ? "text-teal/65" : "text-ochre");
+const barColor = (r: number) => (r >= GOAL_RATIO ? "bg-green/60" : r >= 0.6 ? "bg-teal/60" : "bg-ochre/80");
 
-// Readiness as a ring: the arc is the score, the tick is the goal.
+// Readiness as a ring: the arc is the score, the tick is the goal, with its
+// figure outside the ring (hence the left margin).
 function Ring({ ratio }: { ratio: number }) {
+  const { lang } = useLanguage();
   const R = 46;
   const C = 2 * Math.PI * R;
   const angle = GOAL_RATIO * 2 * Math.PI - Math.PI / 2;
   const tick = (r: number) => [58 + r * Math.cos(angle), 58 + r * Math.sin(angle)];
-  const [x1, y1] = tick(R - 7);
-  const [x2, y2] = tick(R + 7);
+  const [x1, y1] = tick(R - 5);
+  const [x2, y2] = tick(R + 5);
   return (
-    <div className="relative h-[92px] w-[92px] shrink-0">
+    <div className="relative ml-2 h-20 w-20 shrink-0" title={USER_T[lang].insights.goal(pct(GOAL_RATIO))}>
       <svg viewBox="0 0 116 116" className="h-full w-full -rotate-90" aria-hidden="true">
-        <circle cx="58" cy="58" r={R} fill="none" stroke="currentColor" strokeOpacity="0.08" strokeWidth="10" className="text-ink" />
+        <circle cx="58" cy="58" r={R} fill="none" stroke="currentColor" strokeOpacity="0.08" strokeWidth="3.5" className="text-ink" />
         <circle
           cx="58"
           cy="58"
           r={R}
           fill="none"
           stroke="currentColor"
-          strokeWidth="10"
+          strokeWidth="3.5"
           strokeLinecap="round"
           strokeDasharray={`${Math.min(1, ratio) * C} ${C}`}
           className={ringTone(ratio)}
         />
       </svg>
-      <svg viewBox="0 0 116 116" className="absolute inset-0 h-full w-full" aria-hidden="true">
+      <svg viewBox="0 0 116 116" className="absolute inset-0 h-full w-full overflow-visible" aria-hidden="true">
         <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" className="text-ink/70" />
+        <text x={x2 - 3} y={y2} textAnchor="end" dominantBaseline="central" fontSize="14" fontWeight="600" className="fill-muted">
+          {pct(GOAL_RATIO)}
+        </text>
       </svg>
       <div className="absolute inset-0 flex items-center justify-center">
-        <span className="font-display text-2xl font-semibold text-ink tabular-nums">
+        <span className="font-display text-xl font-semibold text-ink tabular-nums">
           {pct(ratio)}
-          <span className="text-base text-muted"> %</span>
+          <span className="text-sm text-muted"> %</span>
         </span>
       </div>
     </div>
@@ -61,14 +67,14 @@ function Ring({ ratio }: { ratio: number }) {
 
 // One soft brown-orange for the curve, identical in light and dark (a per-cert
 // accent made Power BI yellow and Snowflake blue, unlike the ring and bars).
-const TREND_COLOR = "#cf9248";
+const TREND_COLOR = "#c39a66";
 
-function Trend({ exams }: { exams: CertInsights["exams"] }) {
+function Trend({ exams, badge }: { exams: CertInsights["exams"]; badge: ReactNode }) {
   const accent = TREND_COLOR;
   const { lang } = useLanguage();
   const t = USER_T[lang].insights;
   const trend = exams.slice(-TREND_POINTS);
-  if (trend.length < 2) return null;
+  if (trend.length < 2) return badge;
   const W = 220;
   const H = 52;
   const x = (i: number) => (i / (trend.length - 1)) * (W - 8) + 4;
@@ -76,20 +82,23 @@ function Trend({ exams }: { exams: CertInsights["exams"] }) {
   const line = trend.map((e, i) => `${x(i)},${y(e.ratio)}`).join(" ");
   const area = `${x(0)},${H} ${line} ${x(trend.length - 1)},${H}`;
   return (
-    <div className="min-w-0">
-      <p className="text-[11px] font-semibold text-muted">{t.trendTitle}</p>
-      <svg viewBox={`0 0 ${W} ${H}`} className="mt-1 w-full max-w-[16rem]" role="img" aria-label={t.trendTitle}>
+    <div className="max-w-[16rem] min-w-0">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+        <p className="text-[11px] font-semibold text-muted">{t.trendTitle}</p>
+        {badge}
+      </div>
+      <svg viewBox={`0 0 ${W} ${H}`} className="mt-1.5 w-full" role="img" aria-label={t.trendTitle}>
         <defs>
           <linearGradient id={`trend-${accent.slice(1)}`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor={accent} stopOpacity="0.22" />
+            <stop offset="0%" stopColor={accent} stopOpacity="0.07" />
             <stop offset="100%" stopColor={accent} stopOpacity="0" />
           </linearGradient>
         </defs>
         <line x1="0" x2={W} y1={y(GOAL_RATIO)} y2={y(GOAL_RATIO)} stroke="currentColor" strokeOpacity="0.25" strokeDasharray="3 3" className="text-ink" />
         <polygon points={area} fill={`url(#trend-${accent.slice(1)})`} />
-        <polyline points={line} fill="none" stroke={accent} strokeWidth="2.2" strokeLinejoin="round" strokeLinecap="round" />
+        <polyline points={line} fill="none" stroke={accent} strokeWidth="1.3" strokeLinejoin="round" strokeLinecap="round" />
         {trend.map((e, i) => (
-          <circle key={e.completedAt} cx={x(i)} cy={y(e.ratio)} r="3" fill="var(--color-white)" stroke={accent} strokeWidth="2" />
+          <circle key={e.completedAt} cx={x(i)} cy={y(e.ratio)} r="2.2" fill="var(--color-white)" stroke={accent} strokeWidth="1.3" />
         ))}
       </svg>
     </div>
@@ -119,7 +128,7 @@ function Domains({ slug, data }: { slug: string; data: CertInsights }) {
   const ordered = [...rows].sort((a, b) => Number(b.enough) - Number(a.enough) || a.ratio - b.ratio);
 
   return (
-    <ul className="space-y-2">
+    <ul className="space-y-1.5">
       {ordered.map(({ domain, stat, ratio, enough }) => (
         <li key={domain.key}>
           <div className="flex items-center justify-between gap-3 text-xs">
@@ -127,7 +136,7 @@ function Domains({ slug, data }: { slug: string; data: CertInsights }) {
               <span className={`h-2 w-2 shrink-0 rounded-full ${enough ? barColor(ratio) : "bg-black/20"}`} />
               <span className="truncate font-medium text-ink">{localize(domain.shortLabel, lang)}</span>
               {weakest.has(domain.key) && (
-                <span className="shrink-0 rounded-full bg-amber/12 px-2 py-0.5 text-[10px] font-semibold text-amber-ink">
+                <span className="shrink-0 rounded-full bg-ochre/15 px-2 py-0.5 text-[10px] font-semibold text-brown-ink">
                   {t.domainsWeakest}
                 </span>
               )}
@@ -137,7 +146,7 @@ function Domains({ slug, data }: { slug: string; data: CertInsights }) {
               <span className="w-9 text-right font-semibold text-ink tabular-nums">{enough ? `${pct(ratio)} %` : "-"}</span>
             </span>
           </div>
-          <div className="mt-1 h-1 rounded-full bg-black/[0.07]">
+          <div className="mt-1 h-0.5 rounded-full bg-black/[0.07]">
             <div
               className={`h-full rounded-full ${enough ? barColor(ratio) : "bg-black/20"}`}
               style={{ width: `${Math.max(2, pct(ratio))}%` }}
@@ -194,30 +203,24 @@ export function CertAnalysis({ cert, data }: { cert: CertificationSummary; data:
       {ratio === null ? (
         <p className="mt-2 text-sm text-muted">{t.readinessNone}</p>
       ) : (
-        <div className="mt-2.5 flex flex-wrap items-center gap-x-5 gap-y-3">
+        <div className="mt-1.5 flex flex-wrap items-center gap-x-5 gap-y-2">
           <Ring ratio={ratio} />
-          <div className="min-w-0 flex-1 space-y-3">
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <ReadinessBadge data={data} />
-                <p className="text-sm font-semibold text-ink">{t.goal(pct(GOAL_RATIO))}</p>
-              </div>
-            </div>
-            <Trend exams={data.exams} />
+          <div className="min-w-0 flex-1">
+            <Trend exams={data.exams} badge={<ReadinessBadge data={data} />} />
           </div>
         </div>
       )}
 
-      <p className="mt-4 text-sm font-semibold text-muted">{t.domainsTitle}</p>
-      <div className="mt-2.5">
+      <p className="mt-3 text-sm font-semibold text-muted">{t.domainsTitle}</p>
+      <div className="mt-1.5">
         <Domains slug={cert.slug} data={data} />
       </div>
 
       {step && (
-        <div className="mt-auto pt-4">
+        <div className="mt-auto pt-3">
         <Link
           to={step.to}
-          className="group inline-flex items-center gap-2 rounded-full border border-teal/30 bg-gradient-to-r from-teal/10 via-teal/5 to-brown/10 py-2 pr-3 pl-4 text-xs font-semibold text-teal-dark shadow-sm transition hover:border-teal/60 hover:from-teal/20 hover:to-brown/15"
+          className="group inline-flex items-center gap-2 rounded-full border border-teal/30 bg-gradient-to-r from-teal/10 via-teal/5 to-brown/10 py-1.5 pr-3 pl-4 text-xs font-semibold text-teal-dark shadow-sm transition hover:border-teal/60 hover:from-teal/20 hover:to-brown/15"
         >
           {step.label}
           <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4 transition group-hover:translate-x-0.5" aria-hidden="true">

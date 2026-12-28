@@ -4,7 +4,7 @@ import { useLanguage } from "../../i18n";
 import { FREE_QUESTION_LIMIT } from "../../lib/freeQuota";
 import { certificationsPath } from "../../lib/localePath";
 import BackLink from "../BackLink";
-import { ClockIcon, TrophyIcon } from "./icons";
+import { ClockIcon, ExamIcon, PodiumIcon } from "./icons";
 import QuestionCountSlider from "./QuestionCountSlider";
 
 /** First screen: free training or exam, and the run to resume if there is one. */
@@ -29,7 +29,7 @@ export default function ModeSelect({ run }: { run: QuizRun }) {
 
   return (
     <>
-      <section className="mx-auto max-w-3xl px-6 pt-10 pb-24">
+      <section className="quiz-cursors mx-auto max-w-3xl px-6 pt-10 pb-24">
         <BackLink to={certificationsPath(lang)} label={backLabel} />
         <h1 className="mt-6 font-display text-2xl font-semibold text-ink">{t.quiz.modeSelectTitle}</h1>
 
@@ -44,7 +44,7 @@ export default function ModeSelect({ run }: { run: QuizRun }) {
                 {pendingResume.mode === "exam" ? t.quiz.modeExamTitle : t.quiz.modeTrainingTitle}
               </span>
               <span className="text-ink/80">
-                {Object.keys(results).length}/{queue.length} {t.quiz.answeredLabel}
+                {t.quiz.answeredCount(Object.keys(results).length, queue.length)}
               </span>
             </span>
             <button
@@ -57,7 +57,7 @@ export default function ModeSelect({ run }: { run: QuizRun }) {
           </div>
         )}
 
-        <div className={`mt-6 grid grid-cols-1 gap-5 ${!isPro ? "sm:grid-cols-2" : "sm:max-w-sm"}`}>
+        <div className={`mt-6 grid grid-cols-1 gap-5 ${isPro ? "" : "sm:grid-cols-2"}`}>
           {/* Free (quota-limited) training, for anyone without access to this
               certification, signed in or not: the end of a course leads
               here to choose between the free questions and the paid exam. */}
@@ -95,8 +95,9 @@ export default function ModeSelect({ run }: { run: QuizRun }) {
                   <button
                     type="button"
                     onClick={startExam}
-                    className="shrink-0 rounded-full border border-teal/40 px-5 py-2.5 text-sm font-medium text-teal-dark transition hover:bg-teal/5"
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-teal/40 px-5 py-2.5 text-sm font-medium text-teal-dark transition hover:bg-teal/5"
                   >
+                    <ExamIcon className="h-4 w-4" />
                     {t.quiz.startExam}
                   </button>
                   <button
@@ -104,7 +105,7 @@ export default function ModeSelect({ run }: { run: QuizRun }) {
                     onClick={() => navigate(`/formations/${slug}/classement`)}
                     className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-green/40 bg-green/5 px-5 py-2.5 text-sm font-medium text-green transition hover:bg-green/10"
                   >
-                    <TrophyIcon className="h-4 w-4" />
+                    <PodiumIcon className="h-4 w-4" />
                     {t.quiz.viewLeaderboard}
                   </button>
                 </div>

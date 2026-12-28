@@ -85,6 +85,15 @@ export interface UserAreaStrings {
     message: (name: string | null, rank: number, certName: string) => string;
     dismiss: string;
   };
+  pdf: {
+    title: string;
+    answers: string;
+    inline: string;
+    end: string;
+    explanations: string;
+    byDomain: string;
+    failed: string;
+  };
   share: {
     button: string;
     title: string;
@@ -94,7 +103,15 @@ export interface UserAreaStrings {
     linkedin: string;
     linkedinHint: string;
     close: string;
-    cardExam: (cert: string) => string;
+    style: string;
+    styles: { night: string; light: string; gradient: string };
+    format: string;
+    formats: { wide: string; square: string };
+    showPerson: string;
+    showDomains: string;
+    cardExam: string;
+    cardPoints: (points: string) => string;
+    cardBest: string;
     cardCorrect: (score: number, total: number) => string;
     cardReached: (goal: number) => string;
     cardGoal: (goal: number) => string;
@@ -227,7 +244,7 @@ export const USER_T: Record<Lang, UserAreaStrings> = {
       readinessNone: "Un examen blanc permet de mesurer le niveau.",
       readinessBasis: (n) => `Moyenne ${n > 1 ? `des ${n} derniers examens` : "du dernier examen"}`,
       goal: (p) => `Objectif ${p} %`,
-      levelBuilding: "En construction",
+      levelBuilding: "Bases à consolider",
       levelOnTrack: "Sur la bonne voie",
       levelReady: "Objectif atteint",
       trendTitle: "Derniers examens",
@@ -245,17 +262,34 @@ export const USER_T: Record<Lang, UserAreaStrings> = {
         `Bravo${name ? ` ${name}` : ""} ! ${rank === 1 ? "1re" : `${rank}e`} place du classement ${cert} ce mois-ci.`,
       dismiss: "Fermer",
     },
+    pdf: {
+      title: "Questions en PDF",
+      answers: "Corrigé",
+      inline: "Après chaque question",
+      end: "À la fin",
+      explanations: "Explications",
+      byDomain: "Classer par rubrique",
+      failed: "Le PDF n'a pas pu être créé. Réessayer dans un instant.",
+    },
     share: {
       button: "Partager mon résultat",
       title: "Résultat",
-      help: "Une image à publier librement. Elle ne contient que le prénom, la photo s'il y en a une, et le score.",
+      help: "Image à personnaliser et à publier.",
       download: "Télécharger l'image",
-      shareNative: "Partager…",
+      shareNative: "Partager",
       linkedin: "Ouvrir LinkedIn",
       linkedinHint: "Sur LinkedIn, il reste à ajouter l'image téléchargée à la publication.",
       close: "Fermer",
-      cardExam: (c) => `Examen blanc · ${c}`,
-      cardCorrect: (s, t) => `${s} bonnes réponses sur ${t}`,
+      style: "Fond",
+      styles: { night: "Nuit", light: "Clair", gradient: "Dégradé" },
+      format: "Format",
+      formats: { wide: "Paysage", square: "Carré" },
+      showPerson: "Prénom et photo",
+      showDomains: "Meilleures rubriques",
+      cardExam: "Examen blanc",
+      cardPoints: (p) => `${p} points`,
+      cardBest: "Meilleures rubriques",
+      cardCorrect: (s, t) => `${s} ${s > 1 ? "bonnes réponses" : "bonne réponse"} sur ${t}`,
       cardReached: (g) => `Objectif ${g} % atteint`,
       cardGoal: (g) => `Objectif : ${g} %`,
       cardFooter: "Examen blanc Lampas .ai · ne remplace pas l'examen officiel",
@@ -398,7 +432,7 @@ export const USER_T: Record<Lang, UserAreaStrings> = {
       readinessNone: "Take a mock exam to measure your level.",
       readinessBasis: (n) => `Average of your ${n > 1 ? `last ${n} exams` : "last exam"}`,
       goal: (p) => `Goal ${p}%`,
-      levelBuilding: "Building up",
+      levelBuilding: "Basics to strengthen",
       levelOnTrack: "On track",
       levelReady: "Goal reached",
       trendTitle: "Your latest exams",
@@ -416,17 +450,34 @@ export const USER_T: Record<Lang, UserAreaStrings> = {
         `Well done${name ? ` ${name}` : ""}! You are ${rank === 1 ? "1st" : rank === 2 ? "2nd" : "3rd"} in the ${cert} leaderboard this month.`,
       dismiss: "Close",
     },
+    pdf: {
+      title: "Questions as a PDF",
+      answers: "Answers",
+      inline: "After each question",
+      end: "At the end",
+      explanations: "Explanations",
+      byDomain: "Group by topic",
+      failed: "The PDF could not be created. Please try again in a moment.",
+    },
     share: {
       button: "Share my result",
       title: "Your result",
-      help: "An image to post wherever you like. It only shows your first name, your picture if you have one, and your score.",
+      help: "An image to customise and post.",
       download: "Download the image",
-      shareNative: "Share…",
+      shareNative: "Share",
       linkedin: "Open LinkedIn",
       linkedinHint: "On LinkedIn, add the downloaded image to your post.",
       close: "Close",
-      cardExam: (c) => `Mock exam · ${c}`,
-      cardCorrect: (s, t) => `${s} correct answers out of ${t}`,
+      style: "Background",
+      styles: { night: "Night", light: "Light", gradient: "Gradient" },
+      format: "Format",
+      formats: { wide: "Landscape", square: "Square" },
+      showPerson: "First name and picture",
+      showDomains: "Best topics",
+      cardExam: "Mock exam",
+      cardPoints: (p) => `${p} points`,
+      cardBest: "Best topics",
+      cardCorrect: (s, t) => `${s} correct ${s === 1 ? "answer" : "answers"} out of ${t}`,
       cardReached: (g) => `${g}% goal reached`,
       cardGoal: (g) => `Goal: ${g}%`,
       cardFooter: "Lampas .ai mock exam · does not replace the official exam",

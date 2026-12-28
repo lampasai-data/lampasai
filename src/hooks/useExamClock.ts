@@ -2,9 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import { EXAM_SECONDS_PER_QUESTION, type PersistedRun, type QuizMode } from "../lib/quizRun";
 
 /**
- * The two clocks of a run: the time spent, always counted, and the exam
- * countdown, started only if the person wants it. `finished` is true once
- * every question is answered, or the exam is ended or out of time.
+ * The two clocks of a run: the time spent and the exam countdown, started only
+ * if the person wants it. In an exam the time spent is that of the countdown:
+ * `timed` is false, and nothing is shown, if it was never started. `finished`
+ * is true once every question is answered, or the exam is ended or out of time.
  */
 export function useExamClock({
   mode,
@@ -43,8 +44,14 @@ export function useExamClock({
 
   const duration = runSize * EXAM_SECONDS_PER_QUESTION;
 
+  const restartElapsed = () => {
+    startedAt.current = Date.now();
+    setElapsed(0);
+  };
+
   return {
     elapsed,
+    timed: mode !== "exam" || endsAt !== null,
     endsAt,
     remaining,
     ended,
@@ -52,6 +59,7 @@ export function useExamClock({
     finished,
 
     start() {
+      restartElapsed();
       setEndsAt(Date.now() + duration * 1000);
       setRemaining(duration);
       setPaused(false);
@@ -62,6 +70,7 @@ export function useExamClock({
     togglePause() {
       if (paused) {
         setEndsAt(Date.now() + remaining * 1000);
+        startedAt.current = Date.now() - elapsed * 1000;
         setPaused(false);
       } else {
         setPaused(true);
@@ -69,6 +78,7 @@ export function useExamClock({
     },
 
     restart() {
+      restartElapsed();
       setRemaining(duration);
       if (!paused) setEndsAt(Date.now() + duration * 1000);
     },
@@ -79,8 +89,7 @@ export function useExamClock({
 
     /** Back to zero for a new run of `size` questions, countdown not started. */
     reset(size: number) {
-      startedAt.current = Date.now();
-      setElapsed(0);
+      restartElapsed();
       setEndsAt(null);
       setRemaining(size * EXAM_SECONDS_PER_QUESTION);
       setEnded(false);

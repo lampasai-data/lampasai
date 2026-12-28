@@ -7,7 +7,7 @@ import { GOAL_RATIO, getOfficialPass } from "../../lib/goals";
 import { formatNumber } from "../../lib/i18nText";
 import { domainScores, formatTime, type QuizMode } from "../../lib/quizRun";
 import DomainBreakdown from "./DomainBreakdown";
-import { ClockIcon, TrophyIcon } from "./icons";
+import { ClockIcon, InfoIcon, PodiumIcon, RestartIcon, ShareIcon, TrophyIcon } from "./icons";
 import ScoreRing from "./ScoreRing";
 
 /**
@@ -38,7 +38,7 @@ export default function VerdictCard({
       {/* Verdict: the ring on the left (how much), the verdict and the
             score on the right (what it means). */}
       <div
-        className={`flex flex-wrap items-center justify-center gap-x-5 gap-y-3 sm:justify-start ${compact ? "px-5 py-4 lg:flex-nowrap" : "px-7 py-7"}`}
+        className={`flex flex-wrap items-center justify-center gap-x-5 gap-y-3 sm:justify-start ${compact ? "px-5 py-4 lg:flex-nowrap" : "px-7 py-7 sm:flex-nowrap"}`}
         style={{
           background: `linear-gradient(120deg, ${
             (mode === "exam" ? passed : doingWell) ? "#1d9e7530" : accentOf(slug) + "30"
@@ -48,11 +48,11 @@ export default function VerdictCard({
         <ScoreRing
           pct={Math.round(ratio * 100)}
           goal={Math.round(GOAL_RATIO * 100)}
-          className={compact ? "h-24 w-24 shrink-0" : "h-32 w-32"}
+          className={compact ? "h-24 w-24 shrink-0" : "h-32 w-32 shrink-0"}
         />
         <div className="min-w-0 text-center sm:text-left">
           <span
-            className={`inline-flex items-center rounded-full px-4 py-1.5 text-sm font-semibold ${
+            className={`inline-flex items-center rounded-full font-semibold whitespace-nowrap ${compact ? "px-2.5 py-1 text-xs" : "px-4 py-1.5 text-sm"} ${
               (mode === "exam" ? passed : doingWell)
                 ? "border border-green/30 bg-green/10 text-green"
                 : "border border-red-300 bg-red-50 text-red-600"
@@ -74,14 +74,14 @@ export default function VerdictCard({
           </p>
           <p className="mt-1 text-sm text-muted">{t.quiz.finishedScore}</p>
           {mode === "exam" && (
-            <p className="mt-2 text-xs font-medium text-muted">
+            <p className="mt-2 text-xs font-medium text-muted sm:text-[11px] sm:whitespace-nowrap">
               {t.quiz.passThresholdNote(Math.round(GOAL_RATIO * 100))}
             </p>
           )}
         </div>
-        {/* Points earned, on the right of the verdict (wraps under it on a
-              narrow screen). */}
-        <div className="flex flex-col items-stretch gap-3 sm:ml-auto">
+        {/* Points earned, at the top right, level with the verdict (under it
+              on a phone). */}
+        <div className="flex shrink-0 flex-col items-stretch justify-between gap-3 sm:ml-auto sm:self-stretch">
           <div className="flex items-center gap-2.5 rounded-2xl border border-black/8 bg-white/70 px-3.5 py-2.5 shadow-sm">
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-amber-ink">
               <TrophyIcon className="h-6 w-6" />
@@ -93,22 +93,45 @@ export default function VerdictCard({
               <span className="block text-[11px] text-muted">{t.quiz.finishedPoints}</span>
             </span>
           </div>
-          {/* Side by side, the restart button joins the header so the
-                card does not need a row of its own for it. */}
-          {compact && (
+          {/* Under the points, so the card has no row of its own for them. */}
+          <div className="flex items-center justify-center gap-2.5">
             <button
               type="button"
               onClick={restart}
-              className="brand-gradient rounded-full px-5 py-2 text-sm font-semibold text-white transition hover:opacity-90"
+              title={t.quiz.restart}
+              aria-label={t.quiz.restart}
+              className="brand-gradient flex h-10 w-10 items-center justify-center rounded-full text-white transition hover:opacity-90"
             >
-              {t.quiz.restart}
+              <RestartIcon className="h-[18px] w-[18px]" />
             </button>
-          )}
+            {mode === "exam" && user && (
+              <button
+                type="button"
+                onClick={onShare}
+                title={USER_T[lang].share.button}
+                aria-label={USER_T[lang].share.button}
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-black/12 bg-white text-ink shadow-sm transition hover:bg-black/[0.04]"
+              >
+                <ShareIcon className="h-[18px] w-[18px]" />
+              </button>
+            )}
+            {mode === "exam" && (
+              <button
+                type="button"
+                onClick={() => navigate(`/formations/${slug}/classement`)}
+                title={t.quiz.viewLeaderboard}
+                aria-label={t.quiz.viewLeaderboard}
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-teal/40 bg-white text-teal-dark shadow-sm transition hover:bg-teal/5"
+              >
+                <PodiumIcon className="h-[18px] w-[18px]" />
+              </button>
+            )}
+          </div>
         </div>
       </div>
 
       <div className={compact ? "px-4 pt-3 pb-4" : "px-7 pt-5 pb-7"}>
-        {isPro && (
+        {isPro && clock.timed && (
           <div className="grid grid-cols-2 gap-3 sm:max-w-[16rem] sm:grid-cols-1">
             <div className="flex items-center gap-3 rounded-2xl border border-black/8 bg-white px-3.5 py-3 shadow-sm">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-teal-dark">
@@ -137,42 +160,13 @@ export default function VerdictCard({
         )}
 
         {mode === "exam" && officialPass !== null && (
-          <p className="mt-4 text-[11px] leading-relaxed text-muted/80">
-            ⓘ {t.quiz.officialPassNote(Math.round(officialPass * 100))}
+          <p className="mt-4 flex items-start gap-2 text-xs leading-relaxed text-muted">
+            <InfoIcon className="mt-px h-[18px] w-[18px] shrink-0 text-teal-dark" />
+            {t.quiz.officialPassNote(Math.round(officialPass * 100))}
           </p>
         )}
 
         <DomainBreakdown slug={slug} rows={domainScores(slug, cert.questions, results)} mode={mode} compact={compact} />
-
-        <div
-          className={`mt-8 flex flex-wrap items-center justify-center gap-3 border-t border-black/6 pt-6 ${compact ? "hidden" : ""}`}
-        >
-          <button
-            type="button"
-            onClick={restart}
-            className="brand-gradient rounded-full px-6 py-2.5 text-sm font-semibold text-white transition hover:opacity-90"
-          >
-            {t.quiz.restart}
-          </button>
-          {mode === "exam" && user && (
-            <button
-              type="button"
-              onClick={onShare}
-              className="rounded-full border border-black/12 bg-white px-6 py-2.5 text-sm font-medium text-ink shadow-sm transition hover:bg-black/[0.04]"
-            >
-              {USER_T[lang].share.button}
-            </button>
-          )}
-          {mode === "exam" && (
-            <button
-              type="button"
-              onClick={() => navigate(`/formations/${slug}/classement`)}
-              className="rounded-full border border-teal/40 bg-white px-6 py-2.5 text-sm font-medium text-teal-dark shadow-sm transition hover:bg-teal/5"
-            >
-              {t.quiz.viewLeaderboard}
-            </button>
-          )}
-        </div>
       </div>
     </div>
   );

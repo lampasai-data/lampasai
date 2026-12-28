@@ -11,6 +11,8 @@
   --color-teal-dark: #3a6b77;
   --color-brown: #7d4e2e;
   --color-amber: #f5a623;
+  /* Soft amber for scores: "to work on" without glaring. */
+  --color-ochre: #c39a66;
   --color-green: #1d9e75;
   --color-ink: #14142b;
   --color-muted: #5b5b70;
@@ -410,10 +412,11 @@ body {
   background-color: #41798a;
 }
 
-/* Buttons: the teal-to-brown gradient, in both themes. The teal is a touch
+/* Buttons, and the badges with `gradient-fill`: the teal-to-brown gradient, in both themes. The teal is a touch
    deeper than --color-teal so that white text stays readable (4.9:1). */
 :is(a, button, label).brand-gradient,
-:is(a, button) .brand-gradient.rounded-full[class*="px-"] {
+:is(a, button) .brand-gradient.rounded-full[class*="px-"],
+.brand-gradient.gradient-fill {
   background-image: linear-gradient(135deg, #3f7987 0%, #7d4e2e 100%);
 }
 
@@ -615,6 +618,60 @@ html:has(.course-page) {
   }
 }
 
+/* The mouse on the question pages and their results, like the text cursor above:
+   the arrow is black in the light theme, white in the dark one. The hands are the
+   usual white ones with a thin black outline, in both themes. `data-grabbing` is set while an answer is dragged. */
+@layer base {
+  :root {
+    --arrow-cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='27' height='27' viewBox='-1.5 -1.5 27 27' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 3v16.5l4.3-4.1 2.8 6.3 2.9-1.3-2.8-6.2H18z' fill='%23111111' stroke='%23ffffff' stroke-width='3'/%3E%3Cpath d='M5 3v16.5l4.3-4.1 2.8 6.3 2.9-1.3-2.8-6.2H18z' fill='%23111111' stroke='%23111111' stroke-width='.6'/%3E%3C/svg%3E") 6 4, default;
+    --pointer-cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='27' height='27' viewBox='0 0 24 24' stroke='%23000000' stroke-width='1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 10V4.2a1.7 1.7 0 0 0-3.4 0V15l-1.9-1.9a1.75 1.75 0 0 0-2.5 2.45l3.9 4.2C7.5 21.2 9 22 11.2 22h1.6a6.7 6.7 0 0 0 6.7-6.7v-3.6a1.55 1.55 0 0 0-3.1 0v-.7a1.6 1.6 0 0 0-3.2 0v-.7a1.6 1.6 0 0 0-3.2 0z' fill='%23ffffff'/%3E%3Cpath d='M10 10v2.6M13.2 11v1.8M16.4 11.7v1.5' fill='none'/%3E%3C/svg%3E") 9 3, pointer;
+    --grab-cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='27' height='27' viewBox='0 0 24 24' stroke='%23000000' stroke-width='1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.6 14.6V6.4a1.6 1.6 0 0 1 3.2 0V4.3a1.6 1.6 0 0 1 3.2 0v1.2a1.6 1.6 0 0 1 3.2 0v2.6a1.5 1.5 0 0 1 3 0v6.6a7 7 0 0 1-7 7h-1.4c-2.1 0-3.6-.8-4.8-2.2L2.6 15.4a1.65 1.65 0 0 1 2.4-2.25z' fill='%23ffffff'/%3E%3Cpath d='M9.8 6.4v4.8M13 5.5v5.7M16.2 8.1v3.4' fill='none'/%3E%3C/svg%3E") 12 14, grab;
+    --grabbing-cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='27' height='27' viewBox='0 0 24 24' stroke='%23000000' stroke-width='1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.6 12.4v-1.9a1.6 1.6 0 0 1 3.2-.6 1.6 1.6 0 0 1 3.2-.3 1.6 1.6 0 0 1 3.2.6 1.5 1.5 0 0 1 3 .6v3.9a7 7 0 0 1-7 7h-1.4a6.6 6.6 0 0 1-6.6-6.6v-1.2a1.55 1.55 0 0 1 2.4-1.5z' fill='%23ffffff'/%3E%3Cpath d='M9.8 9.9v2.2M13 9.6v2.4M16.2 10.2v2.2M6.6 12.4v2' fill='none'/%3E%3C/svg%3E") 12 16, grabbing;
+  }
+  :root[data-theme="dark"] {
+    --arrow-cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='27' height='27' viewBox='-1.5 -1.5 27 27' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 3v16.5l4.3-4.1 2.8 6.3 2.9-1.3-2.8-6.2H18z' fill='%23ffffff' stroke='%23111111' stroke-width='3'/%3E%3Cpath d='M5 3v16.5l4.3-4.1 2.8 6.3 2.9-1.3-2.8-6.2H18z' fill='%23ffffff' stroke='%23ffffff' stroke-width='.6'/%3E%3C/svg%3E") 6 4, default;
+  }
+}
+.quiz-cursors,
+.quiz-cursors :is(button:disabled, .cursor-default) {
+  cursor: var(--arrow-cursor);
+}
+.quiz-cursors :is(a, button:enabled, label, summary, input[type="range"], input[type="checkbox"], .cursor-pointer) {
+  cursor: var(--pointer-cursor);
+}
+.quiz-cursors .cursor-grab {
+  cursor: var(--grab-cursor);
+}
+:root[data-grabbing],
+:root[data-grabbing] * {
+  cursor: var(--grabbing-cursor) !important;
+}
+
+/* Slider with a thin line; `--filled` is the part on the left of the handle. */
+.thin-range {
+  appearance: none;
+  height: 1rem;
+  background: linear-gradient(90deg, var(--color-teal), var(--color-brown)) 0 50% / var(--filled) 2px no-repeat,
+    linear-gradient(var(--range-track), var(--range-track)) 0 50% / 100% 2px no-repeat;
+  --range-track: color-mix(in srgb, var(--color-ink) 12%, transparent);
+}
+.thin-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid var(--color-teal);
+  border-radius: 999px;
+  background: var(--color-white);
+}
+.thin-range::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid var(--color-teal);
+  border-radius: 999px;
+  background: var(--color-white);
+}
+
 /* Tooltips, the same everywhere: SiteTips (every `title` of the site) and Tooltip. */
 .tip {
   pointer-events: none;
@@ -627,7 +684,8 @@ html:has(.course-page) {
   font-weight: 500;
   line-height: 1.4;
   text-align: center;
-  text-wrap: balance;
+  /* Not the `text-wrap` shorthand: it would undo whitespace-nowrap. */
+  text-wrap-style: balance;
   box-shadow: 0 10px 28px -8px rgb(10 12 30 / 0.45), 0 2px 6px rgb(10 12 30 / 0.16);
 }
 .tip.fixed {

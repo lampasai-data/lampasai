@@ -152,7 +152,6 @@ interface Translations {
     dashboardRenewAccess: string;
     dashboardProgress: (pct: number, correct: number, answered: number) => string;
     dashboardNotStarted: string;
-    dashboardContinue: string;
     dashboardMedal: (rank: number) => string;
     dashboardGoPro: string;
     upgradeModalTitle: string;
@@ -198,7 +197,6 @@ interface Translations {
     domainsLabel: string;
     downloadPdf: string;
     downloadingPdf: string;
-    pdfCountPrompt: string;
     pdfCountConfirm: string;
     pdfCountCancel: string;
   };
@@ -206,7 +204,7 @@ interface Translations {
     back: string;
     backDashboard: string;
     score: string;
-    answeredLabel: string;
+    answeredCount: (answered: number, total: number) => string;
     questionOf: (current: number, total: number) => string;
     selectAnswers: string;
     validate: string;
@@ -269,6 +267,7 @@ interface Translations {
     questionCountLabel: string;
     startTraining: string;
     startExam: string;
+    start: string;
     endExam: string;
     examTimeLeft: string;
     passThresholdNote: (percent: number) => string;
@@ -464,7 +463,6 @@ const translations: Record<Lang, Translations> = {
       dashboardProgress: (pct, correct, answered) =>
         `${correct}/${answered} (${pct}%) à la dernière session`,
       dashboardNotStarted: "Pas encore commencé",
-      dashboardContinue: "Démarrer l'examen",
       dashboardMedal: (rank) =>
         `${rank}${rank === 1 ? "re" : "e"} place au classement ce mois-ci`,
       dashboardGoPro: "Passer en mode Pro",
@@ -520,7 +518,6 @@ const translations: Record<Lang, Translations> = {
       domainsLabel: "Les questions couvrent les blocs réellement évalués à l'examen :",
       downloadPdf: "Télécharger en PDF",
       downloadingPdf: "Génération...",
-      pdfCountPrompt: "Combien de questions exporter ?",
       pdfCountConfirm: "Télécharger",
       pdfCountCancel: "Annuler",
     },
@@ -528,7 +525,8 @@ const translations: Record<Lang, Translations> = {
       back: "Retour aux certifications",
       backDashboard: "Retour à mon espace",
       score: "pts",
-      answeredLabel: "questions traitées",
+      answeredCount: (answered: number, total: number) =>
+        `${answered} ${answered > 1 ? "réponses données" : "réponse donnée"} sur ${total}`,
       questionOf: (current: number, total: number) => `Question ${current}/${total}`,
       selectAnswers: "Choisissez",
       validate: "Valider",
@@ -571,7 +569,7 @@ const translations: Record<Lang, Translations> = {
       modeTrainingDesc: "Chacun à son rythme, avec explications après chaque question.",
       modeExamTitle: "Mode examen",
       modeExamDesc: "Toutes les questions, en conditions d'examen : résultat réussi/échoué à la fin. Chacun à son rythme, avec un chrono à lancer au moment voulu pour vérifier le temps imparti.",
-      modeExamDescShort: "Toutes les questions, en conditions d'examen : résultat réussi/échoué à la fin. Le chrono est optionnel, à lancer au moment voulu.",
+      modeExamDescShort: "Réussi ou échoué à la fin, comme à l'examen. Chrono optionnel, à lancer au moment voulu.",
       modeExamLocked: "Cliquer pour débloquer",
       modeExamSignIn: "Se connecter pour continuer",
       startExamTimer: "Démarrer le chrono",
@@ -593,6 +591,7 @@ const translations: Record<Lang, Translations> = {
       questionCountLabel: "Nombre de questions",
       startTraining: "Commencer l'entraînement",
       startExam: "Démarrer l'examen",
+      start: "Démarrer",
       endExam: "Terminer l'examen",
       examTimeLeft: "Temps restant",
       passThresholdNote: (percent) => `Seuil de réussite : ${percent} % de bonnes réponses.`,
@@ -786,7 +785,6 @@ const translations: Record<Lang, Translations> = {
       dashboardProgress: (pct, correct, answered) =>
         `${correct}/${answered} (${pct}%) in your last session`,
       dashboardNotStarted: "Not started yet",
-      dashboardContinue: "Start the exam",
       dashboardMedal: (rank) =>
         `Ranked #${rank} on this month's leaderboard`,
       dashboardGoPro: "Go Pro",
@@ -842,7 +840,6 @@ const translations: Record<Lang, Translations> = {
       domainsLabel: "Our questions cover the skill blocks actually assessed on the exam:",
       downloadPdf: "Download as PDF",
       downloadingPdf: "Generating...",
-      pdfCountPrompt: "How many questions do you want to export?",
       pdfCountConfirm: "Download",
       pdfCountCancel: "Cancel",
     },
@@ -850,7 +847,7 @@ const translations: Record<Lang, Translations> = {
       back: "Back to training",
       backDashboard: "Back to my dashboard",
       score: "pts",
-      answeredLabel: "answered",
+      answeredCount: (answered: number, total: number) => `${answered} answered out of ${total}`,
       questionOf: (current: number, total: number) => `Question ${current}/${total}`,
       selectAnswers: "Select",
       validate: "Submit",
@@ -893,7 +890,7 @@ const translations: Record<Lang, Translations> = {
       modeTrainingDesc: "Go at your own pace, with explanations after each question.",
       modeExamTitle: "Exam mode",
       modeExamDesc: "All the questions, exam-condition style: pass/fail result at the end. Go at your own pace, then start the timer whenever you feel ready to see if you'd finish in time.",
-      modeExamDescShort: "All the questions, exam-condition style: pass/fail result at the end. The timer is optional: start it whenever you're ready.",
+      modeExamDescShort: "Pass or fail at the end, as in the real exam. Optional timer, started at any time.",
       modeExamLocked: "Click to unlock",
       modeExamSignIn: "Sign in to continue",
       startExamTimer: "Start the timer",
@@ -915,6 +912,7 @@ const translations: Record<Lang, Translations> = {
       questionCountLabel: "Number of questions",
       startTraining: "Start practice",
       startExam: "Start exam",
+      start: "Start",
       endExam: "End exam",
       examTimeLeft: "Time left",
       passThresholdNote: (percent) => `Pass mark: ${percent}% correct answers.`,
